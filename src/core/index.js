@@ -11,3 +11,4 @@ export { toSTL, to3MF, parseSTL } from './export.js';
 export { initManifold, meshOf, mirrorY, bbox, loft } from './geometry.js';
 export { PRESETS, randomDesign } from './presets.js';
 export { applyFeedback, FEEDBACK_ZONES } from './feedback.js';
+export * from './brief.js';

@@ -125,7 +125,7 @@ export function buildShoe(foot, design = {}, adjust = {}, { withModifiers = fals
 
   // ---- midsole lattice: variable density cells ----
   const C = CUSHION[D.cushioning] || CUSHION.medium;
-  const PR = D.premium ? { gyroid: true, gyroidZones: [[-0.05, 0.3], [0.6, 0.88]], windows: true, counterRibs: true, rand: true, gyroidPeriod: 9, gyroidEdge: 1.1, ...D.premium } : null;
+  const PR = D.premium ? { gyroid: true, gyroidZones: [[-0.05, 0.3], [0.6, 0.88]], windows: true, strata: true, counterRibs: true, rand: true, gyroidPeriod: 9, gyroidEdge: 1.1, ...D.premium } : null;
   const edgeW = 3.2;
   const insetSole = soleCS.offset(-edgeW, 'Round');
   const density = (x, y) => { // 0 soft .. 1 firm
@@ -179,7 +179,7 @@ export function buildShoe(foot, design = {}, adjust = {}, { withModifiers = fals
       if (PR.windows) { // pointed (45 deg) windows in the midsole side wall: no bridges, no supports
         const step = 15, half = 6.5;
         for (let x = xa + 9; x < xb - 7; x += step) {
-          const lo = cellLo(x) + 0.8, hi = hiMin(x) - 0.8; if (globalThis.__dbgWin) console.log('win', x.toFixed(0), lo.toFixed(1), hi.toFixed(1)); if (hi - lo < 7) continue;
+          const lo = cellLo(x) + 0.8, hi = hiMin(x) - 0.8; if (globalThis.__dbgWin) console.log('win', x.toFixed(0), lo.toFixed(1), hi.toFixed(1)); if (hi - lo < 5.5) continue;
           const zc = (lo + hi) / 2, hz = (hi - lo) / 2, hw = Math.min(half, hz);
           cutsW.push(new CrossSection([[[x - hw, zc], [x, zc - hz], [x + hw, zc], [x, zc + hz]]]).extrude(400).rotate([90, 0, 0]).translate([0, 200, 0]));
         }
@@ -188,6 +188,17 @@ export function buildShoe(foot, design = {}, adjust = {}, { withModifiers = fals
     if (voids.length) gyroidVoid = w.Manifold.union(voids);
     if (cutsW.length) { const skin = soleCS.subtract(insetSole.offset(-0.6, 'Round')).extrude(400).translate([0, 0, -100]); windowCut = w.Manifold.union(cutsW).intersect(skin); }
     tick('gyroid');
+  }
+  if (PR && PR.strata) { // sculpted midsole sidewall: two flowing grooves ("strata") rising towards the heel
+    const xa = bb.min[0] + 3, xb = bb.max[0] - 3, bands = [];
+    for (const [f0, amp, ph] of [[0.3, 0.12, 0], [0.62, 0.1, 1.3]]) {
+      const lo = [], hi = [];
+      for (let x = xa; x <= xb; x += 3) { const z0 = zb(clamp(x, xs[0], LL)), z1 = soleTop(clamp(x, xs[0], LL)) - 1.5, zc = z0 + (z1 - z0) * (f0 + amp * Math.sin(2.2 * Math.PI * x / LL + ph)); lo.push([x, zc - 1.0]); hi.push([x, zc + 1.0]); }
+      bands.push([...lo, ...hi.reverse()]);
+    }
+    const sk = soleCS.offset(3, 'Round').subtract(soleCS.offset(-1.1, 'Round')).extrude(400).translate([0, 0, -100]);
+    const st = new CrossSection(bands, 'Positive').extrude(400).rotate([90, 0, 0]).translate([0, 200, 0]).intersect(sk);
+    windowCut = windowCut ? windowCut.add(st) : st;
   }
   tick('lattice');
 
