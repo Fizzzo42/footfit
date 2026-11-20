@@ -85,7 +85,7 @@ function maxIn(f, arr, a, b) { let best = -Infinity, bt = a; for (let i = 0; i <
 export function measureFoot(f) {
   const L = f.length;
   const [ballWidth, ballT] = maxIn(f, (i) => f.yL[i] - f.yM[i], 0.6, 0.84);
-  const [heelWidth] = maxIn(f, (i) => f.yL[i] - f.yM[i], 0.04, 0.3);
+  const [heelWidth] = maxIn(f, (i) => f.yL[i] - f.yM[i], 0.04, 0.25);
   const [archHeight, archT] = maxIn(f, (i) => f.pm[i], 0.25, 0.62);
   const st = (t) => stationAt(f, t);
   const instepHeight = st(0.5).d, toeBoxHeight = st(0.86).d;

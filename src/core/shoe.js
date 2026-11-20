@@ -86,10 +86,13 @@ export function buildShoe(foot, design = {}, adjust = {}, { withModifiers = fals
   };
   const lastGrid = sectionsToGrid(xs, shiftSecs(loc, xs));
   const lastNormals = gridNormals(lastGrid);
-  const offsetStations = (wfun) => loftGrid(lastGrid.map((ring, i) => ring.map((p, k) => {
-    const zmin = tab[i].zmin + s(xs[i]); const d = wfun(xs[i], p[1], p[2] - s(xs[i]), zmin - s(xs[i])); const n = lastNormals[i][k];
-    return [p[0] + n[0] * d, p[1] + n[1] * d, p[2] + n[2] * d];
-  })));
+  const offsetStations = (wfun) => { const N = lastGrid.length; const g = lastGrid.map((ring, i) => {
+    const ds = ring.map((p) => wfun(xs[i], p[1], p[2] - s(xs[i]), tab[i].zmin));
+    if (i < 3 || i > N - 4) { const mx = Math.max(...ds); ds.fill(mx); } // uniform offset near the closed ends
+    return ring.map((p, k) => { const n = lastNormals[i][k], d = ds[k]; return [p[0] + n[0] * d, p[1] + n[1] * d, p[2] + n[2] * d]; });
+  });
+    // closed ends as convex hulls (the heel back and toe tip are convex): no folds, no self-intersection
+    const E = 6; return loftGrid(g.slice(2, N - 2)).add(hull(g.slice(0, E).flat())).add(hull(g.slice(N - E).flat())); };
   let outerM = offsetStations(wallAt);
   if (legInfo) outerM = outerM.add(legSolid(D.wall + 0.6));
   tick('outer');
