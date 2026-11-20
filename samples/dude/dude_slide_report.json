@@ -1,0 +1,145 @@
+{
+ "by": "Dude",
+ "app": "1.1.0",
+ "created": "2026-11-20T18:41:22.579Z",
+ "type": "slide",
+ "recipe": "Dude Slide \"Lagoon\"",
+ "design": {
+  "type": "slide",
+  "premium": {
+   "gyroid": true,
+   "windows": true,
+   "gyroidZones": [
+    [
+     -0.05,
+     0.34
+    ],
+    [
+     0.58,
+     0.9
+    ]
+   ]
+  },
+  "straps": "band",
+  "upperPattern": "voronoi",
+  "patternScale": 0.75,
+  "silhouette": "natural",
+  "soleThickness": 13,
+  "heelDrop": 4,
+  "tread": "waves",
+  "cushioning": "soft"
+ },
+ "wishes": "soft summer slide",
+ "notes": [
+  "wish → softer cushioning",
+  "wish → open, breathable upper"
+ ],
+ "results": [
+  {
+   "side": "R",
+   "name": "dude_slide_R",
+   "label": "Dude Slide \"Lagoon\"",
+   "type": "slide",
+   "buildS": 41.1,
+   "triangles": 861684,
+   "watertight": true,
+   "solids": 1,
+   "fitsBed": true,
+   "bed": {
+    "deg": 42,
+    "margin": 14.421389605206585,
+    "w": 226.21133983720267,
+    "d": 227.15722078958683,
+    "cx": 98.778340671406,
+    "cy": 96.6193906630795,
+    "height": 82.78858947753906,
+    "fits": true,
+    "bed": "Bambu Lab X2D (main nozzle)"
+   },
+   "volumeCm3": 279.1,
+   "approxGramsRoamr": 184,
+   "overhangCm2": 236,
+   "clearance": {
+    "toe": {
+     "min": 0.21,
+     "mean": 5.37,
+     "max": 12.29
+    },
+    "ball": {
+     "min": -0.12,
+     "mean": 0.48,
+     "max": 3.15
+    },
+    "instep": {
+     "min": -0.08,
+     "mean": 0.5,
+     "max": 1.77
+    },
+    "arch": {
+     "min": -0.05,
+     "mean": 0.72,
+     "max": 1.88
+    },
+    "heel": {
+     "min": 0.38,
+     "mean": 2.29,
+     "max": 7.38
+    },
+    "ankle": {
+     "min": 1.5,
+     "mean": 2.36,
+     "max": 7.07
+    },
+    "sole": {
+     "min": -0.09,
+     "mean": 1.18,
+     "max": 8.44
+    }
+   },
+   "toeTip": 8,
+   "heelBack": 0.5,
+   "modifiers": [
+    {
+     "name": "heel",
+     "settings": {
+      "sparse_infill_density": "12%",
+      "sparse_infill_pattern": "gyroid"
+     }
+    },
+    {
+     "name": "arch",
+     "settings": {
+      "sparse_infill_density": "22%",
+      "sparse_infill_pattern": "gyroid"
+     }
+    },
+    {
+     "name": "forefoot",
+     "settings": {
+      "sparse_infill_density": "14%",
+      "sparse_infill_pattern": "gyroid"
+     }
+    },
+    {
+     "name": "toe",
+     "settings": {
+      "sparse_infill_density": "18%",
+      "sparse_infill_pattern": "gyroid"
+     }
+    }
+   ],
+   "notes": [
+    "wish → softer cushioning",
+    "wish → open, breathable upper"
+   ],
+   "renders": [
+    "samples/dude/dude_slide_R_iso.png",
+    "samples/dude/dude_slide_R_medial.png",
+    "samples/dude/dude_slide_R_back.png",
+    "samples/dude/dude_slide_R_sole.png",
+    "samples/dude/dude_slide_R_cutaway.png",
+    "samples/dude/dude_slide_R_clearance.png"
+   ]
+  }
+ ]
+}

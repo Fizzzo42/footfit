@@ -1,0 +1,40 @@
+{
+ "format": "footfit-design",
+ "version": 1,
+ "app": "FootFit 1.1.0",
+ "by": "Dude",
+ "created": "2026-11-20T18:41:16.793Z",
+ "name": "Dude Slide \"Lagoon\" R",
+ "side": "R",
+ "design": {
+  "type": "slide",
+  "premium": {
+   "gyroid": true,
+   "windows": true,
+   "gyroidZones": [
+    [
+     -0.05,
+     0.34
+    ],
+    [
+     0.58,
+     0.9
+    ]
+   ]
+  },
+  "straps": "band",
+  "upperPattern": "voronoi",
+  "patternScale": 0.75,
+  "silhouette": "natural",
+  "soleThickness": 13,
+  "heelDrop": 4,
+  "tread": "waves",
+  "cushioning": "soft"
+ },
+ "adjust": {},
+ "notes": [
+  "wish → softer cushioning",
+  "wish → open, breathable upper"
+ ],
+ "footLength": 262
+}

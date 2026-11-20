@@ -1,5 +1,5 @@
 {
- "generated": "2026-11-20T09:29:17.930Z",
+ "generated": "2026-11-20T18:38:58.582Z",
  "feet": {
   "L": {
    "params": {
@@ -73,154 +73,6 @@
   }
  },
  "shoes": [
-  {
-   "name": "eu41_sneaker_L",
-   "type": "sneaker",
-   "side": "L",
-   "buildMs": 10865,
-   "validation": {
-    "ok": true,
-    "triangles": 113502,
-    "edges": 170253,
-    "nonManifoldEdges": 0,
-    "solids": 1,
-    "internalVoids": 0,
-    "volumeCm3": 469.7,
-    "degenerate": 296,
-    "selfIntersections": 0,
-    "overhang": {
-     "surfaceCm2": 1463.3280275365503,
-     "overhangCm2": 199.1592120396676,
-     "internalBridgeCm2": 0,
-     "limitDeg": 55
-    },
-    "placement": {
-     "deg": 138,
-     "margin": 16.938128199438026,
-     "w": 222.12374360112395,
-     "d": 222.01674091204026,
-     "cx": -98.4728486667935,
-     "cy": 95.9447878225245,
-     "height": 91.78242492675781,
-     "fits": true,
-     "bed": "Bambu Lab X2D (main nozzle)"
-    }
-   },
-   "clearance": {
-    "toe": {
-     "min": -0.07,
-     "mean": 4.57,
-     "max": 13.13
-    },
-    "ball": {
-     "min": -0.05,
-     "mean": 0.61,
-     "max": 3.84
-    },
-    "instep": {
-     "min": 0.4,
-     "mean": 0.54,
-     "max": 0.67
-    },
-    "arch": {
-     "min": 0.01,
-     "mean": 0.57,
-     "max": 1.61
-    },
-    "heel": {
-     "min": 0,
-     "mean": 0.69,
-     "max": 5.92
-    },
-    "ankle": {
-     "min": 0.49,
-     "mean": 1,
-     "max": 5.61
-    }
-   },
-   "toeTip": 10,
-   "lastDeltas": {
-    "heel": 0.6,
-    "arch": 0.6274176339104998,
-    "instep": 0.6548352678209994,
-    "ball": 0.41419009695255227,
-    "toe": 1.5
-   }
-  },
-  {
-   "name": "eu41_sneaker_R",
-   "type": "sneaker",
-   "side": "R",
-   "buildMs": 12286,
-   "validation": {
-    "ok": true,
-    "triangles": 156144,
-    "edges": 234216,
-    "nonManifoldEdges": 0,
-    "solids": 1,
-    "internalVoids": 1902,
-    "volumeCm3": 331.7,
-    "degenerate": 365,
-    "selfIntersections": 0,
-    "overhang": {
-     "surfaceCm2": 3268.6163956463847,
-     "overhangCm2": 204.3884862493708,
-     "internalBridgeCm2": 233.07334162196076,
-     "limitDeg": 55
-    },
-    "placement": {
-     "deg": 42,
-     "margin": 15.57220103857398,
-     "w": 224.85559792285204,
-     "d": 224.76499648024534,
-     "cx": 99.63960461606476,
-     "cy": 97.0627336637563,
-     "height": 93.00631713867188,
-     "fits": true,
-     "bed": "Bambu Lab X2D (main nozzle)"
-    }
-   },
-   "clearance": {
-    "toe": {
-     "min": -0.07,
-     "mean": 4.61,
-     "max": 13.36
-    },
-    "ball": {
-     "min": -0.05,
-     "mean": 0.62,
-     "max": 3.87
-    },
-    "instep": {
-     "min": 0.4,
-     "mean": 0.54,
-     "max": 0.68
-    },
-    "arch": {
-     "min": 0.02,
-     "mean": 0.62,
-     "max": 1.79
-    },
-    "heel": {
-     "min": 0,
-     "mean": 0.69,
-     "max": 5.98
-    },
-    "ankle": {
-     "min": 0.51,
-     "mean": 1,
-     "max": 5.67
-    }
-   },
-   "toeTip": 10,
-   "lastDeltas": {
-    "heel": 0.6,
-    "arch": 0.6337633319529232,
-    "instep": 0.6675266639058464,
-    "ball": 0.4228136674510097,
-    "toe": 1.5
-   }
-  },
   {
    "name": "eu41_pla_fittest_L",
    "type": "fittest",
@@ -299,6 +151,1270 @@
     "ballMedialX": 181.13152963982674,
     "ballLateralX": 158.86152963982673,
     "wallHeight": 9
+   }
+  },
+  {
+   "name": "eu41_slide_L",
+   "type": "slide",
+   "side": "L",
+   "buildMs": 7366,
+   "validation": {
+    "ok": true,
+    "triangles": 149920,
+    "edges": 224880,
+    "nonManifoldEdges": 0,
+    "solids": 1,
+    "internalVoids": 1736,
+    "volumeCm3": 237.7,
+    "degenerate": 240,
+    "selfIntersections": 0,
+    "overhang": {
+     "surfaceCm2": 2482.437244227703,
+     "overhangCm2": 131.6395037616487,
+     "internalBridgeCm2": 236.7510391271063,
+     "limitDeg": 55
+    },
+    "placement": {
+     "deg": 138,
+     "margin": 16.538683107558896,
+     "w": 222.14739037060198,
+     "d": 222.9226337848822,
+     "cx": -98.2887599339527,
+     "cy": 96.24406349557718,
+     "height": 79.86274719238281,
+     "fits": true,
+     "bed": "Bambu Lab X2D (main nozzle)"
+    }
+   },
+   "clearance": {
+    "toe": {
+     "min": 0.18,
+     "mean": 5.32,
+     "max": 12.15
+    },
+    "ball": {
+     "min": -0.53,
+     "mean": 0.15,
+     "max": 3.04
+    },
+    "instep": {
+     "min": -0.48,
+     "mean": -0.31,
+     "max": -0.04
+    },
+    "arch": {
+     "min": -0.44,
+     "mean": 0.31,
+     "max": 1.43
+    },
+    "heel": {
+     "min": -0.27,
+     "mean": 0.53,
+     "max": 5.32
+    },
+    "ankle": {
+     "min": -0.17,
+     "mean": 0.39,
+     "max": 5.01
+    },
+    "sole": {
+     "min": -0.27,
+     "mean": 1.12,
+     "max": 8.38
+    }
+   },
+   "toeTip": 8,
+   "lastDeltas": {
+    "heel": 0,
+    "arch": -0.13760286212300343,
+    "instep": -0.27520572424600687,
+    "ball": -0.5231373973028894,
+    "toe": 0.8
+   }
+  },
+  {
+   "name": "eu41_slide_R",
+   "type": "slide",
+   "side": "R",
+   "buildMs": 9090,
+   "validation": {
+    "ok": true,
+    "triangles": 154298,
+    "edges": 231447,
+    "nonManifoldEdges": 0,
+    "solids": 1,
+    "internalVoids": 1796,
+    "volumeCm3": 245.7,
+    "degenerate": 412,
+    "selfIntersections": 0,
+    "overhang": {
+     "surfaceCm2": 2576.2938068460353,
+     "overhangCm2": 135.82979505900053,
+     "internalBridgeCm2": 245.19426230508643,
+     "limitDeg": 55
+    },
+    "placement": {
+     "deg": 42,
+     "margin": 15.164534430683972,
+     "w": 224.87307862448495,
+     "d": 225.67093113863206,
+     "cx": 99.44747127776486,
+     "cy": 97.36253548855689,
+     "height": 81.34880065917969,
+     "fits": true,
+     "bed": "Bambu Lab X2D (main nozzle)"
+    }
+   },
+   "clearance": {
+    "toe": {
+     "min": 0.18,
+     "mean": 5.36,
+     "max": 12.29
+    },
+    "ball": {
+     "min": -0.54,
+     "mean": 0.14,
+     "max": 3.06
+    },
+    "instep": {
+     "min": -0.48,
+     "mean": -0.32,
+     "max": -0.04
+    },
+    "arch": {
+     "min": -0.45,
+     "mean": 0.35,
+     "max": 1.6
+    },
+    "heel": {
+     "min": -0.29,
+     "mean": 0.53,
+     "max": 5.38
+    },
+    "ankle": {
+     "min": -0.16,
+     "mean": 0.4,
+     "max": 5.07
+    },
+    "sole": {
+     "min": -0.27,
+     "mean": 1.13,
+     "max": 8.44
+    }
+   },
+   "toeTip": 8,
+   "lastDeltas": {
+    "heel": 0,
+    "arch": -0.1402854257398758,
+    "instep": -0.2805708514797516,
+    "ball": -0.5341519175171925,
+    "toe": 0.8
+   }
+  },
+  {
+   "name": "eu41_sandal_L",
+   "type": "sandal",
+   "side": "L",
+   "buildMs": 8596,
+   "validation": {
+    "ok": true,
+    "triangles": 123042,
+    "edges": 184563,
+    "nonManifoldEdges": 0,
+    "solids": 1,
+    "internalVoids": 1801,
+    "volumeCm3": 247.3,
+    "degenerate": 197,
+    "selfIntersections": 0,
+    "overhang": {
+     "surfaceCm2": 2357.952750569818,
+     "overhangCm2": 153.68042638957854,
+     "internalBridgeCm2": 221.16494047077583,
+     "limitDeg": 55
+    },
+    "placement": {
+     "deg": 138,
+     "margin": 16.538683107558896,
+     "w": 222.14739037060198,
+     "d": 222.9226337848822,
+     "cx": -98.2887599339527,
+     "cy": 96.24406349557718,
+     "height": 83.85052490234375,
+     "fits": true,
+     "bed": "Bambu Lab X2D (main nozzle)"
+    }
+   },
+   "clearance": {
+    "toe": {
+     "min": 0.18,
+     "mean": 5.32,
+     "max": 12.15
+    },
+    "ball": {
+     "min": -0.53,
+     "mean": 0.15,
+     "max": 3.04
+    },
+    "instep": {
+     "min": -0.48,
+     "mean": -0.31,
+     "max": -0.04
+    },
+    "arch": {
+     "min": -0.44,
+     "mean": 0.31,
+     "max": 1.43
+    },
+    "heel": {
+     "min": -0.27,
+     "mean": 0.53,
+     "max": 5.32
+    },
+    "ankle": {
+     "min": -0.17,
+     "mean": 0.39,
+     "max": 5.01
+    },
+    "sole": {
+     "min": -0.27,
+     "mean": 1.12,
+     "max": 8.38
+    }
+   },
+   "toeTip": 8,
+   "lastDeltas": {
+    "heel": 0,
+    "arch": -0.13760286212300343,
+    "instep": -0.27520572424600687,
+    "ball": -0.5231373973028894,
+    "toe": 0.8
+   }
+  },
+  {
+   "name": "eu41_sandal_R",
+   "type": "sandal",
+   "side": "R",
+   "buildMs": 10824,
+   "validation": {
+    "ok": true,
+    "triangles": 126146,
+    "edges": 189219,
+    "nonManifoldEdges": 0,
+    "solids": 1,
+    "internalVoids": 1863,
+    "volumeCm3": 255.5,
+    "degenerate": 349,
+    "selfIntersections": 0,
+    "overhang": {
+     "surfaceCm2": 2441.693789729064,
+     "overhangCm2": 158.3263217550524,
+     "internalBridgeCm2": 229.12026841498115,
+     "limitDeg": 55
+    },
+    "placement": {
+     "deg": 42,
+     "margin": 15.164534430683972,
+     "w": 224.87307862448495,
+     "d": 225.67093113863206,
+     "cx": 99.44747127776486,
+     "cy": 97.36253548855689,
+     "height": 85.42387390136719,
+     "fits": true,
+     "bed": "Bambu Lab X2D (main nozzle)"
+    }
+   },
+   "clearance": {
+    "toe": {
+     "min": 0.18,
+     "mean": 5.36,
+     "max": 12.29
+    },
+    "ball": {
+     "min": -0.54,
+     "mean": 0.14,
+     "max": 3.06
+    },
+    "instep": {
+     "min": -0.48,
+     "mean": -0.32,
+     "max": -0.04
+    },
+    "arch": {
+     "min": -0.45,
+     "mean": 0.35,
+     "max": 1.6
+    },
+    "heel": {
+     "min": -0.29,
+     "mean": 0.53,
+     "max": 5.38
+    },
+    "ankle": {
+     "min": -0.16,
+     "mean": 0.4,
+     "max": 5.07
+    },
+    "sole": {
+     "min": -0.27,
+     "mean": 1.13,
+     "max": 8.44
+    }
+   },
+   "toeTip": 8,
+   "lastDeltas": {
+    "heel": 0,
+    "arch": -0.1402854257398758,
+    "instep": -0.2805708514797516,
+    "ball": -0.5341519175171925,
+    "toe": 0.8
+   }
+  },
+  {
+   "name": "eu41_slipper_L",
+   "type": "slipper",
+   "side": "L",
+   "buildMs": 7493,
+   "validation": {
+    "ok": true,
+    "triangles": 127880,
+    "edges": 191820,
+    "nonManifoldEdges": 0,
+    "solids": 1,
+    "internalVoids": 1509,
+    "volumeCm3": 244.7,
+    "degenerate": 179,
+    "selfIntersections": 0,
+    "overhang": {
+     "surfaceCm2": 1880.226565386892,
+     "overhangCm2": 183.7597463816113,
+     "internalBridgeCm2": 139.4690657288784,
+     "limitDeg": 55
+    },
+    "placement": {
+     "deg": 138,
+     "margin": 16.503496511206066,
+     "w": 222.99300697758787,
+     "d": 222.88034294033338,
+     "cx": -98.20297329543064,
+     "cy": 95.61767057541559,
+     "height": 66.38090515136719,
+     "fits": true,
+     "bed": "Bambu Lab X2D (main nozzle)"
+    }
+   },
+   "clearance": {
+    "toe": {
+     "min": 0.68,
+     "mean": 6.88,
+     "max": 13.54
+    },
+    "ball": {
+     "min": 0.45,
+     "mean": 2.06,
+     "max": 4.84
+    },
+    "instep": {
+     "min": 1.35,
+     "mean": 1.66,
+     "max": 1.91
+    },
+    "arch": {
+     "min": 0.04,
+     "mean": 1.17,
+     "max": 2.2
+    },
+    "heel": {
+     "min": 0.42,
+     "mean": 1.89,
+     "max": 6.72
+    },
+    "ankle": {
+     "min": 1.35,
+     "mean": 1.8,
+     "max": 6.41
+    },
+    "sole": {
+     "min": -0.05,
+     "mean": 1.24,
+     "max": 8.72
+    }
+   },
+   "toeTip": 9,
+   "lastDeltas": {
+    "heel": 1.4,
+    "arch": 1.646262963222125,
+    "instep": 1.8925259264442502,
+    "ball": 1.538762673734709,
+    "toe": 2.5
+   }
+  },
+  {
+   "name": "eu41_slipper_R",
+   "type": "slipper",
+   "side": "R",
+   "buildMs": 9434,
+   "validation": {
+    "ok": true,
+    "triangles": 129558,
+    "edges": 194337,
+    "nonManifoldEdges": 0,
+    "solids": 1,
+    "internalVoids": 1566,
+    "volumeCm3": 252.2,
+    "degenerate": 354,
+    "selfIntersections": 0,
+    "overhang": {
+     "surfaceCm2": 1947.9317509373143,
+     "overhangCm2": 189.95710697162747,
+     "internalBridgeCm2": 146.26133702778904,
+     "limitDeg": 55
+    },
+    "placement": {
+     "deg": 42,
+     "margin": 15.136603407910599,
+     "w": 225.7267931841788,
+     "d": 225.6282282652299,
+     "cx": 99.37075548243698,
+     "cy": 96.73597783072003,
+     "height": 67.1492919921875,
+     "fits": true,
+     "bed": "Bambu Lab X2D (main nozzle)"
+    }
+   },
+   "clearance": {
+    "toe": {
+     "min": 0.67,
+     "mean": 6.92,
+     "max": 13.68
+    },
+    "ball": {
+     "min": 0.45,
+     "mean": 2.09,
+     "max": 4.88
+    },
+    "instep": {
+     "min": 1.36,
+     "mean": 1.68,
+     "max": 1.94
+    },
+    "arch": {
+     "min": 0.04,
+     "mean": 1.24,
+     "max": 2.36
+    },
+    "heel": {
+     "min": 0.35,
+     "mean": 1.88,
+     "max": 6.78
+    },
+    "ankle": {
+     "min": 1.36,
+     "mean": 1.81,
+     "max": 6.47
+    },
+    "sole": {
+     "min": -0.05,
+     "mean": 1.25,
+     "max": 8.78
+    }
+   },
+   "toeTip": 9,
+   "lastDeltas": {
+    "heel": 1.4,
+    "arch": 1.6645113699957619,
+    "instep": 1.9290227399915238,
+    "ball": 1.5705100082986974,
+    "toe": 2.5
+   }
+  },
+  {
+   "name": "eu41_clog_L",
+   "type": "clog",
+   "side": "L",
+   "buildMs": 4987,
+   "validation": {
+    "ok": true,
+    "triangles": 93812,
+    "edges": 140718,
+    "nonManifoldEdges": 0,
+    "solids": 1,
+    "internalVoids": 1940,
+    "volumeCm3": 346.5,
+    "degenerate": 35,
+    "selfIntersections": 0,
+    "overhang": {
+     "surfaceCm2": 3073.270394227265,
+     "overhangCm2": 161.7131845584269,
+     "internalBridgeCm2": 245.68712618739144,
+     "limitDeg": 55
+    },
+    "placement": {
+     "deg": 48,
+     "margin": 12.726755009853662,
+     "w": 230.54648998029268,
+     "d": 230.5240478939217,
+     "cx": 96.01518500697321,
+     "cy": 98.54174179464908,
+     "height": 73.16300201416016,
+     "fits": true,
+     "bed": "Bambu Lab X2D (main nozzle)"
+    }
+   },
+   "clearance": {
+    "toe": {
+     "min": 0.69,
+     "mean": 7.03,
+     "max": 13.67
+    },
+    "ball": {
+     "min": 0.45,
+     "mean": 2.06,
+     "max": 4.87
+    },
+    "instep": {
+     "min": 1.35,
+     "mean": 1.66,
+     "max": 1.91
+    },
+    "arch": {
+     "min": 0.04,
+     "mean": 1.17,
+     "max": 2.2
+    },
+    "heel": {
+     "min": 0.42,
+     "mean": 1.89,
+     "max": 6.72
+    },
+    "ankle": {
+     "min": 1.35,
+     "mean": 1.8,
+     "max": 6.41
+    },
+    "sole": {
+     "min": -0.05,
+     "mean": 1.28,
+     "max": 9.02
+    }
+   },
+   "toeTip": 10,
+   "lastDeltas": {
+    "heel": 1.4,
+    "arch": 1.646262963222125,
+    "instep": 1.8925259264442502,
+    "ball": 1.5384948442124369,
+    "toe": 2.5
+   }
+  },
+  {
+   "name": "eu41_clog_R",
+   "type": "clog",
+   "side": "R",
+   "buildMs": 6063,
+   "validation": {
+    "ok": true,
+    "triangles": 95728,
+    "edges": 143592,
+    "nonManifoldEdges": 0,
+    "solids": 1,
+    "internalVoids": 2012,
+    "volumeCm3": 356.6,
+    "degenerate": 105,
+    "selfIntersections": 0,
+    "overhang": {
+     "surfaceCm2": 3175.2994716098224,
+     "overhangCm2": 165.7310888929161,
+     "internalBridgeCm2": 253.39209750048593,
+     "limitDeg": 55
+    },
+    "placement": {
+     "deg": 42,
+     "margin": 11.352422460404185,
+     "w": 233.25652986526805,
+     "d": 233.29515507919163,
+     "cx": 99.70826577301268,
+     "cy": 97.13336495667242,
+     "height": 74.12242889404297,
+     "fits": true,
+     "bed": "Bambu Lab X2D (main nozzle)"
+    }
+   },
+   "clearance": {
+    "toe": {
+     "min": 0.67,
+     "mean": 7.08,
+     "max": 13.93
+    },
+    "ball": {
+     "min": 0.45,
+     "mean": 2.09,
+     "max": 4.9
+    },
+    "instep": {
+     "min": 1.36,
+     "mean": 1.68,
+     "max": 1.94
+    },
+    "arch": {
+     "min": 0.04,
+     "mean": 1.24,
+     "max": 2.36
+    },
+    "heel": {
+     "min": 0.35,
+     "mean": 1.88,
+     "max": 6.78
+    },
+    "ankle": {
+     "min": 1.36,
+     "mean": 1.81,
+     "max": 6.47
+    },
+    "sole": {
+     "min": -0.05,
+     "mean": 1.29,
+     "max": 9.08
+    }
+   },
+   "toeTip": 10,
+   "lastDeltas": {
+    "heel": 1.4,
+    "arch": 1.6645113699957619,
+    "instep": 1.9290227399915238,
+    "ball": 1.5702428582508219,
+    "toe": 2.5
+   }
+  },
+  {
+   "name": "eu41_sneaker_L",
+   "type": "sneaker",
+   "side": "L",
+   "buildMs": 13338,
+   "validation": {
+    "ok": true,
+    "triangles": 154156,
+    "edges": 231234,
+    "nonManifoldEdges": 0,
+    "solids": 1,
+    "internalVoids": 1839,
+    "volumeCm3": 306.9,
+    "degenerate": 382,
+    "selfIntersections": 0,
+    "overhang": {
+     "surfaceCm2": 3001.4532793862904,
+     "overhangCm2": 199.2466022924177,
+     "internalBridgeCm2": 224.99647028022454,
+     "limitDeg": 55
+    },
+    "placement": {
+     "deg": 138,
+     "margin": 16.938128199438026,
+     "w": 222.12374360112395,
+     "d": 222.01674091204026,
+     "cx": -98.4728486667935,
+     "cy": 95.9447878225245,
+     "height": 90.28242492675781,
+     "fits": true,
+     "bed": "Bambu Lab X2D (main nozzle)"
+    }
+   },
+   "clearance": {
+    "toe": {
+     "min": 0.49,
+     "mean": 6.23,
+     "max": 13.13
+    },
+    "ball": {
+     "min": 0.16,
+     "mean": 1.01,
+     "max": 3.84
+    },
+    "instep": {
+     "min": 0.4,
+     "mean": 0.54,
+     "max": 0.67
+    },
+    "arch": {
+     "min": 0.04,
+     "mean": 0.7,
+     "max": 1.61
+    },
+    "heel": {
+     "min": 0.25,
+     "mean": 1.12,
+     "max": 5.92
+    },
+    "ankle": {
+     "min": 0.49,
+     "mean": 1,
+     "max": 5.61
+    },
+    "sole": {
+     "min": -0.07,
+     "mean": 1.25,
+     "max": 9.02
+    }
+   },
+   "toeTip": 10,
+   "lastDeltas": {
+    "heel": 0.6,
+    "arch": 0.6274176339104998,
+    "instep": 0.6548352678209994,
+    "ball": 0.41419009695255227,
+    "toe": 1.5
+   }
+  },
+  {
+   "name": "eu41_sneaker_R",
+   "type": "sneaker",
+   "side": "R",
+   "buildMs": 14582,
+   "validation": {
+    "ok": true,
+    "triangles": 157426,
+    "edges": 236139,
+    "nonManifoldEdges": 0,
+    "solids": 1,
+    "internalVoids": 1902,
+    "volumeCm3": 316.6,
+    "degenerate": 405,
+    "selfIntersections": 0,
+    "overhang": {
+     "surfaceCm2": 3105.226795515844,
+     "overhangCm2": 204.48017125955087,
+     "internalBridgeCm2": 233.073341565775,
+     "limitDeg": 55
+    },
+    "placement": {
+     "deg": 42,
+     "margin": 15.57220103857398,
+     "w": 224.85559792285204,
+     "d": 224.76499648024534,
+     "cx": 99.63960461606476,
+     "cy": 97.0627336637563,
+     "height": 91.50631713867188,
+     "fits": true,
+     "bed": "Bambu Lab X2D (main nozzle)"
+    }
+   },
+   "clearance": {
+    "toe": {
+     "min": 0.48,
+     "mean": 6.28,
+     "max": 13.36
+    },
+    "ball": {
+     "min": 0.16,
+     "mean": 1.02,
+     "max": 3.87
+    },
+    "instep": {
+     "min": 0.4,
+     "mean": 0.54,
+     "max": 0.68
+    },
+    "arch": {
+     "min": 0.04,
+     "mean": 0.76,
+     "max": 1.79
+    },
+    "heel": {
+     "min": 0.25,
+     "mean": 1.12,
+     "max": 5.98
+    },
+    "ankle": {
+     "min": 0.51,
+     "mean": 1,
+     "max": 5.67
+    },
+    "sole": {
+     "min": -0.07,
+     "mean": 1.26,
+     "max": 9.08
+    }
+   },
+   "toeTip": 10,
+   "lastDeltas": {
+    "heel": 0.6,
+    "arch": 0.6337633319529232,
+    "instep": 0.6675266639058464,
+    "ball": 0.4228136674510097,
+    "toe": 1.5
+   }
+  },
+  {
+   "name": "eu41_lowshoe_L",
+   "type": "lowshoe",
+   "side": "L",
+   "buildMs": 6670,
+   "validation": {
+    "ok": true,
+    "triangles": 106830,
+    "edges": 160245,
+    "nonManifoldEdges": 0,
+    "solids": 1,
+    "internalVoids": 1810,
+    "volumeCm3": 316.9,
+    "degenerate": 588,
+    "selfIntersections": 0,
+    "overhang": {
+     "surfaceCm2": 2680.7007769590423,
+     "overhangCm2": 192.7508519776142,
+     "internalBridgeCm2": 176.0794762546893,
+     "limitDeg": 55
+    },
+    "placement": {
+     "deg": 48,
+     "margin": 16.97330256545544,
+     "w": 222.05339486908912,
+     "d": 221.9062653165701,
+     "cx": 96.1618501240473,
+     "cy": 98.56382028901143,
+     "height": 75.83938598632812,
+     "fits": true,
+     "bed": "Bambu Lab X2D (main nozzle)"
+    }
+   },
+   "clearance": {
+    "toe": {
+     "min": 0.49,
+     "mean": 6.38,
+     "max": 13.33
+    },
+    "ball": {
+     "min": 0.16,
+     "mean": 1.01,
+     "max": 3.86
+    },
+    "instep": {
+     "min": 0.4,
+     "mean": 0.54,
+     "max": 0.67
+    },
+    "arch": {
+     "min": 0.04,
+     "mean": 0.7,
+     "max": 1.61
+    },
+    "heel": {
+     "min": 0.25,
+     "mean": 1.12,
+     "max": 5.92
+    },
+    "ankle": {
+     "min": 0.49,
+     "mean": 1,
+     "max": 5.61
+    },
+    "sole": {
+     "min": -0.07,
+     "mean": 1.29,
+     "max": 9.29
+    }
+   },
+   "toeTip": 11,
+   "lastDeltas": {
+    "heel": 0.6,
+    "arch": 0.6274176339104998,
+    "instep": 0.6548352678209994,
+    "ball": 0.41412234401559544,
+    "toe": 1.5
+   }
+  },
+  {
+   "name": "eu41_lowshoe_R",
+   "type": "lowshoe",
+   "side": "R",
+   "buildMs": 7365,
+   "validation": {
+    "ok": true,
+    "triangles": 110596,
+    "edges": 165894,
+    "nonManifoldEdges": 0,
+    "solids": 1,
+    "internalVoids": 1877,
+    "volumeCm3": 327,
+    "degenerate": 694,
+    "selfIntersections": 0,
+    "overhang": {
+     "surfaceCm2": 2768.9074467931628,
+     "overhangCm2": 198.39581708666748,
+     "internalBridgeCm2": 183.81203011187384,
+     "limitDeg": 55
+    },
+    "placement": {
+     "deg": 42,
+     "margin": 15.599099731652828,
+     "w": 224.61829209678808,
+     "d": 224.80180053669434,
+     "cx": 99.7238210517514,
+     "cy": 97.279630546713,
+     "height": 76.8438949584961,
+     "fits": true,
+     "bed": "Bambu Lab X2D (main nozzle)"
+    }
+   },
+   "clearance": {
+    "toe": {
+     "min": 0.48,
+     "mean": 6.43,
+     "max": 13.48
+    },
+    "ball": {
+     "min": 0.16,
+     "mean": 1.02,
+     "max": 3.89
+    },
+    "instep": {
+     "min": 0.4,
+     "mean": 0.54,
+     "max": 0.68
+    },
+    "arch": {
+     "min": 0.04,
+     "mean": 0.76,
+     "max": 1.79
+    },
+    "heel": {
+     "min": 0.25,
+     "mean": 1.12,
+     "max": 5.98
+    },
+    "ankle": {
+     "min": 0.51,
+     "mean": 1,
+     "max": 5.67
+    },
+    "sole": {
+     "min": -0.07,
+     "mean": 1.3,
+     "max": 9.35
+    }
+   },
+   "toeTip": 11,
+   "lastDeltas": {
+    "heel": 0.6,
+    "arch": 0.6337633319529232,
+    "instep": 0.6675266639058464,
+    "ball": 0.42274596860352176,
+    "toe": 1.5
+   }
+  },
+  {
+   "name": "eu41_ankleboot_L",
+   "type": "ankleboot",
+   "side": "L",
+   "buildMs": 7034,
+   "validation": {
+    "ok": true,
+    "triangles": 119910,
+    "edges": 179865,
+    "nonManifoldEdges": 0,
+    "solids": 1,
+    "internalVoids": 1915,
+    "volumeCm3": 410.6,
+    "degenerate": 44,
+    "selfIntersections": 0,
+    "overhang": {
+     "surfaceCm2": 3799.8584532407967,
+     "overhangCm2": 227.6636265024442,
+     "internalBridgeCm2": 241.7041922820938,
+     "limitDeg": 55
+    },
+    "placement": {
+     "deg": 48,
+     "margin": 12.956621708580997,
+     "w": 230.086756582838,
+     "d": 229.94509872750024,
+     "cx": 96.57939811010328,
+     "cy": 98.98320887223551,
+     "height": 149.94862365722656,
+     "fits": true,
+     "bed": "Bambu Lab X2D (main nozzle)"
+    }
+   },
+   "clearance": {
+    "toe": {
+     "min": 0.49,
+     "mean": 6.5,
+     "max": 13.49
+    },
+    "ball": {
+     "min": 0.16,
+     "mean": 1.01,
+     "max": 3.88
+    },
+    "instep": {
+     "min": 0.4,
+     "mean": 0.54,
+     "max": 0.67
+    },
+    "arch": {
+     "min": 0.04,
+     "mean": 0.7,
+     "max": 1.61
+    },
+    "heel": {
+     "min": 0.25,
+     "mean": 1.12,
+     "max": 5.92
+    },
+    "ankle": {
+     "min": 0.49,
+     "mean": 1,
+     "max": 5.61
+    },
+    "sole": {
+     "min": -0.07,
+     "mean": 1.32,
+     "max": 9.52
+    }
+   },
+   "toeTip": 12,
+   "lastDeltas": {
+    "heel": 0.6,
+    "arch": 0.6274176339104998,
+    "instep": 0.6548352678209994,
+    "ball": 0.4140595454382492,
+    "toe": 1.5
+   }
+  },
+  {
+   "name": "eu41_ankleboot_R",
+   "type": "ankleboot",
+   "side": "R",
+   "buildMs": 7520,
+   "validation": {
+    "ok": true,
+    "triangles": 121872,
+    "edges": 182808,
+    "nonManifoldEdges": 0,
+    "solids": 1,
+    "internalVoids": 1975,
+    "volumeCm3": 423.2,
+    "degenerate": 59,
+    "selfIntersections": 0,
+    "overhang": {
+     "surfaceCm2": 3922.4733942190105,
+     "overhangCm2": 231.73771470123276,
+     "internalBridgeCm2": 249.8428657647579,
+     "limitDeg": 55
+    },
+    "placement": {
+     "deg": 42,
+     "margin": 11.582193898930882,
+     "w": 232.66791028963846,
+     "d": 232.83561220213824,
+     "cx": 100.15090467769785,
+     "cy": 97.69720604273601,
+     "height": 149.94955444335938,
+     "fits": true,
+     "bed": "Bambu Lab X2D (main nozzle)"
+    }
+   },
+   "clearance": {
+    "toe": {
+     "min": 0.48,
+     "mean": 6.56,
+     "max": 13.65
+    },
+    "ball": {
+     "min": 0.16,
+     "mean": 1.02,
+     "max": 3.91
+    },
+    "instep": {
+     "min": 0.4,
+     "mean": 0.54,
+     "max": 0.68
+    },
+    "arch": {
+     "min": 0.04,
+     "mean": 0.76,
+     "max": 1.79
+    },
+    "heel": {
+     "min": 0.25,
+     "mean": 1.12,
+     "max": 5.98
+    },
+    "ankle": {
+     "min": 0.51,
+     "mean": 1,
+     "max": 5.67
+    },
+    "sole": {
+     "min": -0.07,
+     "mean": 1.33,
+     "max": 9.59
+    }
+   },
+   "toeTip": 12,
+   "lastDeltas": {
+    "heel": 0.6,
+    "arch": 0.6337633319529232,
+    "instep": 0.6675266639058464,
+    "ball": 0.4226831135629254,
+    "toe": 1.5
+   }
+  },
+  {
+   "name": "eu41_highboot_L",
+   "type": "highboot",
+   "side": "L",
+   "buildMs": 11310,
+   "validation": {
+    "ok": true,
+    "triangles": 179832,
+    "edges": 269748,
+    "nonManifoldEdges": 0,
+    "solids": 1,
+    "internalVoids": 1861,
+    "volumeCm3": 431.5,
+    "degenerate": 329,
+    "selfIntersections": 0,
+    "overhang": {
+     "surfaceCm2": 4077.0490760179728,
+     "overhangCm2": 209.58405491165817,
+     "internalBridgeCm2": 228.7001112701732,
+     "limitDeg": 55
+    },
+    "placement": {
+     "deg": 48,
+     "margin": 14.095134578910205,
+     "w": 227.8097308421796,
+     "d": 227.18995024512594,
+     "cx": 94.72858643137874,
+     "cy": 97.36104754725719,
+     "height": 226.94931030273438,
+     "fits": true,
+     "bed": "Bambu Lab X2D (main nozzle)"
+    }
+   },
+   "clearance": {
+    "toe": {
+     "min": 0.49,
+     "mean": 6.5,
+     "max": 13.49
+    },
+    "ball": {
+     "min": 0.16,
+     "mean": 1.01,
+     "max": 3.88
+    },
+    "instep": {
+     "min": 0.4,
+     "mean": 0.54,
+     "max": 0.67
+    },
+    "arch": {
+     "min": 0.04,
+     "mean": 0.7,
+     "max": 1.61
+    },
+    "heel": {
+     "min": 0.25,
+     "mean": 1.12,
+     "max": 5.92
+    },
+    "ankle": {
+     "min": 0.49,
+     "mean": 1,
+     "max": 5.61
+    },
+    "sole": {
+     "min": -0.07,
+     "mean": 1.32,
+     "max": 9.52
+    }
+   },
+   "toeTip": 12,
+   "lastDeltas": {
+    "heel": 0.6,
+    "arch": 0.6274176339104998,
+    "instep": 0.6548352678209994,
+    "ball": 0.4140595454382492,
+    "toe": 1.5
+   }
+  },
+  {
+   "name": "eu41_highboot_R",
+   "type": "highboot",
+   "side": "R",
+   "buildMs": 11199,
+   "validation": {
+    "ok": true,
+    "triangles": 183200,
+    "edges": 274800,
+    "nonManifoldEdges": 0,
+    "solids": 1,
+    "internalVoids": 1918,
+    "volumeCm3": 445.6,
+    "degenerate": 305,
+    "selfIntersections": 0,
+    "overhang": {
+     "surfaceCm2": 4216.491022737209,
+     "overhangCm2": 214.24594629174078,
+     "internalBridgeCm2": 236.8857637804339,
+     "limitDeg": 55
+    },
+    "placement": {
+     "deg": 42,
+     "margin": 12.88264324276895,
+     "w": 229.6612122796273,
+     "d": 230.2347135144621,
+     "cx": 98.65435642413749,
+     "cy": 96.00776321582734,
+     "height": 226.95021057128906,
+     "fits": true,
+     "bed": "Bambu Lab X2D (main nozzle)"
+    }
+   },
+   "clearance": {
+    "toe": {
+     "min": 0.48,
+     "mean": 6.56,
+     "max": 13.65
+    },
+    "ball": {
+     "min": 0.16,
+     "mean": 1.02,
+     "max": 3.91
+    },
+    "instep": {
+     "min": 0.4,
+     "mean": 0.54,
+     "max": 0.68
+    },
+    "arch": {
+     "min": 0.04,
+     "mean": 0.76,
+     "max": 1.79
+    },
+    "heel": {
+     "min": 0.25,
+     "mean": 1.12,
+     "max": 5.98
+    },
+    "ankle": {
+     "min": 0.51,
+     "mean": 1,
+     "max": 5.67
+    },
+    "sole": {
+     "min": -0.07,
+     "mean": 1.33,
+     "max": 9.59
+    }
+   },
+   "toeTip": 12,
+   "lastDeltas": {
+    "heel": 0.6,
+    "arch": 0.6337633319529232,
+    "instep": 0.6675266639058464,
+    "ball": 0.4226831135629254,
+    "toe": 1.5
    }
   }
  ]

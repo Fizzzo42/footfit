@@ -1,0 +1,140 @@
+{
+ "by": "Dude",
+ "app": "1.1.0",
+ "created": "2026-11-20T18:40:35.728Z",
+ "type": "sneaker",
+ "recipe": "Dude Sneaker \"Strata\"",
+ "design": {
+  "type": "sneaker",
+  "premium": {
+   "gyroid": true,
+   "windows": true,
+   "counterRibs": true,
+   "rand": true
+  },
+  "upperPattern": "voronoi",
+  "patternScale": 0.8,
+  "silhouette": "natural",
+  "soleThickness": 11,
+  "heelDrop": 8,
+  "toeSpring": 10,
+  "tread": "lugs",
+  "toeCap": "bumper",
+  "collar": "padded",
+  "cushioning": "medium",
+  "wall": 1.8
+ },
+ "wishes": "everyday city sneaker, breathable, a bit of grip",
+ "notes": [
+  "wish → deep lug tread",
+  "wish → open, breathable upper"
+ ],
+ "results": [
+  {
+   "side": "R",
+   "name": "dude_sneaker_R",
+   "label": "Dude Sneaker \"Strata\"",
+   "type": "sneaker",
+   "buildS": 43.8,
+   "triangles": 817992,
+   "watertight": true,
+   "solids": 1,
+   "fitsBed": true,
+   "bed": {
+    "deg": 42,
+    "margin": 14.500407736433928,
+    "w": 226.94499174285093,
+    "d": 226.99918452713214,
+    "cx": 98.66457956233778,
+    "cy": 96.0101664391975,
+    "height": 92.71273040771484,
+    "fits": true,
+    "bed": "Bambu Lab X2D (main nozzle)"
+   },
+   "volumeCm3": 331.5,
+   "approxGramsRoamr": 219,
+   "overhangCm2": 319.2,
+   "clearance": {
+    "toe": {
+     "min": 0.48,
+     "mean": 6.28,
+     "max": 13.36
+    },
+    "ball": {
+     "min": 0.27,
+     "mean": 1.34,
+     "max": 3.96
+    },
+    "instep": {
+     "min": 0.87,
+     "mean": 1.36,
+     "max": 2.41
+    },
+    "arch": {
+     "min": 0.04,
+     "mean": 1.09,
+     "max": 2.4
+    },
+    "heel": {
+     "min": 0.43,
+     "mean": 2.81,
+     "max": 7.98
+    },
+    "ankle": {
+     "min": 2.17,
+     "mean": 2.96,
+     "max": 7.67
+    },
+    "sole": {
+     "min": -0.07,
+     "mean": 1.3,
+     "max": 9.08
+    }
+   },
+   "toeTip": 10,
+   "heelBack": 0.5,
+   "modifiers": [
+    {
+     "name": "heel",
+     "settings": {
+      "sparse_infill_density": "12%",
+      "sparse_infill_pattern": "gyroid"
+     }
+    },
+    {
+     "name": "arch",
+     "settings": {
+      "sparse_infill_density": "22%",
+      "sparse_infill_pattern": "gyroid"
+     }
+    },
+    {
+     "name": "forefoot",
+     "settings": {
+      "sparse_infill_density": "14%",
+      "sparse_infill_pattern": "gyroid"
+     }
+    },
+    {
+     "name": "toe",
+     "settings": {
+      "sparse_infill_density": "18%",
+      "sparse_infill_pattern": "gyroid"
+     }
+    }
+   ],
+   "notes": [
+    "wish → deep lug tread",
+    "wish → open, breathable upper"
+   ],
+   "renders": [
+    "samples/dude/dude_sneaker_R_iso.png",
+    "samples/dude/dude_sneaker_R_medial.png",
+    "samples/dude/dude_sneaker_R_back.png",
+    "samples/dude/dude_sneaker_R_sole.png",
+    "samples/dude/dude_sneaker_R_cutaway.png",
+    "samples/dude/dude_sneaker_R_clearance.png"
+   ]
+  }
+ ]
+}

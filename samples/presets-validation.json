@@ -7,7 +7,7 @@
   "solids": 1,
   "open": 0,
   "fits": true,
-  "ms": 6351
+  "ms": 5980
  },
  {
   "id": "tidal-slide",
@@ -17,7 +17,7 @@
   "solids": 1,
   "open": 0,
   "fits": true,
-  "ms": 4831
+  "ms": 4793
  },
  {
   "id": "duo-slide",
@@ -27,7 +27,7 @@
   "solids": 1,
   "open": 0,
   "fits": true,
-  "ms": 3575
+  "ms": 3318
  },
  {
   "id": "split-slide",
@@ -37,7 +37,7 @@
   "solids": 1,
   "open": 0,
   "fits": true,
-  "ms": 4285
+  "ms": 4188
  },
  {
   "id": "trail-sandal",
@@ -47,7 +47,7 @@
   "solids": 1,
   "open": 0,
   "fits": true,
-  "ms": 4471
+  "ms": 4263
  },
  {
   "id": "city-sandal",
@@ -57,7 +57,7 @@
   "solids": 1,
   "open": 0,
   "fits": true,
-  "ms": 5229
+  "ms": 5311
  },
  {
   "id": "wave-sandal",
@@ -67,7 +67,7 @@
   "solids": 1,
   "open": 0,
   "fits": true,
-  "ms": 6213
+  "ms": 6069
  },
  {
   "id": "cosy-slipper",
@@ -77,7 +77,7 @@
   "solids": 1,
   "open": 0,
   "fits": true,
-  "ms": 5048
+  "ms": 4901
  },
  {
   "id": "cabin-slipper",
@@ -87,7 +87,7 @@
   "solids": 1,
   "open": 0,
   "fits": true,
-  "ms": 4734
+  "ms": 4676
  },
  {
   "id": "loft-slipper",
@@ -97,7 +97,7 @@
   "solids": 1,
   "open": 0,
   "fits": true,
-  "ms": 3775
+  "ms": 3333
  },
  {
   "id": "garden-clog",
@@ -107,7 +107,7 @@
   "solids": 1,
   "open": 0,
   "fits": true,
-  "ms": 4428
+  "ms": 4386
  },
  {
   "id": "studio-clog",
@@ -117,7 +117,7 @@
   "solids": 1,
   "open": 0,
   "fits": true,
-  "ms": 6012
+  "ms": 6167
  },
  {
   "id": "honey-clog",
@@ -127,7 +127,7 @@
   "solids": 1,
   "open": 0,
   "fits": true,
-  "ms": 4713
+  "ms": 4638
  },
  {
   "id": "daily-sneaker",
@@ -137,7 +137,7 @@
   "solids": 1,
   "open": 0,
   "fits": true,
-  "ms": 7583
+  "ms": 7457
  },
  {
   "id": "runner-sneaker",
@@ -147,7 +147,7 @@
   "solids": 1,
   "open": 0,
   "fits": true,
-  "ms": 5969
+  "ms": 5538
  },
  {
   "id": "court-sneaker",
@@ -157,7 +157,7 @@
   "solids": 1,
   "open": 0,
   "fits": true,
-  "ms": 7207
+  "ms": 6547
  },
  {
   "id": "voronoi-sneaker",
@@ -167,7 +167,7 @@
   "solids": 1,
   "open": 0,
   "fits": true,
-  "ms": 6469
+  "ms": 5624
  },
  {
   "id": "cage-sneaker",
@@ -177,7 +177,7 @@
   "solids": 1,
   "open": 0,
   "fits": true,
-  "ms": 6008
+  "ms": 5532
  },
  {
   "id": "wave-sneaker",
@@ -187,7 +187,7 @@
   "solids": 1,
   "open": 0,
   "fits": true,
-  "ms": 6139
+  "ms": 5727
  },
  {
   "id": "scale-sneaker",
@@ -197,7 +197,7 @@
   "solids": 1,
   "open": 0,
   "fits": true,
-  "ms": 8425
+  "ms": 7709
  },
  {
   "id": "zero-sneaker",
@@ -207,7 +207,7 @@
   "solids": 1,
   "open": 0,
   "fits": true,
-  "ms": 4703
+  "ms": 4871
  },
  {
   "id": "office-low",
@@ -217,7 +217,7 @@
   "solids": 1,
   "open": 0,
   "fits": true,
-  "ms": 5162
+  "ms": 4952
  },
  {
   "id": "brogue-low",
@@ -227,7 +227,7 @@
   "solids": 1,
   "open": 0,
   "fits": true,
-  "ms": 5809
+  "ms": 5401
  },
  {
   "id": "loafer-low",
@@ -237,7 +237,7 @@
   "solids": 1,
   "open": 0,
   "fits": true,
-  "ms": 5509
+  "ms": 4883
  },
  {
   "id": "derby-low",
@@ -247,7 +247,7 @@
   "solids": 1,
   "open": 0,
   "fits": true,
-  "ms": 6672
+  "ms": 5862
  },
  {
   "id": "hike-boot",
@@ -257,7 +257,7 @@
   "solids": 1,
   "open": 0,
   "fits": true,
-  "ms": 6422
+  "ms": 5586
  },
  {
   "id": "chelsea-boot",
@@ -267,7 +267,7 @@
   "solids": 1,
   "open": 0,
   "fits": true,
-  "ms": 6873
+  "ms": 5988
  },
  {
   "id": "urban-boot",
@@ -277,7 +277,7 @@
   "solids": 1,
   "open": 0,
   "fits": true,
-  "ms": 8459
+  "ms": 8040
  },
  {
   "id": "scale-boot",
@@ -287,7 +287,7 @@
   "solids": 1,
   "open": 0,
   "fits": true,
-  "ms": 7397
+  "ms": 6693
  },
  {
   "id": "rain-high",
@@ -297,7 +297,7 @@
   "solids": 1,
   "open": 0,
   "fits": true,
-  "ms": 6409
+  "ms": 4887
  },
  {
   "id": "knit-high",
@@ -307,7 +307,7 @@
   "solids": 1,
   "open": 0,
   "fits": true,
-  "ms": 10226
+  "ms": 7952
  },
  {
   "id": "ride-high",
@@ -317,6 +317,166 @@
   "solids": 1,
   "open": 0,
   "fits": true,
-  "ms": 7686
+  "ms": 6047
+ },
+ {
+  "id": "reef-slide",
+  "name": "Reef",
+  "type": "slide",
+  "ok": true,
+  "solids": 1,
+  "open": 0,
+  "fits": true,
+  "ms": 5693
+ },
+ {
+  "id": "cloud-slide",
+  "name": "Cumulus",
+  "type": "slide",
+  "ok": true,
+  "solids": 1,
+  "open": 0,
+  "fits": true,
+  "ms": 3663
+ },
+ {
+  "id": "strand-sandal",
+  "name": "Strand",
+  "type": "sandal",
+  "ok": true,
+  "solids": 1,
+  "open": 0,
+  "fits": true,
+  "ms": 5492
+ },
+ {
+  "id": "scree-sandal",
+  "name": "Scree",
+  "type": "sandal",
+  "ok": true,
+  "solids": 1,
+  "open": 0,
+  "fits": true,
+  "ms": 4407
+ },
+ {
+  "id": "chalet-slipper",
+  "name": "Chalet",
+  "type": "slipper",
+  "ok": true,
+  "solids": 1,
+  "open": 0,
+  "fits": true,
+  "ms": 5163
+ },
+ {
+  "id": "sock-slipper",
+  "name": "Sock",
+  "type": "slipper",
+  "ok": true,
+  "solids": 1,
+  "open": 0,
+  "fits": true,
+  "ms": 3913
+ },
+ {
+  "id": "pebble-clog",
+  "name": "Pebble",
+  "type": "clog",
+  "ok": true,
+  "solids": 1,
+  "open": 0,
+  "fits": true,
+  "ms": 4968
+ },
+ {
+  "id": "slim-clog",
+  "name": "Atelier",
+  "type": "clog",
+  "ok": true,
+  "solids": 1,
+  "open": 0,
+  "fits": true,
+  "ms": 5548
+ },
+ {
+  "id": "track-sneaker",
+  "name": "Track",
+  "type": "sneaker",
+  "ok": true,
+  "solids": 1,
+  "open": 0,
+  "fits": true,
+  "ms": 5423
+ },
+ {
+  "id": "trail-sneaker",
+  "name": "Ridge",
+  "type": "sneaker",
+  "ok": true,
+  "solids": 1,
+  "open": 0,
+  "fits": true,
+  "ms": 7603
+ },
+ {
+  "id": "monk-low",
+  "name": "Monk",
+  "type": "lowshoe",
+  "ok": true,
+  "solids": 1,
+  "open": 0,
+  "fits": true,
+  "ms": 6459
+ },
+ {
+  "id": "deck-low",
+  "name": "Deck",
+  "type": "lowshoe",
+  "ok": true,
+  "solids": 1,
+  "open": 0,
+  "fits": true,
+  "ms": 5170
+ },
+ {
+  "id": "desert-boot",
+  "name": "Dune",
+  "type": "ankleboot",
+  "ok": true,
+  "solids": 1,
+  "open": 0,
+  "fits": true,
+  "ms": 5974
+ },
+ {
+  "id": "knit-boot",
+  "name": "Fjord",
+  "type": "ankleboot",
+  "ok": true,
+  "solids": 1,
+  "open": 0,
+  "fits": true,
+  "ms": 6173
+ },
+ {
+  "id": "scale-high",
+  "name": "Drake",
+  "type": "highboot",
+  "ok": true,
+  "solids": 1,
+  "open": 0,
+  "fits": true,
+  "ms": 8364
+ },
+ {
+  "id": "wave-high",
+  "name": "Tide",
+  "type": "highboot",
+  "ok": true,
+  "solids": 1,
+  "open": 0,
+  "fits": true,
+  "ms": 6663
  }
 ]

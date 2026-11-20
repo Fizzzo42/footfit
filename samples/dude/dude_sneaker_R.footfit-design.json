@@ -1,0 +1,35 @@
+{
+ "format": "footfit-design",
+ "version": 1,
+ "app": "FootFit 1.1.0",
+ "by": "Dude",
+ "created": "2026-11-20T18:40:30.199Z",
+ "name": "Dude Sneaker \"Strata\" R",
+ "side": "R",
+ "design": {
+  "type": "sneaker",
+  "premium": {
+   "gyroid": true,
+   "windows": true,
+   "counterRibs": true,
+   "rand": true
+  },
+  "upperPattern": "voronoi",
+  "patternScale": 0.8,
+  "silhouette": "natural",
+  "soleThickness": 11,
+  "heelDrop": 8,
+  "toeSpring": 10,
+  "tread": "lugs",
+  "toeCap": "bumper",
+  "collar": "padded",
+  "cushioning": "medium",
+  "wall": 1.8
+ },
+ "adjust": {},
+ "notes": [
+  "wish → deep lug tread",
+  "wish → open, breathable upper"
+ ],
+ "footLength": 262
+}
