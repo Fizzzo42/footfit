@@ -1,0 +1,112 @@
+{
+ "date": "2026-11-20T10:50:06.719Z",
+ "origin": "http://127.0.0.1:8787",
+ "results": [
+  {
+   "case": "narrow-2",
+   "method": "photo",
+   "ok": true,
+   "seconds": 3.005,
+   "note": "✓ Images released from memory. · focal: exif",
+   "err": {
+    "length": -0.1,
+    "ballWidth": -0.1,
+    "heelWidth": 0.1,
+    "instepHeight": -0.6,
+    "toeBoxHeight": -0.2,
+    "archHeight": 0
+   },
+   "estimated": [
+    "f_heelWidth",
+    "f_archHeight"
+   ],
+   "storage": {
+    "lsKeys": [
+     "footfit.v1"
+    ],
+    "lsBytes": 11610,
+    "idb": [],
+    "cacheKeys": [],
+    "opfs": [],
+    "mediaLike": false,
+    "sessionKeys": [],
+    "live": 0
+   },
+   "badRequests": 0,
+   "requestsDuringScan": [
+    "GET /compute.js",
+    "GET /compute.js",
+    "GET /icon.svg"
+   ],
+   "privacyOk": true,
+   "afterDelete": {
+    "lsKeys": [],
+    "lsBytes": 2,
+    "idb": [],
+    "cacheKeys": [],
+    "opfs": [],
+    "mediaLike": false,
+    "sessionKeys": [],
+    "live": 0
+   },
+   "errors": []
+  },
+  {
+   "case": "narrow-2",
+   "method": "video",
+   "ok": true,
+   "seconds": 16.109,
+   "note": "✓ Images released from memory. · 8 frames · focal: self-calibrated · ±0.5 mm",
+   "err": {
+    "length": 1.1,
+    "ballWidth": -0.6,
+    "heelWidth": -0.2,
+    "instepHeight": -1.2,
+    "toeBoxHeight": -1.1,
+    "archHeight": 0
+   },
+   "estimated": [
+    "f_heelWidth",
+    "f_archHeight"
+   ],
+   "storage": {
+    "lsKeys": [
+     "footfit.v1"
+    ],
+    "lsBytes": 11600,
+    "idb": [],
+    "cacheKeys": [],
+    "opfs": [],
+    "mediaLike": false,
+    "sessionKeys": [],
+    "live": 0
+   },
+   "badRequests": 0,
+   "requestsDuringScan": [
+    "GET /compute.js",
+    "GET /compute.js",
+    "GET /icon.svg"
+   ],
+   "privacyOk": true,
+   "afterDelete": {
+    "lsKeys": [],
+    "lsBytes": 2,
+    "idb": [],
+    "cacheKeys": [],
+    "opfs": [],
+    "mediaLike": false,
+    "sessionKeys": [],
+    "live": 0
+   },
+   "errors": []
+  },
+  {
+   "serverLog": {
+    "n": 22,
+    "nonGet": 0,
+    "withBody": 0
+   }
+  }
+ ],
+ "badRequests": []
+}
