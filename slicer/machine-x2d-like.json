@@ -1,0 +1,23 @@
+{
+ "type": "machine",
+ "name": "X2D-like (256x256x260, 0.4)",
+ "from": "User",
+ "instantiation": "true",
+ "printer_technology": "FFF",
+ "gcode_flavor": "marlin2",
+ "printable_area": [
+  "0x0",
+  "256x0",
+  "256x256",
+  "0x256"
+ ],
+ "printable_height": "260",
+ "nozzle_diameter": [
+  "0.4"
+ ],
+ "printer_model": "",
+ "version": "2.5.0.0",
+ "use_relative_e_distances": "1",
+ "layer_change_gcode": "G92 E0",
+ "before_layer_change_gcode": "G92 E0"
+}

@@ -1,0 +1,1 @@
+{ "type": "process", "name": "FootFit PLA fit test", "from": "User", "instantiation": "true", "layer_height": "0.2", "wall_loops": "2", "sparse_infill_density": "15%", "enable_support": "0", "version": "2.5.0.0" }

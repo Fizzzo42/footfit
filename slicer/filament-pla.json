@@ -1,0 +1,1 @@
+{ "type": "filament", "name": "PLA 215C", "from": "User", "instantiation": "true", "filament_type": ["PLA"], "filament_density": ["1.24"], "nozzle_temperature": ["215"], "nozzle_temperature_initial_layer": ["215"], "hot_plate_temp": ["60"], "textured_plate_temp": ["60"], "version": "2.5.0.0" }
