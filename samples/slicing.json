@@ -1,0 +1,45 @@
+{
+ "slicer": "OrcaSlicer 2.5.1 CLI",
+ "note": "generic 256x256x260 machine profile (X2D build volume), not the official Bambu X2D profile; weights use solid TPU density 1.2 g/cm3 — foamed parts are ~30 % lighter",
+ "rows": [
+  {
+   "file": "eu41_pla_fittest_R.3mf",
+   "material": "PLA",
+   "ok": true,
+   "msg": "Success.",
+   "stats": {
+    "timeMin": 304,
+    "layers": 67,
+    "weightG": 38.5,
+    "volumeCm3": 31
+   },
+   "sliceSeconds": 1.553
+  },
+  {
+   "file": "eu41_slide_R.3mf",
+   "material": "Roamr TPU Air (240 °C, 83 % flow)",
+   "ok": true,
+   "msg": "Success.",
+   "stats": {
+    "timeMin": 2213,
+    "layers": 416,
+    "weightG": 215.7,
+    "volumeCm3": 179.7
+   },
+   "sliceSeconds": 34.519
+  },
+  {
+   "file": "eu41_sneaker_R.3mf",
+   "material": "Roamr TPU Air (240 °C, 83 % flow)",
+   "ok": true,
+   "msg": "Success.",
+   "stats": {
+    "timeMin": 2651,
+    "layers": 465,
+    "weightG": 280.7,
+    "volumeCm3": 233.9
+   },
+   "sliceSeconds": 31.332
+  }
+ ]
+}
