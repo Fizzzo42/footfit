@@ -6,7 +6,7 @@ import fs from 'node:fs'; import path from 'node:path';
 import { start, log as serverLog } from '../../scripts/serve.mjs';
 import { launch, auditRequests, storageAudit } from './lib.mjs';
 const base = process.argv[2] && process.argv[2] !== 'local' ? process.argv[2].replace(/\/$/, '') : null;
-const cases = (process.argv[3] || fs.readdirSync('test/fixtures').join(',')).split(',');
+const cases = (process.argv[3] || fs.readdirSync('test/fixtures').filter((c) => fs.existsSync(`test/fixtures/${c}/top.jpg`)).join(',')).split(',');
 const methods = (process.argv[4] || 'video,photo,live').split(',');
 const srv = base ? null : await start(); const origin = base || 'http://127.0.0.1:8787';
 const KEYS = ['length', 'ballWidth', 'heelWidth', 'instepHeight', 'toeBoxHeight', 'archHeight'];

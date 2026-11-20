@@ -1,10 +1,10 @@
 {
- "date": "2026-11-20T18:43:28.681Z",
+ "date": "2026-11-20T21:15:34.847Z",
  "origin": "http://127.0.0.1:8787",
  "steps": {
   "profile": {
    "ok": true,
-   "s": 1.067
+   "s": 1.272
   },
   "import3d": {
    "ok": true,
@@ -14,29 +14,29 @@
     "heelWidth": 0.3,
     "instepHeight": 0.5
    },
-   "s": 1.05
+   "s": 1.072
   },
   "manualCorrection": {
    "ok": true,
    "ballWidthAfter": 101.8,
    "target": 101.8,
-   "s": 1.289
+   "s": 1.275
   },
   "mirrorLeft": {
    "ok": true,
    "leftScanned": true,
-   "s": 0.394
+   "s": 0.398
   },
   "design": {
    "ok": true,
    "thumbsLoaded": 20,
    "presets": 48,
    "sneakers": 10,
-   "s": 2.102
+   "s": 2.42
   },
   "build": {
    "ok": true,
-   "validation": "Watertight: ✓ (1 solid, 0 open edges)Self-intersections: 0Fits the X2D bed: ✓ (43°, 12 mm)Volume: 332.1 cm³ · Material (Roamr Air, foamed): ~219 gOverhang area >55°: 196.8 cm²",
+   "validation": "Watertight: ✓ (1 solid, 0 open edges)Self-intersections: 0Fits the X2D bed: ✓ (43°, 14 mm)Volume: 387.6 cm³ · Material (Roamr Air, foamed): ~256 gOverhang area >55°: 230.2 cm²",
    "clearance": [
     [
      "Toes",
@@ -81,22 +81,22 @@
      "8.9"
     ]
    ],
-   "s": 12.926
+   "s": 17.333
   },
   "downloads": {
    "ok": true,
    "files": [
     {
      "name": "footfit_sneaker_R.3mf",
-     "bytes": 1494918,
-     "triangles": 120394,
+     "bytes": 2105854,
+     "triangles": 172092,
      "objects": 1,
      "bambuConfig": []
     },
     {
      "name": "footfit_sneaker_R.zones.3mf",
-     "bytes": 1652717,
-     "triangles": 133340,
+     "bytes": 2468545,
+     "triangles": 201998,
      "objects": 6,
      "bambuConfig": [
       "Metadata/model_settings.config"
@@ -104,11 +104,11 @@
     },
     {
      "name": "footfit_sneaker_R.stl",
-     "bytes": 6019784,
-     "triangles": 120394
+     "bytes": 8604684,
+     "triangles": 172092
     }
    ],
-   "s": 6.232
+   "s": 7.333
   },
   "dudeBrief": {
    "ok": true,
@@ -124,11 +124,11 @@
    "mediaKeys": [],
    "dataUrls": false,
    "notice": true,
-   "s": 0.45
+   "s": 0.576
   },
   "importDesignJson": {
    "ok": true,
-   "status": "⚠ Check the issues below~182 g Roamr TPU Air · 275.1 cm³",
+   "status": "✓ Ready to print~195 g Roamr TPU Air · 295 cm³",
    "clearance": [
     [
      "Toes",
@@ -174,11 +174,11 @@
     ]
    ],
    "downloads": 3,
-   "s": 57.265
+   "s": 71.867
   },
   "import3mf": {
    "ok": true,
-   "status": "✓ Ready to print~219 g Roamr TPU Air · 331.5 cm³",
+   "status": "✓ Ready to print~231 g Roamr TPU Air · 349.4 cm³",
    "clearance": [
     [
      "Toes",
@@ -224,35 +224,35 @@
     ]
    ],
    "downloads": 2,
-   "s": 20.727
+   "s": 33.253
   },
   "fittest": {
    "ok": true,
    "file": "footfit_fittest_R.3mf",
    "bytes": 110668,
-   "s": 2.344
+   "s": 3.187
   },
   "feedback": {
    "ok": true,
    "history": [
-    "20/11/2026, 19:43:25 — Feedback: Toe length too tight, Heel too loose toeRoom +3, toeBoxExtra +1.5, toeEase +0.5, heelEase -0.6Revert",
-    "20/11/2026, 19:41:42 — Manual correction Revert",
-    "20/11/2026, 19:41:41 — 3D scan Revert"
+    "20/11/2026, 22:15:31 — Feedback: Toe length too tight, Heel too loose toeRoom +3, toeBoxExtra +1.5, toeEase +0.5, heelEase -0.6Revert",
+    "20/11/2026, 22:13:13 — Manual correction Revert",
+    "20/11/2026, 22:13:12 — 3D scan Revert"
    ],
-   "s": 0.904
+   "s": 1.288
   },
   "revert": {
    "ok": true,
    "entries": 4,
-   "s": 0.55
+   "s": 0.551
   },
   "exportImport": {
    "ok": true,
-   "bytes": 28098,
+   "bytes": 28099,
    "hasMedia": false,
-   "profiles": 40142,
+   "profiles": 40144,
    "format": "footfit-profile",
-   "s": 0.887
+   "s": 0.908
   },
   "privacy": {
    "ok": true,
@@ -277,7 +277,7 @@
    "lsKeys": [],
    "idb": [],
    "caches": [],
-   "s": 0.902
+   "s": 0.877
   },
   "errors": []
  }

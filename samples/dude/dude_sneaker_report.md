@@ -1,6 +1,6 @@
 # Dude Sneaker "Strata"
 
-Type: sneaker · FootFit 1.1.0 · 2026-11-20T18:40:35.728Z
+Type: sneaker · FootFit 1.1.0 · 2026-11-20T21:10:02.037Z
 
 Wishes: "everyday city sneaker, breathable, a bit of grip"
 - wish → deep lug tread
@@ -14,8 +14,8 @@ Wishes: "everyday city sneaker, breathable, a bit of grip"
 
 ## R — dude_sneaker_R
 
-- Watertight: true, solids: 1, fits X2D: true (42°, margin 15 mm, height 93 mm)
-- Volume 331.5 cm³ ≈ 219 g Roamr TPU Air (foamed) · 817992 triangles · build 43.8 s
+- Watertight: true, self-intersections: 0, solids: 1, fits X2D: true (42°, margin 15 mm, height 93 mm)
+- Volume 349.4 cm³ ≈ 231 g Roamr TPU Air (foamed) · 725962 triangles · build 45.3 s
 - Toe tip 10 mm · heel 0.5 mm
 
 | zone | min | mean | max |

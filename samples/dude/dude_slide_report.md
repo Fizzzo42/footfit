@@ -1,6 +1,6 @@
 # Dude Slide "Lagoon"
 
-Type: slide · FootFit 1.1.0 · 2026-11-20T18:41:22.579Z
+Type: slide · FootFit 1.1.0 · 2026-11-20T21:10:49.711Z
 
 Wishes: "soft summer slide"
 - wish → softer cushioning
@@ -14,8 +14,8 @@ Wishes: "soft summer slide"
 
 ## R — dude_slide_R
 
-- Watertight: true, solids: 1, fits X2D: true (42°, margin 14 mm, height 83 mm)
-- Volume 279.1 cm³ ≈ 184 g Roamr TPU Air (foamed) · 861684 triangles · build 41.1 s
+- Watertight: true, self-intersections: 0, solids: 1, fits X2D: true (42°, margin 14 mm, height 83 mm)
+- Volume 299.1 cm³ ≈ 197 g Roamr TPU Air (foamed) · 754610 triangles · build 42.2 s
 - Toe tip 8 mm · heel 0.5 mm
 
 | zone | min | mean | max |

@@ -1,7 +1,7 @@
 {
  "by": "Dude",
  "app": "1.1.0",
- "created": "2026-11-20T18:40:35.728Z",
+ "created": "2026-11-20T21:10:02.037Z",
  "type": "sneaker",
  "recipe": "Dude Sneaker \"Strata\"",
  "design": {
@@ -35,9 +35,10 @@
    "name": "dude_sneaker_R",
    "label": "Dude Sneaker \"Strata\"",
    "type": "sneaker",
-   "buildS": 43.8,
-   "triangles": 817992,
+   "buildS": 45.3,
+   "triangles": 725962,
    "watertight": true,
+   "selfIntersections": 0,
    "solids": 1,
    "fitsBed": true,
    "bed": {
@@ -51,9 +52,9 @@
     "fits": true,
     "bed": "Bambu Lab X2D (main nozzle)"
    },
-   "volumeCm3": 331.5,
-   "approxGramsRoamr": 219,
-   "overhangCm2": 319.2,
+   "volumeCm3": 349.4,
+   "approxGramsRoamr": 231,
+   "overhangCm2": 308,
    "clearance": {
     "toe": {
      "min": 0.48,

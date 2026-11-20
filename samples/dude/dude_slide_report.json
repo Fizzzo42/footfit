@@ -1,7 +1,7 @@
 {
  "by": "Dude",
  "app": "1.1.0",
- "created": "2026-11-20T18:41:22.579Z",
+ "created": "2026-11-20T21:10:49.711Z",
  "type": "slide",
  "recipe": "Dude Slide \"Lagoon\"",
  "design": {
@@ -40,9 +40,10 @@
    "name": "dude_slide_R",
    "label": "Dude Slide \"Lagoon\"",
    "type": "slide",
-   "buildS": 41.1,
-   "triangles": 861684,
+   "buildS": 42.2,
+   "triangles": 754610,
    "watertight": true,
+   "selfIntersections": 0,
    "solids": 1,
    "fitsBed": true,
    "bed": {
@@ -56,9 +57,9 @@
     "fits": true,
     "bed": "Bambu Lab X2D (main nozzle)"
    },
-   "volumeCm3": 279.1,
-   "approxGramsRoamr": 184,
-   "overhangCm2": 236,
+   "volumeCm3": 299.1,
+   "approxGramsRoamr": 197,
+   "overhangCm2": 223.5,
    "clearance": {
     "toe": {
      "min": 0.21,

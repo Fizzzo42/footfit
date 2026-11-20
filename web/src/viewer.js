@@ -26,7 +26,7 @@ export function createViewer(el) {
       }
       const c = box.getCenter(new THREE.Vector3()), s = box.getSize(new THREE.Vector3()).length() || 300;
       controls.target.copy(c); const dir = view === 'top' ? new THREE.Vector3(0.01, -0.2, 1) : view === 'side' ? new THREE.Vector3(0, -1, 0.15) : new THREE.Vector3(-0.8, -1.1, 0.7);
-      const asp = Math.max(0.3, (el.clientWidth || 300) / (el.clientHeight || 260)); cam.position.copy(c.clone().add(dir.normalize().multiplyScalar(s * 1.15 * Math.max(1, 1.25 / asp)))); cam.near = s / 100; cam.far = s * 20; cam.updateProjectionMatrix();
+      const asp = Math.max(0.3, (el.clientWidth || 300) / (el.clientHeight || 260)); cam.position.copy(c.clone().add(dir.normalize().multiplyScalar(s * 1.15 * Math.max(1, 1.6 / asp)))); cam.near = s / 100; cam.far = s * 20; cam.updateProjectionMatrix();
     },
     dispose() { alive = false; cancelAnimationFrame(raf); ro.disconnect(); controls.dispose(); for (const c of [...group.children]) { c.geometry.dispose(); c.material.dispose(); } renderer.dispose(); renderer.domElement.remove(); },
   };

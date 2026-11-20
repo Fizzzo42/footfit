@@ -1,19 +1,19 @@
 {
- "date": "2026-11-20T10:25:10.148Z",
+ "date": "2026-11-20T21:21:52.365Z",
  "origin": "http://127.0.0.1:8787",
  "results": [
   {
    "case": "eu41R-1",
    "method": "video",
    "ok": true,
-   "seconds": 14.556,
-   "note": "✓ Images released from memory. · 8 frames · focal: self-calibrated · ±0.5 mm",
+   "seconds": 16.058,
+   "note": "✓ Usable scan8/14Sheet and foot found in 8 of 14 frames · Clip 2 · Side: 6focal: self-calibrated · ±0.5 mm🔒 Images released from memory.",
    "err": {
     "length": 0.5,
-    "ballWidth": 0.1,
-    "heelWidth": -0.7,
-    "instepHeight": -1.4,
-    "toeBoxHeight": -1.1,
+    "ballWidth": 0,
+    "heelWidth": -0.8,
+    "instepHeight": -1,
+    "toeBoxHeight": -0.8,
     "archHeight": -0.5
    },
    "estimated": [
@@ -24,7 +24,7 @@
     "lsKeys": [
      "footfit.v1"
     ],
-    "lsBytes": 11607,
+    "lsBytes": 11603,
     "idb": [],
     "cacheKeys": [],
     "opfs": [],
@@ -55,8 +55,8 @@
    "case": "eu41R-1",
    "method": "photo",
    "ok": true,
-   "seconds": 2.564,
-   "note": "✓ Images released from memory. · focal: exif",
+   "seconds": 2.997,
+   "note": "✓ Good scanfocal: exif🔒 Images released from memory.",
    "err": {
     "length": 0.3,
     "ballWidth": -0.1,
@@ -73,7 +73,7 @@
     "lsKeys": [
      "footfit.v1"
     ],
-    "lsBytes": 11620,
+    "lsBytes": 11622,
     "idb": [],
     "cacheKeys": [],
     "opfs": [],
@@ -104,8 +104,8 @@
    "case": "eu41R-1",
    "method": "live",
    "ok": true,
-   "seconds": 16.931,
-   "note": "✓ Images released from memory. · 8 frames · focal: self-calibrated · ±0.5 mm",
+   "seconds": 17.447,
+   "note": "✓ Usable scan8/14Sheet and foot found in 8 of 14 framesfocal: self-calibrated · ±0.5 mm🔒 Images released from memory.",
    "err": {
     "length": -1.9,
     "ballWidth": 0.2,
@@ -124,7 +124,7 @@
     "lsKeys": [
      "footfit.v1"
     ],
-    "lsBytes": 11586,
+    "lsBytes": 11572,
     "idb": [],
     "cacheKeys": [],
     "opfs": [],
@@ -134,6 +134,7 @@
    },
    "badRequests": 0,
    "requestsDuringScan": [
+    "GET /quality.js",
     "GET /compute.js",
     "GET /compute.js",
     "GET /icon.svg"
@@ -155,14 +156,14 @@
    "case": "narrow-2",
    "method": "video",
    "ok": true,
-   "seconds": 15.558,
-   "note": "✓ Images released from memory. · 8 frames · focal: self-calibrated · ±0.5 mm",
+   "seconds": 16.561,
+   "note": "✓ Usable scan8/14Sheet and foot found in 8 of 14 frames · Clip 2 · Side: 6focal: self-calibrated · ±0.5 mm🔒 Images released from memory.",
    "err": {
     "length": 1.1,
-    "ballWidth": -0.7,
-    "heelWidth": -0.3,
-    "instepHeight": -0.4,
-    "toeBoxHeight": -0.6,
+    "ballWidth": -0.6,
+    "heelWidth": -0.2,
+    "instepHeight": -1.2,
+    "toeBoxHeight": -1.1,
     "archHeight": 0
    },
    "estimated": [
@@ -173,7 +174,7 @@
     "lsKeys": [
      "footfit.v1"
     ],
-    "lsBytes": 11594,
+    "lsBytes": 11600,
     "idb": [],
     "cacheKeys": [],
     "opfs": [],
@@ -204,8 +205,8 @@
    "case": "narrow-2",
    "method": "photo",
    "ok": true,
-   "seconds": 2.958,
-   "note": "✓ Images released from memory. · focal: exif",
+   "seconds": 2.535,
+   "note": "✓ Good scanfocal: exif🔒 Images released from memory.",
    "err": {
     "length": -0.1,
     "ballWidth": -0.1,
@@ -222,7 +223,7 @@
     "lsKeys": [
      "footfit.v1"
     ],
-    "lsBytes": 11623,
+    "lsBytes": 11610,
     "idb": [],
     "cacheKeys": [],
     "opfs": [],
@@ -253,8 +254,8 @@
    "case": "narrow-2",
    "method": "live",
    "ok": true,
-   "seconds": 17.477,
-   "note": "✓ Images released from memory. · 8 frames · focal: self-calibrated · ±0.3 mm",
+   "seconds": 17.911,
+   "note": "✓ Usable scan8/14Sheet and foot found in 8 of 14 framesfocal: self-calibrated · ±0.3 mm🔒 Images released from memory.",
    "err": {
     "length": -1,
     "ballWidth": 0.1,
@@ -273,7 +274,7 @@
     "lsKeys": [
      "footfit.v1"
     ],
-    "lsBytes": 11554,
+    "lsBytes": 11588,
     "idb": [],
     "cacheKeys": [],
     "opfs": [],
@@ -283,6 +284,7 @@
    },
    "badRequests": 0,
    "requestsDuringScan": [
+    "GET /quality.js",
     "GET /compute.js",
     "GET /compute.js",
     "GET /icon.svg"
@@ -304,14 +306,14 @@
    "case": "wide-3",
    "method": "video",
    "ok": true,
-   "seconds": 15.539,
-   "note": "✓ Images released from memory. · 8 frames · focal: self-calibrated · ±0.5 mm",
+   "seconds": 16.132,
+   "note": "✓ Usable scan8/14Sheet and foot found in 8 of 14 frames · Clip 2 · Side: 6focal: self-calibrated · ±0.5 mm🔒 Images released from memory.",
    "err": {
     "length": 0.8,
-    "ballWidth": 0.2,
-    "heelWidth": 5.6,
-    "instepHeight": -2,
-    "toeBoxHeight": -1.6,
+    "ballWidth": 0.1,
+    "heelWidth": 5.5,
+    "instepHeight": -1.6,
+    "toeBoxHeight": -1.2,
     "archHeight": 0
    },
    "estimated": [
@@ -322,7 +324,7 @@
     "lsKeys": [
      "footfit.v1"
     ],
-    "lsBytes": 11615,
+    "lsBytes": 11617,
     "idb": [],
     "cacheKeys": [],
     "opfs": [],
@@ -353,8 +355,8 @@
    "case": "wide-3",
    "method": "photo",
    "ok": true,
-   "seconds": 2.978,
-   "note": "✓ Images released from memory. · focal: exif",
+   "seconds": 2.98,
+   "note": "✓ Good scanfocal: exif🔒 Images released from memory.",
    "err": {
     "length": 1,
     "ballWidth": 0.1,
@@ -371,7 +373,7 @@
     "lsKeys": [
      "footfit.v1"
     ],
-    "lsBytes": 11595,
+    "lsBytes": 11593,
     "idb": [],
     "cacheKeys": [],
     "opfs": [],
@@ -402,8 +404,8 @@
    "case": "wide-3",
    "method": "live",
    "ok": true,
-   "seconds": 17.427,
-   "note": "✓ Images released from memory. · 8 frames · focal: self-calibrated · ±0.5 mm",
+   "seconds": 17.875,
+   "note": "✓ Usable scan8/14Sheet and foot found in 8 of 14 framesfocal: self-calibrated · ±0.5 mm🔒 Images released from memory.",
    "err": {
     "length": -1.4,
     "ballWidth": 0.3,
@@ -422,7 +424,7 @@
     "lsKeys": [
      "footfit.v1"
     ],
-    "lsBytes": 11537,
+    "lsBytes": 11530,
     "idb": [],
     "cacheKeys": [],
     "opfs": [],
@@ -432,6 +434,7 @@
    },
    "badRequests": 0,
    "requestsDuringScan": [
+    "GET /quality.js",
     "GET /compute.js",
     "GET /compute.js",
     "GET /icon.svg"
@@ -451,7 +454,7 @@
   },
   {
    "serverLog": {
-    "n": 99,
+    "n": 102,
     "nonGet": 0,
     "withBody": 0
    }
