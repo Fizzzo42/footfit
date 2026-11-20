@@ -1,0 +1,843 @@
+{
+ "date": "2026-11-20T10:56:46.739Z",
+ "summary": {
+  "top+side": {
+   "n": 12,
+   "fails": 0,
+   "length": {
+    "meanAbs": 1.1,
+    "max": 1.47,
+    "bias": 1.1
+   },
+   "ballWidth": {
+    "meanAbs": 0.39,
+    "max": 0.88,
+    "bias": -0.28
+   },
+   "heelWidth": {
+    "meanAbs": 2.13,
+    "max": 4.21,
+    "bias": -0.49
+   },
+   "instepHeight": {
+    "meanAbs": 0.75,
+    "max": 1.31,
+    "bias": -0.75
+   },
+   "toeBoxHeight": {
+    "meanAbs": 0.71,
+    "max": 0.94,
+    "bias": -0.71
+   },
+   "ballGirth": {
+    "meanAbs": 1.48,
+    "max": 2.27,
+    "bias": -1.48
+   },
+   "instepGirth": {
+    "meanAbs": 3.59,
+    "max": 9.38,
+    "bias": -2.87
+   },
+   "worstZoneMin": {
+    "toes": 99,
+    "ball": -0.32,
+    "instep": -1.5,
+    "heel": -0.94,
+    "arch": -1.23
+   }
+  },
+  "top": {
+   "n": 12,
+   "fails": 0,
+   "length": {
+    "meanAbs": 1.1,
+    "max": 1.47,
+    "bias": 1.1
+   },
+   "ballWidth": {
+    "meanAbs": 0.56,
+    "max": 1.42,
+    "bias": -0.4
+   },
+   "heelWidth": {
+    "meanAbs": 1.92,
+    "max": 3.77,
+    "bias": -0.56
+   },
+   "instepHeight": {
+    "meanAbs": 4.13,
+    "max": 12.41,
+    "bias": 0.52
+   },
+   "toeBoxHeight": {
+    "meanAbs": 0.87,
+    "max": 2.83,
+    "bias": 0.66
+   },
+   "ballGirth": {
+    "meanAbs": 2.84,
+    "max": 8.25,
+    "bias": -0.52
+   },
+   "instepGirth": {
+    "meanAbs": 3.48,
+    "max": 10.18,
+    "bias": -1.32
+   },
+   "worstZoneMin": {
+    "toes": 99,
+    "ball": -3.07,
+    "instep": -8.27,
+    "heel": -1.37,
+    "arch": -1.75
+   }
+  }
+ },
+ "rows": [
+  {
+   "name": "eu41R",
+   "seed": 1,
+   "withSide": true,
+   "ok": true,
+   "framesUsed": 8,
+   "sideFramesUsed": 6,
+   "focal": {
+    "rel": 0.85,
+    "source": "self-calibrated"
+   },
+   "err": {
+    "length": 1.01,
+    "ballWidth": -0.64,
+    "heelWidth": -2.58,
+    "instepHeight": -0.54,
+    "toeBoxHeight": -0.51,
+    "ballGirth": -2.27,
+    "instepGirth": -3.83
+   },
+   "zoneMin": {
+    "toe": 0.42,
+    "ball": -0.05,
+    "instep": -0.5,
+    "arch": -0.5,
+    "heel": -0.5,
+    "ankle": -2.09,
+    "sole": -0.19
+   },
+   "toeTip": 11.01
+  },
+  {
+   "name": "eu41R",
+   "seed": 1,
+   "withSide": false,
+   "ok": true,
+   "framesUsed": 8,
+   "sideFramesUsed": 0,
+   "focal": {
+    "rel": 0.85,
+    "source": "self-calibrated"
+   },
+   "err": {
+    "length": 1.01,
+    "ballWidth": -0.47,
+    "heelWidth": -2.47,
+    "instepHeight": 1.83,
+    "toeBoxHeight": 0.08,
+    "ballGirth": -2.6,
+    "instepGirth": -0.99
+   },
+   "zoneMin": {
+    "toe": 0.4,
+    "ball": -0.29,
+    "instep": -1.92,
+    "arch": -0.42,
+    "heel": -0.5,
+    "ankle": -2.26,
+    "sole": -0.14
+   },
+   "toeTip": 11.01
+  },
+  {
+   "name": "eu41R",
+   "seed": 2,
+   "withSide": true,
+   "ok": true,
+   "framesUsed": 8,
+   "sideFramesUsed": 6,
+   "focal": {
+    "rel": 0.849,
+    "source": "self-calibrated"
+   },
+   "err": {
+    "length": 1.47,
+    "ballWidth": -0.61,
+    "heelWidth": -2.73,
+    "instepHeight": -1,
+    "toeBoxHeight": -0.88,
+    "ballGirth": -0.85,
+    "instepGirth": -0.56
+   },
+   "zoneMin": {
+    "toe": 0.53,
+    "ball": -0.2,
+    "instep": -0.83,
+    "arch": -0.79,
+    "heel": -0.66,
+    "ankle": 0.83,
+    "sole": -0.33
+   },
+   "toeTip": 11.47
+  },
+  {
+   "name": "eu41R",
+   "seed": 2,
+   "withSide": false,
+   "ok": true,
+   "framesUsed": 8,
+   "sideFramesUsed": 0,
+   "focal": {
+    "rel": 0.849,
+    "source": "self-calibrated"
+   },
+   "err": {
+    "length": 1.47,
+    "ballWidth": -0.83,
+    "heelWidth": -2.87,
+    "instepHeight": 1.73,
+    "toeBoxHeight": 0.36,
+    "ballGirth": 0.54,
+    "instepGirth": 2.84
+   },
+   "zoneMin": {
+    "toe": 0.4,
+    "ball": -0.21,
+    "instep": -0.43,
+    "arch": -0.51,
+    "heel": -0.48,
+    "ankle": 0.77,
+    "sole": -0.35
+   },
+   "toeTip": 11.47
+  },
+  {
+   "name": "wide",
+   "seed": 1,
+   "withSide": true,
+   "ok": true,
+   "framesUsed": 8,
+   "sideFramesUsed": 6,
+   "focal": {
+    "rel": 0.849,
+    "source": "self-calibrated"
+   },
+   "err": {
+    "length": 1.2,
+    "ballWidth": -0.33,
+    "heelWidth": 4.21,
+    "instepHeight": -0.6,
+    "toeBoxHeight": -0.9,
+    "ballGirth": -1.31,
+    "instepGirth": -3.53
+   },
+   "zoneMin": {
+    "toe": 0.92,
+    "ball": -0.08,
+    "instep": -1.5,
+    "arch": -0.97,
+    "heel": -0.94,
+    "ankle": 2.47,
+    "sole": 0
+   },
+   "toeTip": 11.2
+  },
+  {
+   "name": "wide",
+   "seed": 1,
+   "withSide": false,
+   "ok": true,
+   "framesUsed": 8,
+   "sideFramesUsed": 0,
+   "focal": {
+    "rel": 0.849,
+    "source": "self-calibrated"
+   },
+   "err": {
+    "length": 1.2,
+    "ballWidth": -1,
+    "heelWidth": 3.77,
+    "instepHeight": 5.67,
+    "toeBoxHeight": 2.51,
+    "ballGirth": 2.16,
+    "instepGirth": 3.8
+   },
+   "zoneMin": {
+    "toe": 0.52,
+    "ball": -0.1,
+    "instep": -1.42,
+    "arch": -1.38,
+    "heel": -1.37,
+    "ankle": 3.45,
+    "sole": -0.2
+   },
+   "toeTip": 11.2
+  },
+  {
+   "name": "wide",
+   "seed": 2,
+   "withSide": true,
+   "ok": true,
+   "framesUsed": 8,
+   "sideFramesUsed": 6,
+   "focal": {
+    "rel": 0.85,
+    "source": "self-calibrated"
+   },
+   "err": {
+    "length": 1.17,
+    "ballWidth": 0.27,
+    "heelWidth": 1.04,
+    "instepHeight": -0.79,
+    "toeBoxHeight": -0.72,
+    "ballGirth": -1.41,
+    "instepGirth": -1.01
+   },
+   "zoneMin": {
+    "toe": 1.03,
+    "ball": 0.09,
+    "instep": -0.31,
+    "arch": 0.2,
+    "heel": 0.77,
+    "ankle": -0.81,
+    "sole": -0.06
+   },
+   "toeTip": 11.17
+  },
+  {
+   "name": "wide",
+   "seed": 2,
+   "withSide": false,
+   "ok": true,
+   "framesUsed": 8,
+   "sideFramesUsed": 0,
+   "focal": {
+    "rel": 0.85,
+    "source": "self-calibrated"
+   },
+   "err": {
+    "length": 1.17,
+    "ballWidth": -0.05,
+    "heelWidth": 0.82,
+    "instepHeight": 0.62,
+    "toeBoxHeight": 1.66,
+    "ballGirth": 0.74,
+    "instepGirth": 0.68
+   },
+   "zoneMin": {
+    "toe": 0.7,
+    "ball": 0.14,
+    "instep": 0.6,
+    "arch": 0.2,
+    "heel": 0.91,
+    "ankle": 0.07,
+    "sole": -0.2
+   },
+   "toeTip": 11.17
+  },
+  {
+   "name": "narrow",
+   "seed": 1,
+   "withSide": true,
+   "ok": true,
+   "framesUsed": 8,
+   "sideFramesUsed": 6,
+   "focal": {
+    "rel": 0.85,
+    "source": "self-calibrated"
+   },
+   "err": {
+    "length": 1.2,
+    "ballWidth": -0.26,
+    "heelWidth": -1.89,
+    "instepHeight": -0.6,
+    "toeBoxHeight": -0.51,
+    "ballGirth": -2.18,
+    "instepGirth": -4.16
+   },
+   "zoneMin": {
+    "toe": 0.34,
+    "ball": -0.32,
+    "instep": -0.79,
+    "arch": -0.24,
+    "heel": 0.05,
+    "ankle": -1.01,
+    "sole": -0.26
+   },
+   "toeTip": 11.2
+  },
+  {
+   "name": "narrow",
+   "seed": 1,
+   "withSide": false,
+   "ok": true,
+   "framesUsed": 8,
+   "sideFramesUsed": 0,
+   "focal": {
+    "rel": 0.85,
+    "source": "self-calibrated"
+   },
+   "err": {
+    "length": 1.2,
+    "ballWidth": 0.15,
+    "heelWidth": -1.62,
+    "instepHeight": -0.04,
+    "toeBoxHeight": 2.83,
+    "ballGirth": -2.71,
+    "instepGirth": -3.49
+   },
+   "zoneMin": {
+    "toe": 0.1,
+    "ball": -1.17,
+    "instep": -1.16,
+    "arch": 0.08,
+    "heel": 0.19,
+    "ankle": -1.1,
+    "sole": -0.33
+   },
+   "toeTip": 11.2
+  },
+  {
+   "name": "narrow",
+   "seed": 2,
+   "withSide": true,
+   "ok": true,
+   "framesUsed": 8,
+   "sideFramesUsed": 6,
+   "focal": {
+    "rel": 0.85,
+    "source": "self-calibrated"
+   },
+   "err": {
+    "length": 0.82,
+    "ballWidth": 0.4,
+    "heelWidth": -2.16,
+    "instepHeight": -0.87,
+    "toeBoxHeight": -0.94,
+    "ballGirth": -1.76,
+    "instepGirth": -2.67
+   },
+   "zoneMin": {
+    "toe": 0.74,
+    "ball": -0.1,
+    "instep": -0.5,
+    "arch": 0.21,
+    "heel": 0.33,
+    "ankle": 0.01,
+    "sole": -0.22
+   },
+   "toeTip": 10.82
+  },
+  {
+   "name": "narrow",
+   "seed": 2,
+   "withSide": false,
+   "ok": true,
+   "framesUsed": 8,
+   "sideFramesUsed": 0,
+   "focal": {
+    "rel": 0.85,
+    "source": "self-calibrated"
+   },
+   "err": {
+    "length": 0.82,
+    "ballWidth": 0.08,
+    "heelWidth": -2.37,
+    "instepHeight": 0.3,
+    "toeBoxHeight": 0.85,
+    "ballGirth": 0.02,
+    "instepGirth": -1.26
+   },
+   "zoneMin": {
+    "toe": 0.54,
+    "ball": 0.37,
+    "instep": 0.27,
+    "arch": 0.21,
+    "heel": 0.34,
+    "ankle": 0.53,
+    "sole": -0.24
+   },
+   "toeTip": 10.82
+  },
+  {
+   "name": "highArch",
+   "seed": 1,
+   "withSide": true,
+   "ok": true,
+   "framesUsed": 8,
+   "sideFramesUsed": 6,
+   "focal": {
+    "rel": 0.85,
+    "source": "self-calibrated"
+   },
+   "err": {
+    "length": 1.17,
+    "ballWidth": -0.88,
+    "heelWidth": -3.29,
+    "instepHeight": -0.79,
+    "toeBoxHeight": -0.38,
+    "ballGirth": -1.45,
+    "instepGirth": 1.36
+   },
+   "zoneMin": {
+    "toe": 0.38,
+    "ball": -0.03,
+    "instep": -1.08,
+    "arch": -0.66,
+    "heel": -0.55,
+    "ankle": 0.62,
+    "sole": -0.3
+   },
+   "toeTip": 11.17
+  },
+  {
+   "name": "highArch",
+   "seed": 1,
+   "withSide": false,
+   "ok": true,
+   "framesUsed": 8,
+   "sideFramesUsed": 0,
+   "focal": {
+    "rel": 0.85,
+    "source": "self-calibrated"
+   },
+   "err": {
+    "length": 1.17,
+    "ballWidth": 0.28,
+    "heelWidth": -2.52,
+    "instepHeight": -7.92,
+    "toeBoxHeight": 0.26,
+    "ballGirth": -8.25,
+    "instepGirth": -7.42
+   },
+   "zoneMin": {
+    "toe": 0.57,
+    "ball": -2.92,
+    "instep": -5.16,
+    "arch": 0.25,
+    "heel": -0.02,
+    "ankle": -0.18,
+    "sole": -0.17
+   },
+   "toeTip": 11.17
+  },
+  {
+   "name": "highArch",
+   "seed": 2,
+   "withSide": true,
+   "ok": true,
+   "framesUsed": 8,
+   "sideFramesUsed": 6,
+   "focal": {
+    "rel": 0.85,
+    "source": "self-calibrated"
+   },
+   "err": {
+    "length": 1.18,
+    "ballWidth": -0.57,
+    "heelWidth": 1.26,
+    "instepHeight": -1.31,
+    "toeBoxHeight": -0.77,
+    "ballGirth": -0.99,
+    "instepGirth": 2.98
+   },
+   "zoneMin": {
+    "toe": 0.54,
+    "ball": 0.25,
+    "instep": -1.05,
+    "arch": -0.63,
+    "heel": -0.36,
+    "ankle": -1.02,
+    "sole": 0
+   },
+   "toeTip": 11.18
+  },
+  {
+   "name": "highArch",
+   "seed": 2,
+   "withSide": false,
+   "ok": true,
+   "framesUsed": 8,
+   "sideFramesUsed": 0,
+   "focal": {
+    "rel": 0.85,
+    "source": "self-calibrated"
+   },
+   "err": {
+    "length": 1.18,
+    "ballWidth": 0.42,
+    "heelWidth": 1.92,
+    "instepHeight": -12.41,
+    "toeBoxHeight": 0.04,
+    "ballGirth": -5.75,
+    "instepGirth": -10.18
+   },
+   "zoneMin": {
+    "toe": 0.65,
+    "ball": -3.07,
+    "instep": -8.27,
+    "arch": 0.38,
+    "heel": 1.35,
+    "ankle": -2.15,
+    "sole": 0
+   },
+   "toeTip": 11.18
+  },
+  {
+   "name": "flat",
+   "seed": 1,
+   "withSide": true,
+   "ok": true,
+   "framesUsed": 8,
+   "sideFramesUsed": 6,
+   "focal": {
+    "rel": 0.851,
+    "source": "self-calibrated"
+   },
+   "err": {
+    "length": 1.05,
+    "ballWidth": -0.25,
+    "heelWidth": 0.8,
+    "instepHeight": -0.53,
+    "toeBoxHeight": -0.54,
+    "ballGirth": -1.99,
+    "instepGirth": -9.38
+   },
+   "zoneMin": {
+    "toe": 0.57,
+    "ball": 0.14,
+    "instep": -0.16,
+    "arch": -1.23,
+    "heel": 0.21,
+    "ankle": 0.64,
+    "sole": -0.5
+   },
+   "toeTip": 11.05
+  },
+  {
+   "name": "flat",
+   "seed": 1,
+   "withSide": false,
+   "ok": true,
+   "framesUsed": 8,
+   "sideFramesUsed": 0,
+   "focal": {
+    "rel": 0.851,
+    "source": "self-calibrated"
+   },
+   "err": {
+    "length": 1.05,
+    "ballWidth": -0.88,
+    "heelWidth": 0.39,
+    "instepHeight": 9.19,
+    "toeBoxHeight": -0.18,
+    "ballGirth": 4.09,
+    "instepGirth": 2.69
+   },
+   "zoneMin": {
+    "toe": 0.4,
+    "ball": -0.24,
+    "instep": -0.42,
+    "arch": -1.75,
+    "heel": -0.7,
+    "ankle": 0.57,
+    "sole": -0.76
+   },
+   "toeTip": 11.05
+  },
+  {
+   "name": "flat",
+   "seed": 2,
+   "withSide": true,
+   "ok": true,
+   "framesUsed": 8,
+   "sideFramesUsed": 6,
+   "focal": {
+    "rel": 0.85,
+    "source": "self-calibrated"
+   },
+   "err": {
+    "length": 0.47,
+    "ballWidth": -0.01,
+    "heelWidth": 2.14,
+    "instepHeight": -0.66,
+    "toeBoxHeight": -0.78,
+    "ballGirth": -0.75,
+    "instepGirth": -7.78
+   },
+   "zoneMin": {
+    "toe": 0.66,
+    "ball": 0.09,
+    "instep": 0.25,
+    "arch": -0.91,
+    "heel": 0.16,
+    "ankle": 2.52,
+    "sole": -0.48
+   },
+   "toeTip": 10.47
+  },
+  {
+   "name": "flat",
+   "seed": 2,
+   "withSide": false,
+   "ok": true,
+   "framesUsed": 8,
+   "sideFramesUsed": 0,
+   "focal": {
+    "rel": 0.85,
+    "source": "self-calibrated"
+   },
+   "err": {
+    "length": 0.47,
+    "ballWidth": -1.42,
+    "heelWidth": 1.2,
+    "instepHeight": 8.3,
+    "toeBoxHeight": 0.32,
+    "ballGirth": 5.64,
+    "instepGirth": 2.94
+   },
+   "zoneMin": {
+    "toe": 0.46,
+    "ball": -0.42,
+    "instep": 0.32,
+    "arch": -1.28,
+    "heel": -0.53,
+    "ankle": 3.04,
+    "sole": -0.83
+   },
+   "toeTip": 10.47
+  },
+  {
+   "name": "small",
+   "seed": 1,
+   "withSide": true,
+   "ok": true,
+   "framesUsed": 8,
+   "sideFramesUsed": 6,
+   "focal": {
+    "rel": 0.847,
+    "source": "self-calibrated"
+   },
+   "err": {
+    "length": 1.14,
+    "ballWidth": -0.15,
+    "heelWidth": -3.02,
+    "instepHeight": -0.57,
+    "toeBoxHeight": -0.89,
+    "ballGirth": -1.13,
+    "instepGirth": -3.25
+   },
+   "zoneMin": {
+    "toe": 1.07,
+    "ball": -0.18,
+    "instep": -0.43,
+    "arch": -0.31,
+    "heel": -0.07,
+    "ankle": -0.15,
+    "sole": -0.01
+   },
+   "toeTip": 11.14
+  },
+  {
+   "name": "small",
+   "seed": 1,
+   "withSide": false,
+   "ok": true,
+   "framesUsed": 8,
+   "sideFramesUsed": 0,
+   "focal": {
+    "rel": 0.847,
+    "source": "self-calibrated"
+   },
+   "err": {
+    "length": 1.14,
+    "ballWidth": -0.16,
+    "heelWidth": -3.03,
+    "instepHeight": -1.24,
+    "toeBoxHeight": -1.08,
+    "ballGirth": -0.81,
+    "instepGirth": -4.12
+   },
+   "zoneMin": {
+    "toe": 1.01,
+    "ball": -0.05,
+    "instep": -0.46,
+    "arch": 0.06,
+    "heel": 0.05,
+    "ankle": 0.12,
+    "sole": 0
+   },
+   "toeTip": 11.14
+  },
+  {
+   "name": "small",
+   "seed": 2,
+   "withSide": true,
+   "ok": true,
+   "framesUsed": 8,
+   "sideFramesUsed": 6,
+   "focal": {
+    "rel": 0.846,
+    "source": "self-calibrated"
+   },
+   "err": {
+    "length": 1.33,
+    "ballWidth": -0.36,
+    "heelWidth": 0.4,
+    "instepHeight": -0.75,
+    "toeBoxHeight": -0.73,
+    "ballGirth": -1.65,
+    "instepGirth": -2.57
+   },
+   "zoneMin": {
+    "toe": 0.96,
+    "ball": 0.15,
+    "instep": 0.16,
+    "arch": 0.14,
+    "heel": 0.52,
+    "ankle": -1.16,
+    "sole": -0.06
+   },
+   "toeTip": 11.33
+  },
+  {
+   "name": "small",
+   "seed": 2,
+   "withSide": false,
+   "ok": true,
+   "framesUsed": 8,
+   "sideFramesUsed": 0,
+   "focal": {
+    "rel": 0.846,
+    "source": "self-calibrated"
+   },
+   "err": {
+    "length": 1.33,
+    "ballWidth": -0.93,
+    "heelWidth": 0.02,
+    "instepHeight": 0.25,
+    "toeBoxHeight": 0.3,
+    "ballGirth": 0.73,
+    "instepGirth": -1.33
+   },
+   "zoneMin": {
+    "toe": 0.79,
+    "ball": -0.04,
+    "instep": 0.34,
+    "arch": 0.09,
+    "heel": 0.74,
+    "ankle": 1.98,
+    "sole": -0.16
+   },
+   "toeTip": 11.33
+  }
+ ]
+}
