@@ -1,7 +1,8 @@
 // FootFit web app (vanilla JS). All processing is client-side; see media.js / store.js for the privacy rules.
 import { t, setLang, lang, STR } from './i18n.js';
 import * as store from './store.js';
-import { decodePhoto, decodeVideo, openCamera, releaseAll } from './media.js';
+import { decodePhoto, decodeVideo, openCamera, releaseAll, liveCount } from './media.js';
+window.__footfitLive = liveCount; // read-only counter of in-memory media holders (used by the privacy self-test)
 import { createViewer } from './viewer.js';
 import { SHOE_TYPES, OPTIONS } from '../../src/core/types.js';
 import { PRESETS, randomDesign } from '../../src/core/presets.js';
@@ -215,9 +216,9 @@ function importScreen(side) {
 }
 
 function manualScreen(side) {
-  const fld = (k, ph, req) => h('label', { class: 'field' }, t(k), h('input', { name: k, type: 'number', step: '0.5', min: 0, inputmode: 'decimal', placeholder: ph, required: req }));
+  const fld = (k, ph, req) => h('label', { class: 'field' }, t(k), h('input', { name: 'f_' + k, type: 'number', step: '0.5', min: 0, inputmode: 'decimal', placeholder: ph, required: req }));
   const form = h('form', { class: 'card', onsubmit: (e) => {
-    e.preventDefault(); const v = (k) => { const x = parseFloat(e.target.elements[k].value); return isFinite(x) && x > 0 ? x : null; };
+    e.preventDefault(); const v = (k) => { const x = parseFloat(e.target.elements['f_' + k].value); return isFinite(x) && x > 0 ? x : null; };
     const L = v('length'); if (!L || L < 150 || L > 360) return toast('Length 150–360 mm');
     const pr = { ...defaultParams(L, side) }; const bw = v('ballWidth'); if (bw) pr.ballWidth = bw; pr.heelWidth = v('heelWidth') || 0.66 * pr.ballWidth;
     for (const k of ['archHeight', 'instepHeight', 'toeBoxHeight']) if (v(k)) pr[k] = v(k); pr.toeShape = e.target.elements.toeShape.value;
@@ -248,7 +249,7 @@ function footView(side) {
     for (const [k] of rows) { const v = parseFloat(e.target.elements[k].value); if (isFinite(v) && Math.abs(v - measureFoot(g)[k]) > 0.05) { g = setMeasurement(g, k, v); if (k === 'heelWidth') ne.heelWidth = false; if (k === 'archHeight') ne.archHeight = false; if (k === 'instepHeight' || k === 'toeBoxHeight') ne.dorsal = false; } }
     g.estimated = ne; g.side = side; g.source = f.source; p.feet[side] = g; store.addRevision(p, side, lang() === 'de' ? 'Manuelle Korrektur' : 'Manual correction', { measurements: measureFoot(g) }); store.save(); toast('✓'); render();
   } },
-  h('table', { class: 'meas' }, h('tbody', {}, ...rows.map(([k, e]) => h('tr', {}, h('th', {}, t(k)), h('td', {}, h('input', { name: k, type: 'number', step: '0.5', value: m[k].toFixed(1), 'aria-label': t(k) }), ' mm'), h('td', {}, h('span', { class: e ? 'badge warn' : 'badge ok' }, e ? t('estimated') : t('measured'))))),
+  h('table', { class: 'meas' }, h('tbody', {}, ...rows.map(([k, e]) => h('tr', {}, h('th', {}, t(k)), h('td', {}, h('input', { name: 'f_' + k, type: 'number', step: '0.5', value: m[k].toFixed(1), 'aria-label': t(k) }), ' mm'), h('td', {}, h('span', { class: e ? 'badge warn' : 'badge ok' }, e ? t('estimated') : t('measured'))))),
     h('tr', {}, h('th', {}, t('ballGirth')), h('td', { colspan: 2 }, mm(m.ballGirth))), h('tr', {}, h('th', {}, t('instepGirth')), h('td', { colspan: 2 }, mm(m.instepGirth))),
     h('tr', {}, h('th', {}, t('toeShape')), h('td', { colspan: 2 }, t(m.toeShape))), h('tr', {}, h('th', {}, t('size')), h('td', { colspan: 2 }, (() => { const s = sizeLabels(m.length); return `EU ${s.eu} · UK ${s.uk} · US M ${s.usM} / W ${s.usW} · ${Math.round(m.length)} mm`; })())))),
   h('button', { class: 'primary' }, t('save')));
