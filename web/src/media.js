@@ -46,7 +46,7 @@ export async function openCamera(videoEl) {
   let timer = null; const frames = [];
   return {
     frames,
-    start(n = 14, every = 330, onFrame) { frames.length = 0; timer = setInterval(() => { if (frames.length >= n) { this.stopCapture(); return; } frames.push(grab(videoEl, videoEl.videoWidth, videoEl.videoHeight, 1600)); onFrame && onFrame(frames.length, n); }, every); },
+    start(n = 14, every = 330, onFrame) { this.stopCapture(); frames.length = 0; let k = 0; timer = setInterval(() => { if (k >= n || !videoEl.videoWidth) return; frames.push(grab(videoEl, videoEl.videoWidth, videoEl.videoHeight, 1600)); k++; if (k >= n) this.stopCapture(); onFrame && onFrame(k, n); }, every); },
     stopCapture() { if (timer) clearInterval(timer); timer = null; },
     close() { this.stopCapture(); stream.getTracks().forEach((tr) => tr.stop()); live.delete(stream); releaseVideo(videoEl); },
   };

@@ -246,7 +246,7 @@ function footView(side) {
   const rows = [['length', false], ['ballWidth', false], ['heelWidth', est.heelWidth], ['instepHeight', est.dorsal], ['toeBoxHeight', est.dorsal], ['archHeight', est.archHeight]];
   const form = h('form', { class: 'card', id: 'measure-form', onsubmit: (e) => {
     e.preventDefault(); let g = f; const ne = { ...est };
-    for (const [k] of rows) { const v = parseFloat(e.target.elements[k].value); if (isFinite(v) && Math.abs(v - measureFoot(g)[k]) > 0.05) { g = setMeasurement(g, k, v); if (k === 'heelWidth') ne.heelWidth = false; if (k === 'archHeight') ne.archHeight = false; if (k === 'instepHeight' || k === 'toeBoxHeight') ne.dorsal = false; } }
+    for (const [k] of rows) { const v = parseFloat(e.target.elements['f_' + k].value); if (isFinite(v) && Math.abs(v - measureFoot(g)[k]) > 0.05) { g = setMeasurement(g, k, v); if (k === 'heelWidth') ne.heelWidth = false; if (k === 'archHeight') ne.archHeight = false; if (k === 'instepHeight' || k === 'toeBoxHeight') ne.dorsal = false; } }
     g.estimated = ne; g.side = side; g.source = f.source; p.feet[side] = g; store.addRevision(p, side, lang() === 'de' ? 'Manuelle Korrektur' : 'Manual correction', { measurements: measureFoot(g) }); store.save(); toast('✓'); render();
   } },
   h('table', { class: 'meas' }, h('tbody', {}, ...rows.map(([k, e]) => h('tr', {}, h('th', {}, t(k)), h('td', {}, h('input', { name: 'f_' + k, type: 'number', step: '0.5', value: m[k].toFixed(1), 'aria-label': t(k) }), ' mm'), h('td', {}, h('span', { class: e ? 'badge warn' : 'badge ok' }, e ? t('estimated') : t('measured'))))),
@@ -256,7 +256,7 @@ function footView(side) {
   const notes = [];
   if (info) { if (info.framesUsed) notes.push(`${info.framesUsed} ${t('frames')}`); if (info.focal) notes.push(`focal: ${info.focal.source || info.focal.top || ''}`); if (info.spread) notes.push(`±${(info.spread.length / 2).toFixed(1)} mm`); for (const w of info.warnings || []) notes.push(t(`warn.${w}`)); }
   screen(h('h1', {}, `${t('resultTitle')} · ${t(side === 'L' ? 'left' : 'right')}`),
-    info ? h('p', { class: 'card ok', id: 'scan-ok' }, '✓ ', t('mediaReleased'), notes.length ? ' · ' + notes.join(' · ') : '') : null,
+    info && f.source !== 'manual' ? h('p', { class: 'card ok', id: 'scan-ok' }, '✓ ', t('mediaReleased'), notes.length ? ' · ' + notes.join(' · ') : '') : null,
     vdiv, form,
     (est.heelWidth || est.archHeight || est.dorsal) ? h('div', { class: 'card note' }, h('p', {}, t('estimatedNote')), est.heelWidth ? h('p', { class: 'small' }, t('heelTip')) : null, est.archHeight ? h('p', { class: 'small' }, t('archTip')) : null) : null,
     h('div', { class: 'row wrap' }, h('a', { class: 'btn primary', href: '#/design' }, t('design')), h('a', { class: 'btn', href: '#/profile' }, t('back'))));

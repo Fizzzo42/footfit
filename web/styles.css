@@ -45,3 +45,6 @@ table{border-collapse:collapse;width:100%}th,td{padding:.35rem .4rem;border-bott
 .toast{position:fixed;left:50%;bottom:1.2rem;transform:translateX(-50%);background:var(--fg);color:var(--bg);padding:.6rem 1rem;border-radius:12px;z-index:60}
 .cam{position:relative}.live{width:100%;border-radius:var(--r);background:#000}.guide{position:absolute;inset:12% 18%;border:3px dashed rgba(255,255,255,.8);border-radius:8px;pointer-events:none}
 .prose li{margin:.3rem 0}.settings th{width:38%;vertical-align:top}
+.viewer{overflow:hidden;position:relative}.viewer canvas{width:100%!important;height:100%!important;display:block}
+button,.btn{white-space:nowrap}.item,.method{white-space:normal}
+td .badge{margin-left:.3rem}
