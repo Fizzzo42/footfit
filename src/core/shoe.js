@@ -1,0 +1,301 @@
+// Shoe generator: personalised last + zone-structured sole + type-specific upper, as one watertight solid.
+import { wasm, loft, loftGrid, sectionsToGrid, gridNormals, hull, unionAll, meshOf, mirrorY, bbox } from './geometry.js';
+import { makeLast, lastStations, offsetSection } from './last.js';
+import { SHOE_TYPES } from './types.js';
+import { PATTERNS, TREADS, hexagon, diamond } from './patterns.js';
+import { smoothstep, clamp, interpArr, polyNormals, lerp } from './math.js';
+
+export const CUSHION = { soft: { wMin: 0.9, wMax: 1.5, sp: 7.5 }, medium: { wMin: 1.0, wMax: 1.9, sp: 7.0 }, firm: { wMin: 1.3, wMax: 2.4, sp: 6.5 } };
+const SKIN = { outsole: 1.6, mid: 0.9, fbCells: 2.4, top: 1.2 };
+
+export function resolveDesign(d = {}) {
+  const type = SHOE_TYPES[d.type] ? d.type : 'sneaker';
+  return { lattice: 'hex', patternScale: 1, seed: 1, archSupport: 0.85, roofPattern: true, ...SHOE_TYPES[type].defaults, ...d, type };
+}
+
+export function buildShoe(foot, design = {}, adjust = {}, { withModifiers = false, log = () => {} } = {}) {
+  const w = wasm(); const { Manifold, CrossSection } = w;
+  const D = resolveDesign(design), T = SHOE_TYPES[D.type];
+  const last = makeLast(foot, { toeRoom: D.toeRoom, fit: D.fit, printableRoof: D.roof === 'ridge', archSupport: D.archSupport, adjust });
+  const LL = last.xMax, L = foot.length;
+  const xs = lastStations(last, 110);
+  const loc = xs.map((x) => last.section(x));
+  const t0 = Date.now(); const tick = (s) => log(`${s} ${Date.now() - t0}ms`);
+
+  // ---- stack heights ----
+  const blockHeel = D.heel === 'block';
+  const drop = D.heelDrop + (blockHeel ? 4 : 0);
+  const thick = (x) => D.soleThickness + drop * (1 - (blockHeel ? smoothstep(0.3 * LL, 0.4 * LL, x) : smoothstep(0.26 * LL, 0.66 * LL, x)));
+  const rocker = D.silhouette === 'rocker';
+  const toeSpring = D.toeSpring + (rocker ? 6 : 0);
+  const bevel = D.heel === 'rounded' ? 5 : rocker ? 8 : 0;
+  const zb = (x) => toeSpring * Math.pow(smoothstep(0.68 * LL, LL + 8, x), 2) + bevel * Math.pow(clamp((0.13 * LL - x) / (0.13 * LL + 8), 0, 1), 2);
+  const s = (x) => zb(x) + thick(x);
+
+  // ---- per-station tables of the local last ----
+  const M = loc[0].length;
+  const tab = loc.map((p) => {
+    let zmin = Infinity, zmax = -Infinity; for (const q of p) { zmin = Math.min(zmin, q[1]); zmax = Math.max(zmax, q[1]); }
+    let y0 = Infinity, y1 = -Infinity; for (const q of p) if (q[1] <= zmin + 24) { y0 = Math.min(y0, q[0]); y1 = Math.max(y1, q[0]); }
+    const bot = []; for (let k = M / 2; k <= M; k++) bot.push(p[k % M]); bot.sort((a, b) => a[0] - b[0]);
+    let fbMax = -Infinity; for (const q of bot) fbMax = Math.max(fbMax, q[1]);
+    return { zmin, zmax, y0, y1, botY: bot.map((q) => q[0]), botZ: bot.map((q) => q[1]), fbMax };
+  });
+  const at = (x, key) => interpArr(xs, tab.map((t) => t[key]), x);
+  const iOf = (x) => { let i = 0; while (i < xs.length - 2 && xs[i + 1] < x) i++; return i; };
+  const footbedZ = (x, y) => { // footbed surface (cavity floor) in shoe coordinates
+    const i = iOf(x), u = clamp((x - xs[i]) / (xs[i + 1] - xs[i] || 1), 0, 1);
+    const a = interpArr(tab[i].botY, tab[i].botZ, y), b = interpArr(tab[i + 1].botY, tab[i + 1].botZ, y);
+    return s(x) + lerp(a, b, u);
+  };
+  // Lowest footbed height in a neighbourhood: keeps internal cells clear of the curved cavity edges.
+  const footbedSafe = (x, y, r = 6) => { if (!r) { const i = iOf(x); return s(x) + Math.min(interpArr(tab[i].botY, tab[i].botZ, y), tab[i].fbMax); }
+    let m = Infinity; for (const dx of [-r, 0, r]) for (const dy of [-r, -r / 2, 0, r / 2, r]) { const xx = clamp(x + dx, xs[0], LL); m = Math.min(m, footbedZ(xx, y + dy)); } return m; };
+  const shiftSecs = (secs, xx) => secs.map((p, i) => p.map(([y, z]) => [y, z + s(xx[i])]));
+
+  // ---- leg (boots) ----
+  let legInfo = null;
+  if (T.shaft) {
+    const A = Math.max(...foot.d); let xe = 0; for (let i = 0; i < foot.ts.length; i++) if (foot.d[i] >= 0.97 * A) xe = foot.ts[i] * L;
+    const ap = clamp(xe * 0.98, 0.22 * L, 0.32 * L), ml = Math.max(...foot.yL.map((v, i) => (foot.ts[i] < 0.3 ? v - foot.yM[i] : 0))) * 1.04;
+    legInfo = { cx: ap / 2 + 0.5, ap, ml, z0: s(0) + 0.55 * A, z1: s(0) + T.shaft + 30 };
+  }
+  const ellipse = (cx, cy, a, b, n = 64) => Array.from({ length: n }, (_, k) => [cx + a * Math.cos(2 * Math.PI * k / n), cy + b * Math.sin(2 * Math.PI * k / n)]);
+  const legSolid = (grow, ease = 3) => {
+    const g = legInfo, h = g.z1 - g.z0, k = T.calf || 1.04;
+    return new CrossSection([ellipse(g.cx, 0, g.ap / 2 + ease + grow, g.ml / 2 + ease + grow)]).extrude(h, 8, 0, [k, k]).translate([0, 0, g.z0]);
+  };
+
+  // ---- inner cavity (last) ----
+  let lastM = loft(xs, shiftSecs(loc, xs));
+  if (legInfo) lastM = lastM.add(legSolid(0));
+  tick('last');
+
+  // ---- upper outer skin with zone wall thickness ----
+  const counterEnd = 0.27 * LL, toeStart = D.toeCap === 'cap' ? 0.78 * LL : 0.88 * LL;
+  const wallAt = (x, y, z, zmin) => {
+    let wv = D.wall;
+    const counter = (1 - smoothstep(counterEnd - 12, counterEnd + 6, x)) * (1 - smoothstep(zmin + 48, zmin + 62, z));
+    wv = lerp(wv, Math.max(wv, 3.0), counter);
+    if (D.toeCap !== 'open') {
+      const bump = smoothstep(0.84 * LL, 0.93 * LL, x) * (1 - smoothstep(zmin + 12, zmin + 20, z));
+      const cap = D.toeCap === 'cap' ? smoothstep(0.74 * LL, 0.8 * LL, x) : 0;
+      wv = lerp(wv, Math.max(wv, D.toeCap === 'none' ? wv : 2.8), Math.max(bump, cap * 0.7));
+    }
+    return wv;
+  };
+  const lastGrid = sectionsToGrid(xs, shiftSecs(loc, xs));
+  const lastNormals = gridNormals(lastGrid);
+  const offsetStations = (wfun) => loftGrid(lastGrid.map((ring, i) => ring.map((p, k) => {
+    const zmin = tab[i].zmin + s(xs[i]); const d = wfun(xs[i], p[1], p[2] - s(xs[i]), zmin - s(xs[i])); const n = lastNormals[i][k];
+    return [p[0] + n[0] * d, p[1] + n[1] * d, p[2] + n[2] * d];
+  })));
+  let outerM = offsetStations(wallAt);
+  if (legInfo) outerM = outerM.add(legSolid(D.wall + 0.6));
+  tick('outer');
+
+  // ---- sole: plan outline ----
+  const flare = (x, side) => {
+    const f = x / LL; let v = D.wall + 1.4;
+    if (D.silhouette === 'sleek') v = D.wall + 0.6;
+    if (D.silhouette === 'wide') v += 4 * smoothstep(0.45, 0.75, f) * (1 - smoothstep(0.92, 1.02, f));
+    if (D.silhouette === 'chunky') v += 4.5;
+    if (D.silhouette === 'rocker') v += 1.5;
+    if (D.silhouette === 'flared' || D.heel === 'flared') v += 5 * (1 - smoothstep(0.12, 0.32, f));
+    if (D.toeCap === 'open') v += 2 * smoothstep(0.85, 1, f);
+    if (side < 0 && D.silhouette !== 'sleek') v += 1.0 * Math.exp(-Math.pow((f - 0.42) / 0.12, 2)); // medial arch flare = stability
+    return v;
+  };
+  const fpLat = xs.map((x, i) => [x, tab[i].y1]), fpMed = xs.map((x, i) => [x, tab[i].y0]);
+  const footprint = [...fpMed, ...fpLat.slice().reverse()]; // CCW: medial (−y) forward, lateral back
+  const fpN = polyNormals(footprint);
+  const fpCS0 = new CrossSection([footprint], 'Positive');
+  const baseFlare = D.silhouette === 'sleek' ? D.wall + 0.6 : D.wall + 1.4;
+  const solePoly = footprint.map((p, k) => { const d = flare(p[0], p[1] < 0 ? -1 : 1); return [p[0] + fpN[k][0] * d, p[1] + fpN[k][1] * d]; });
+  const soleCS = fpCS0.offset(baseFlare, 'Round', 2, 72).add(new CrossSection([solePoly], 'Positive')).offset(2, 'Round').offset(-2, 'Round');
+  const fpCS = fpCS0;
+  const cupH = T.upper === 'straps' ? 4 : 5;
+  const soleTopAt = (x, y) => { const i = iOf(x), t = tab[i], wv = t.y1 - t.y0; const yc = clamp(y, t.y0 + 0.22 * wv, t.y1 - 0.22 * wv); return s(x) + interpArr(t.botY, t.botZ, yc) + cupH + 2; };
+  const soleTop = (x) => s(x) + at(x, 'fbMax') + cupH;
+  let sole = soleCS.extrude(1).refineToLength(3).warp((v) => { const x = clamp(v[0], xs[0], LL); const lo = zb(x), hi = Math.max(lo + 3, soleTopAt(x, v[1])); v[2] = lo + v[2] * (hi - lo); });
+  tick('sole');
+
+  // ---- midsole lattice: variable density cells ----
+  const C = CUSHION[D.cushioning] || CUSHION.medium;
+  const edgeW = 3.2;
+  const insetSole = soleCS.offset(-edgeW, 'Round');
+  const density = (x, y) => { // 0 soft .. 1 firm
+    const f = x / LL; let r = 0.55;
+    r = lerp(r, 0.2, 1 - smoothstep(0.16, 0.3, f));            // heel strike: soft
+    r = lerp(r, 0.25, Math.exp(-Math.pow((f - 0.72) / 0.08, 2))); // ball: soft
+    if (y < 0) r = lerp(r, 0.95, Math.exp(-Math.pow((f - 0.42) / 0.13, 2)) * smoothstep(-5, -25, y)); // medial arch: firm
+    r = lerp(r, 0.7, smoothstep(0.88, 0.98, f));                // toe-off
+    return clamp(r, 0, 1);
+  };
+  const fbLayer = SKIN.top + SKIN.fbCells + SKIN.mid;
+  const cellLo = (x) => zb(x) + SKIN.outsole;
+  const cellHi = (x, y) => footbedSafe(x, y, 7) - fbLayer;
+  const bb = soleCS.bounds();
+  const holes = [];
+  if (D.lattice !== 'solid') {
+    const sp = C.sp; let row = 0;
+    for (let y = bb.min[1]; y <= bb.max[1]; y += sp * 0.866, row++) for (let x = bb.min[0] + (row % 2 ? sp / 2 : 0); x <= bb.max[0]; x += sp) {
+      if (cellHi(x, y) - cellLo(x) < 2.6) continue;
+      const wall = lerp(C.wMin, C.wMax, density(x, y));
+      if (D.lattice === 'diamond') { const k = sp - wall * 1.42; holes.push(diamond(x, y, k, k)); }
+      else holes.push(hexagon(x, y, (sp / 2 - wall / 2) / Math.cos(Math.PI / 6), Math.PI / 6 * 0));
+    }
+  }
+  let cells = null;
+  if (holes.length) {
+    const cs = new CrossSection(holes, 'Positive').intersect(insetSole);
+    cells = cs.extrude(1).warp((v) => { const lo = cellLo(v[0]), hi = Math.max(lo + 0.8, cellHi(v[0], v[1])); v[2] = lo + v[2] * (hi - lo); });
+  }
+  // footbed fine lattice (soft top layer under a smooth skin)
+  const fbHoles = []; { const sp = 3.8; let row = 0;
+    for (let y = bb.min[1]; y <= bb.max[1]; y += sp * 0.866, row++) for (let x = bb.min[0] + (row % 2 ? sp / 2 : 0); x <= bb.max[0]; x += sp) fbHoles.push(hexagon(x, y, (sp / 2 - 0.45) / Math.cos(Math.PI / 6))); }
+  const fbCells = new CrossSection(fbHoles, 'Positive').intersect(fpCS.offset(-9, 'Round')).extrude(1).warp((v) => { const top = footbedSafe(v[0], v[1], 4) - SKIN.top; v[2] = top - SKIN.fbCells + v[2] * SKIN.fbCells; });
+  tick('lattice');
+
+  // ---- tread grooves ----
+  let tread = null;
+  if (D.tread && D.tread !== 'none' && TREADS[D.tread]) {
+    const g = TREADS[D.tread]({ x0: bb.min[0], x1: bb.max[0], y0: bb.min[1], y1: bb.max[1] }, D.patternScale);
+    if (g.length) {
+      const depth = 1.2;
+      tread = new CrossSection(g, 'Positive').intersect(soleCS.offset(-4, 'Round')).extrude(depth + 1).translate([0, 0, -1]).warp((v) => { v[2] += zb(clamp(v[0], xs[0], LL)); });
+    }
+  }
+
+  // ---- cutters for the opening (closed types) ----
+  const BIG = 160;
+  const collarCutter = (dz = 0) => {
+    const P = T.collar; const parts = [];
+    for (let i = 0; i < P.length - 1; i++) {
+      const [fa, za] = P[i], [fb, zbb] = P[i + 1], xa = fa * LL, xb = fb * LL;
+      const ha = s(clamp(xa, xs[0], LL)) + za + dz, hb = s(clamp(xb, xs[0], LL)) + zbb + dz;
+      parts.push(hull([[xa, -BIG, ha], [xa, BIG, ha], [xa, -BIG, 700], [xa, BIG, 700], [xb, -BIG, hb], [xb, BIG, hb], [xb, -BIG, 700], [xb, BIG, 700]]));
+    }
+    return unionAll(parts);
+  };
+  const slitPoly = (grow = 0) => {
+    const x0 = legInfo ? legInfo.ap - 22 : T.slit[0] * LL, x1 = T.slit[1] * LL;
+    return [[x0 - grow, -11 - grow], [x1 + grow, -2.5 - grow], [x1 + grow + 1.2, 0], [x1 + grow, 2.5 + grow], [x0 - grow, 11 + grow]];
+  };
+  const slitCutter = (grow = 0) => new CrossSection([slitPoly(grow)]).extrude(700).translate([0, 0, s(0) + at(0.5 * LL, 'fbMax') + 22]);
+
+  let shoe;
+  if (T.upper === 'closed') {
+    const cut = collarCutter(0);
+    shoe = sole.add(outerM);
+    const rimW = D.wall + (D.collar === 'padded' ? 1.6 : 0.7), rimH = D.collar === 'padded' ? 9 : 6;
+    const thickM = offsetStations(() => rimW);
+    let rim = thickM.intersect(collarCutter(-rimH).subtract(cut));
+    let slit = null;
+    if (T.slit) {
+      slit = slitCutter(0);
+      rim = rim.add(thickM.intersect(slitCutter(5).subtract(slit)));
+    }
+    shoe = shoe.add(rim);
+    // side perforations
+    if (D.upperPattern && D.upperPattern !== 'solid' && PATTERNS[D.upperPattern]) {
+      const collarZ = (x) => { const P = T.collar; const f = x / LL; for (let i = 0; i < P.length - 1; i++) if (f >= P[i][0] && f <= P[i + 1][0]) { const u = (f - P[i][0]) / (P[i + 1][0] - P[i][0]); return s(x) + lerp(P[i][1], P[i + 1][1], u); } return 1e9; };
+      const x0 = (T.shaft ? 0.05 : 0.2) * LL + (T.shaft ? 0 : counterEnd - 0.2 * LL), x1 = toeStart;
+      const top = [], bot = [];
+      for (let x = x0; x <= x1; x += 2) {
+        const zl = soleTop(x) + 5, zh = Math.min(collarZ(x) - rimH - 3.5, s(x) + at(x, 'zmax') - (T.shaft && x < 0.35 * LL ? 0 : 10), T.shaft ? s(x) + T.shaft - rimH - 6 : 1e9);
+        if (zh - zl > 5) { bot.push([x, zl]); top.push([x, zh]); }
+      }
+      if (top.length > 3) {
+        const region = new CrossSection([[...bot, ...top.reverse()]], 'Positive');
+        const rb = region.bounds();
+        const dens = (x, z) => 0.35 + 0.55 * Math.exp(-Math.pow((x / LL - 0.68) / 0.12, 2)) - 0.2 * smoothstep(0.4, 1, (z - rb.min[1]) / (rb.max[1] - rb.min[1] + 1));
+        const pat = PATTERNS[D.upperPattern]({ x0: rb.min[0], x1: rb.max[0], y0: rb.min[1], y1: rb.max[1] }, D.patternScale, D.seed, dens);
+        if (pat.length) {
+          let holesCS = new CrossSection(pat, 'Positive').intersect(region.offset(-1.2, 'Round'));
+          // keep a solid eyestay band around the slit area on boots
+          const side = holesCS.extrude(2 * BIG).rotate([90, 0, 0]).translate([0, BIG, 0]);
+          shoe = shoe.subtract(side);
+        }
+      }
+      // roof perforations (vertical, support-free)
+      if (D.roofPattern && D.upperPattern !== 'ribs' && D.upperPattern !== 'cage') {
+        const rx0 = Math.max(T.collar.find((p) => p[1] >= 100)?.[0] * LL || 0.6 * LL, 0.5 * LL) + 6, rx1 = toeStart - 4;
+        if (rx1 - rx0 > 15) {
+          const half = (x) => 0.3 * (at(x, 'y1') - at(x, 'y0'));
+          const pts1 = [], pts2 = []; for (let x = rx0; x <= rx1; x += 3) { const c = (at(x, 'y1') + at(x, 'y0')) / 2; pts1.push([x, c - half(x)]); pts2.push([x, c + half(x)]); }
+          const rr = new CrossSection([[...pts1, ...pts2.reverse()]], 'Positive');
+          const b2 = rr.bounds();
+          const pat = PATTERNS[D.upperPattern === 'voronoi' || D.upperPattern === 'scales' ? D.upperPattern : 'diamonds']({ x0: b2.min[0], x1: b2.max[0], y0: b2.min[1], y1: b2.max[1] }, D.patternScale * 0.8, D.seed + 7, () => 0.45);
+          if (pat.length) {
+            const roofHoles = new CrossSection(pat, 'Positive').intersect(rr).extrude(1).warp((v) => { const x = clamp(v[0], xs[0], LL); v[2] = v[2] > 0.5 ? 700 : s(x) + at(x, 'fbMax') + 12; });
+            shoe = shoe.subtract(roofHoles);
+          }
+        }
+      }
+    }
+    shoe = shoe.subtract(cut);
+    if (slit) shoe = shoe.subtract(slit);
+  } else {
+    // strap upper
+    const strapPolys = strapLayout(D.straps, LL, (x) => at(x, 'y0') - 8, (x) => at(x, 'y1') + 8);
+    let region = new CrossSection(strapPolys, 'Positive').extrude(700).translate([0, 0, -10]);
+    if (T.heelLoop) {
+      const loop = []; const zA = (x) => s(x) + 18, zB = (x) => s(x) + 30;
+      const pts = [[-30, zA(0)], [0.3 * LL, zA(0.3 * LL)], [0.52 * LL, s(0.52 * LL) + 4], [0.6 * LL, s(0.6 * LL) + 4], [0.6 * LL, s(0.6 * LL) + 14], [0.32 * LL, zB(0.32 * LL)], [-30, zB(0)]];
+      loop.push(pts);
+      region = region.add(new CrossSection(loop, 'Positive').extrude(2 * BIG).rotate([90, 0, 0]).translate([0, BIG, 0]));
+    }
+    let straps = outerM.intersect(region);
+    if (D.upperPattern && D.upperPattern !== 'solid' && PATTERNS[D.upperPattern]) {
+      const pat = PATTERNS[D.upperPattern === 'ribs' || D.upperPattern === 'cage' ? 'diamonds' : D.upperPattern]({ x0: 0.3 * LL, x1: LL, y0: -70, y1: 70 }, D.patternScale * 0.7, D.seed, () => 0.4);
+      const inner = new CrossSection(strapPolys, 'Positive').offset(-4.5, 'Round');
+      const ph = new CrossSection(pat, 'Positive').intersect(inner);
+      if (!ph.isEmpty()) straps = straps.subtract(ph.extrude(1).warp((v) => { const x = clamp(v[0], xs[0], LL); v[2] = v[2] > 0.5 ? 700 : s(x) + at(x, 'fbMax') + 14; }));
+    }
+    shoe = sole.add(straps);
+  }
+  tick('upper');
+  // carve cavity + internal structure
+  shoe = shoe.subtract(lastM);
+  if (cells) shoe = shoe.subtract(cells);
+  shoe = shoe.subtract(fbCells);
+  if (tread) shoe = shoe.subtract(tread);
+  tick('booleans');
+
+  let modifiers = null;
+  if (withModifiers) {
+    const zone = (a, b) => new CrossSection([[[a * LL, -200], [b * LL, -200], [b * LL, 200], [a * LL, 200]]]).extrude(1).warp((v) => { const x = clamp(v[0], xs[0], LL); v[2] = v[2] > 0.5 ? footbedZ(x, 0) - 0.5 : zb(x) + 0.3; }).intersect(sole);
+    modifiers = [
+      { name: 'heel', mesh: zone(-0.1, 0.3), settings: { sparse_infill_density: '12%', sparse_infill_pattern: 'gyroid' } },
+      { name: 'arch', mesh: zone(0.3, 0.6), settings: { sparse_infill_density: '22%', sparse_infill_pattern: 'gyroid' } },
+      { name: 'forefoot', mesh: zone(0.6, 0.86), settings: { sparse_infill_density: '14%', sparse_infill_pattern: 'gyroid' } },
+      { name: 'toe', mesh: zone(0.86, 1.1), settings: { sparse_infill_density: '18%', sparse_infill_pattern: 'gyroid' } },
+    ];
+  }
+  return { shoe, last, lastM, design: D, sZ: s, footbedZ, zb, LL, modifiers, legInfo };
+}
+
+function strapLayout(kind, LL, yMed, yLat) {
+  const band = (xa, xb, skew = 0, xm = null) => {
+    const pts = [], n = 16, y0 = yMed((xa + xb) / 2) - 6, y1 = yLat((xa + xb) / 2) + 6;
+    for (let i = 0; i <= n; i++) { const y = y0 + (y1 - y0) * i / n; pts.push([xa + skew * (i / n - 0.5) + (xm ? xm(i / n) : 0), y]); }
+    for (let i = n; i >= 0; i--) { const y = y0 + (y1 - y0) * i / n; pts.push([xb + skew * (i / n - 0.5) + (xm ? xm(i / n) : 0), y]); }
+    return pts.map(([x, y]) => [x, y]).reverse();
+  };
+  switch (kind) {
+    case 'double': return [band(0.44 * LL, 0.52 * LL, 10), band(0.62 * LL, 0.72 * LL, -8)];
+    case 'cross': return [band(0.46 * LL, 0.54 * LL, 70), band(0.6 * LL, 0.68 * LL, -70), band(0.84 * LL, 0.89 * LL, 6)];
+    case 'wave': return [band(0.5 * LL, 0.66 * LL, 0, (u) => 9 * Math.sin(u * Math.PI * 2))];
+    case 'split': return [band(0.48 * LL, 0.58 * LL, 30), band(0.6 * LL, 0.7 * LL, 30)];
+    default: return [band(0.5 * LL, 0.7 * LL, 14)];
+  }
+}
+
+// Final mesh in printer orientation (sole on z=0), mirrored for right feet.
+export function shoeMesh(result, side) {
+  let m = meshOf(result.shoe);
+  if (side === 'R') m = mirrorY(m);
+  return m;
+}
+export { bbox };
