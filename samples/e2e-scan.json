@@ -1,12 +1,61 @@
 {
- "date": "2026-11-20T10:22:27.827Z",
+ "date": "2026-11-20T10:25:10.148Z",
  "origin": "http://127.0.0.1:8787",
  "results": [
   {
    "case": "eu41R-1",
+   "method": "video",
+   "ok": true,
+   "seconds": 14.556,
+   "note": "✓ Images released from memory. · 8 frames · focal: self-calibrated · ±0.5 mm",
+   "err": {
+    "length": 0.5,
+    "ballWidth": 0.1,
+    "heelWidth": -0.7,
+    "instepHeight": -1.4,
+    "toeBoxHeight": -1.1,
+    "archHeight": -0.5
+   },
+   "estimated": [
+    "f_heelWidth",
+    "f_archHeight"
+   ],
+   "storage": {
+    "lsKeys": [
+     "footfit.v1"
+    ],
+    "lsBytes": 11607,
+    "idb": [],
+    "cacheKeys": [],
+    "opfs": [],
+    "mediaLike": false,
+    "sessionKeys": [],
+    "live": 0
+   },
+   "badRequests": 0,
+   "requestsDuringScan": [
+    "GET /compute.js",
+    "GET /compute.js",
+    "GET /icon.svg"
+   ],
+   "privacyOk": true,
+   "afterDelete": {
+    "lsKeys": [],
+    "lsBytes": 2,
+    "idb": [],
+    "cacheKeys": [],
+    "opfs": [],
+    "mediaLike": false,
+    "sessionKeys": [],
+    "live": 0
+   },
+   "errors": []
+  },
+  {
+   "case": "eu41R-1",
    "method": "photo",
    "ok": true,
-   "seconds": 2.992,
+   "seconds": 2.564,
    "note": "✓ Images released from memory. · focal: exif",
    "err": {
     "length": 0.3,
@@ -53,17 +102,68 @@
   },
   {
    "case": "eu41R-1",
-   "method": "video",
+   "method": "live",
    "ok": true,
-   "seconds": 15.076,
+   "seconds": 16.931,
    "note": "✓ Images released from memory. · 8 frames · focal: self-calibrated · ±0.5 mm",
    "err": {
-    "length": 0.5,
-    "ballWidth": 0.1,
+    "length": -1.9,
+    "ballWidth": 0.2,
     "heelWidth": -0.7,
-    "instepHeight": -1.4,
-    "toeBoxHeight": -1.1,
+    "instepHeight": 0.5,
+    "toeBoxHeight": -2.4,
     "archHeight": -0.5
+   },
+   "estimated": [
+    "f_heelWidth",
+    "f_instepHeight",
+    "f_toeBoxHeight",
+    "f_archHeight"
+   ],
+   "storage": {
+    "lsKeys": [
+     "footfit.v1"
+    ],
+    "lsBytes": 11586,
+    "idb": [],
+    "cacheKeys": [],
+    "opfs": [],
+    "mediaLike": false,
+    "sessionKeys": [],
+    "live": 0
+   },
+   "badRequests": 0,
+   "requestsDuringScan": [
+    "GET /compute.js",
+    "GET /compute.js",
+    "GET /icon.svg"
+   ],
+   "privacyOk": true,
+   "afterDelete": {
+    "lsKeys": [],
+    "lsBytes": 2,
+    "idb": [],
+    "cacheKeys": [],
+    "opfs": [],
+    "mediaLike": false,
+    "sessionKeys": [],
+    "live": 0
+   },
+   "errors": []
+  },
+  {
+   "case": "narrow-2",
+   "method": "video",
+   "ok": true,
+   "seconds": 15.558,
+   "note": "✓ Images released from memory. · 8 frames · focal: self-calibrated · ±0.5 mm",
+   "err": {
+    "length": 1.1,
+    "ballWidth": -0.7,
+    "heelWidth": -0.3,
+    "instepHeight": -0.4,
+    "toeBoxHeight": -0.6,
+    "archHeight": 0
    },
    "estimated": [
     "f_heelWidth",
@@ -73,7 +173,256 @@
     "lsKeys": [
      "footfit.v1"
     ],
-    "lsBytes": 11607,
+    "lsBytes": 11594,
+    "idb": [],
+    "cacheKeys": [],
+    "opfs": [],
+    "mediaLike": false,
+    "sessionKeys": [],
+    "live": 0
+   },
+   "badRequests": 0,
+   "requestsDuringScan": [
+    "GET /compute.js",
+    "GET /compute.js",
+    "GET /icon.svg"
+   ],
+   "privacyOk": true,
+   "afterDelete": {
+    "lsKeys": [],
+    "lsBytes": 2,
+    "idb": [],
+    "cacheKeys": [],
+    "opfs": [],
+    "mediaLike": false,
+    "sessionKeys": [],
+    "live": 0
+   },
+   "errors": []
+  },
+  {
+   "case": "narrow-2",
+   "method": "photo",
+   "ok": true,
+   "seconds": 2.958,
+   "note": "✓ Images released from memory. · focal: exif",
+   "err": {
+    "length": -0.1,
+    "ballWidth": -0.1,
+    "heelWidth": 0.1,
+    "instepHeight": -0.6,
+    "toeBoxHeight": -0.2,
+    "archHeight": 0
+   },
+   "estimated": [
+    "f_heelWidth",
+    "f_archHeight"
+   ],
+   "storage": {
+    "lsKeys": [
+     "footfit.v1"
+    ],
+    "lsBytes": 11623,
+    "idb": [],
+    "cacheKeys": [],
+    "opfs": [],
+    "mediaLike": false,
+    "sessionKeys": [],
+    "live": 0
+   },
+   "badRequests": 0,
+   "requestsDuringScan": [
+    "GET /compute.js",
+    "GET /compute.js",
+    "GET /icon.svg"
+   ],
+   "privacyOk": true,
+   "afterDelete": {
+    "lsKeys": [],
+    "lsBytes": 2,
+    "idb": [],
+    "cacheKeys": [],
+    "opfs": [],
+    "mediaLike": false,
+    "sessionKeys": [],
+    "live": 0
+   },
+   "errors": []
+  },
+  {
+   "case": "narrow-2",
+   "method": "live",
+   "ok": true,
+   "seconds": 17.477,
+   "note": "✓ Images released from memory. · 8 frames · focal: self-calibrated · ±0.3 mm",
+   "err": {
+    "length": -1,
+    "ballWidth": 0.1,
+    "heelWidth": 0.3,
+    "instepHeight": 1.4,
+    "toeBoxHeight": 0.9,
+    "archHeight": 0
+   },
+   "estimated": [
+    "f_heelWidth",
+    "f_instepHeight",
+    "f_toeBoxHeight",
+    "f_archHeight"
+   ],
+   "storage": {
+    "lsKeys": [
+     "footfit.v1"
+    ],
+    "lsBytes": 11554,
+    "idb": [],
+    "cacheKeys": [],
+    "opfs": [],
+    "mediaLike": false,
+    "sessionKeys": [],
+    "live": 0
+   },
+   "badRequests": 0,
+   "requestsDuringScan": [
+    "GET /compute.js",
+    "GET /compute.js",
+    "GET /icon.svg"
+   ],
+   "privacyOk": true,
+   "afterDelete": {
+    "lsKeys": [],
+    "lsBytes": 2,
+    "idb": [],
+    "cacheKeys": [],
+    "opfs": [],
+    "mediaLike": false,
+    "sessionKeys": [],
+    "live": 0
+   },
+   "errors": []
+  },
+  {
+   "case": "wide-3",
+   "method": "video",
+   "ok": true,
+   "seconds": 15.539,
+   "note": "✓ Images released from memory. · 8 frames · focal: self-calibrated · ±0.5 mm",
+   "err": {
+    "length": 0.8,
+    "ballWidth": 0.2,
+    "heelWidth": 5.6,
+    "instepHeight": -2,
+    "toeBoxHeight": -1.6,
+    "archHeight": 0
+   },
+   "estimated": [
+    "f_heelWidth",
+    "f_archHeight"
+   ],
+   "storage": {
+    "lsKeys": [
+     "footfit.v1"
+    ],
+    "lsBytes": 11615,
+    "idb": [],
+    "cacheKeys": [],
+    "opfs": [],
+    "mediaLike": false,
+    "sessionKeys": [],
+    "live": 0
+   },
+   "badRequests": 0,
+   "requestsDuringScan": [
+    "GET /compute.js",
+    "GET /compute.js",
+    "GET /icon.svg"
+   ],
+   "privacyOk": true,
+   "afterDelete": {
+    "lsKeys": [],
+    "lsBytes": 2,
+    "idb": [],
+    "cacheKeys": [],
+    "opfs": [],
+    "mediaLike": false,
+    "sessionKeys": [],
+    "live": 0
+   },
+   "errors": []
+  },
+  {
+   "case": "wide-3",
+   "method": "photo",
+   "ok": true,
+   "seconds": 2.978,
+   "note": "✓ Images released from memory. · focal: exif",
+   "err": {
+    "length": 1,
+    "ballWidth": 0.1,
+    "heelWidth": 5.5,
+    "instepHeight": -2.6,
+    "toeBoxHeight": -1.7,
+    "archHeight": 0
+   },
+   "estimated": [
+    "f_heelWidth",
+    "f_archHeight"
+   ],
+   "storage": {
+    "lsKeys": [
+     "footfit.v1"
+    ],
+    "lsBytes": 11595,
+    "idb": [],
+    "cacheKeys": [],
+    "opfs": [],
+    "mediaLike": false,
+    "sessionKeys": [],
+    "live": 0
+   },
+   "badRequests": 0,
+   "requestsDuringScan": [
+    "GET /compute.js",
+    "GET /compute.js",
+    "GET /icon.svg"
+   ],
+   "privacyOk": true,
+   "afterDelete": {
+    "lsKeys": [],
+    "lsBytes": 2,
+    "idb": [],
+    "cacheKeys": [],
+    "opfs": [],
+    "mediaLike": false,
+    "sessionKeys": [],
+    "live": 0
+   },
+   "errors": []
+  },
+  {
+   "case": "wide-3",
+   "method": "live",
+   "ok": true,
+   "seconds": 17.427,
+   "note": "✓ Images released from memory. · 8 frames · focal: self-calibrated · ±0.5 mm",
+   "err": {
+    "length": -1.4,
+    "ballWidth": 0.3,
+    "heelWidth": 5.6,
+    "instepHeight": -2,
+    "toeBoxHeight": 0.1,
+    "archHeight": 0
+   },
+   "estimated": [
+    "f_heelWidth",
+    "f_instepHeight",
+    "f_toeBoxHeight",
+    "f_archHeight"
+   ],
+   "storage": {
+    "lsKeys": [
+     "footfit.v1"
+    ],
+    "lsBytes": 11537,
     "idb": [],
     "cacheKeys": [],
     "opfs": [],
@@ -102,7 +451,7 @@
   },
   {
    "serverLog": {
-    "n": 22,
+    "n": 99,
     "nonGet": 0,
     "withBody": 0
    }

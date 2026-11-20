@@ -225,7 +225,7 @@ export function buildShoe(foot, design = {}, adjust = {}, { withModifiers = fals
       if (top.length > 3) {
         const region = new CrossSection([[...bot, ...top.reverse()]], 'Positive');
         const rb = region.bounds();
-        const dens = (x, z) => 0.35 + 0.55 * Math.exp(-Math.pow((x / LL - 0.68) / 0.12, 2)) - 0.2 * smoothstep(0.4, 1, (z - rb.min[1]) / (rb.max[1] - rb.min[1] + 1));
+        const dens = (x, z) => 0.48 + 0.42 * Math.exp(-Math.pow((x / LL - 0.64) / 0.17, 2)) - 0.16 * smoothstep(0.45, 1, (z - rb.min[1]) / (rb.max[1] - rb.min[1] + 1));
         const pat = PATTERNS[D.upperPattern]({ x0: rb.min[0], x1: rb.max[0], y0: rb.min[1], y1: rb.max[1] }, D.patternScale, D.seed, dens);
         if (pat.length) {
           let holesCS = new CrossSection(pat, 'Positive').intersect(region.offset(-1.2, 'Round'));

@@ -1,0 +1,322 @@
+[
+ {
+  "id": "glide-slide",
+  "name": "Glide",
+  "type": "slide",
+  "ok": true,
+  "solids": 1,
+  "open": 0,
+  "fits": true,
+  "ms": 6489
+ },
+ {
+  "id": "tidal-slide",
+  "name": "Tidal",
+  "type": "slide",
+  "ok": true,
+  "solids": 1,
+  "open": 0,
+  "fits": true,
+  "ms": 4938
+ },
+ {
+  "id": "duo-slide",
+  "name": "Duo",
+  "type": "slide",
+  "ok": true,
+  "solids": 1,
+  "open": 0,
+  "fits": true,
+  "ms": 3402
+ },
+ {
+  "id": "split-slide",
+  "name": "Split",
+  "type": "slide",
+  "ok": true,
+  "solids": 1,
+  "open": 0,
+  "fits": true,
+  "ms": 4395
+ },
+ {
+  "id": "trail-sandal",
+  "name": "Trailhead",
+  "type": "sandal",
+  "ok": true,
+  "solids": 1,
+  "open": 0,
+  "fits": true,
+  "ms": 4544
+ },
+ {
+  "id": "city-sandal",
+  "name": "Promenade",
+  "type": "sandal",
+  "ok": true,
+  "solids": 1,
+  "open": 0,
+  "fits": true,
+  "ms": 5369
+ },
+ {
+  "id": "wave-sandal",
+  "name": "Riptide",
+  "type": "sandal",
+  "ok": true,
+  "solids": 1,
+  "open": 0,
+  "fits": true,
+  "ms": 6295
+ },
+ {
+  "id": "cosy-slipper",
+  "name": "Cosy",
+  "type": "slipper",
+  "ok": true,
+  "solids": 1,
+  "open": 0,
+  "fits": true,
+  "ms": 5042
+ },
+ {
+  "id": "cabin-slipper",
+  "name": "Cabin",
+  "type": "slipper",
+  "ok": true,
+  "solids": 1,
+  "open": 0,
+  "fits": true,
+  "ms": 4569
+ },
+ {
+  "id": "loft-slipper",
+  "name": "Loft",
+  "type": "slipper",
+  "ok": true,
+  "solids": 1,
+  "open": 0,
+  "fits": true,
+  "ms": 3476
+ },
+ {
+  "id": "garden-clog",
+  "name": "Garden",
+  "type": "clog",
+  "ok": true,
+  "solids": 1,
+  "open": 0,
+  "fits": true,
+  "ms": 4677
+ },
+ {
+  "id": "studio-clog",
+  "name": "Studio",
+  "type": "clog",
+  "ok": true,
+  "solids": 1,
+  "open": 0,
+  "fits": true,
+  "ms": 6191
+ },
+ {
+  "id": "honey-clog",
+  "name": "Honeycomb",
+  "type": "clog",
+  "ok": true,
+  "solids": 1,
+  "open": 0,
+  "fits": true,
+  "ms": 4808
+ },
+ {
+  "id": "daily-sneaker",
+  "name": "Daily",
+  "type": "sneaker",
+  "ok": true,
+  "solids": 1,
+  "open": 0,
+  "fits": true,
+  "ms": 7465
+ },
+ {
+  "id": "runner-sneaker",
+  "name": "Tempo",
+  "type": "sneaker",
+  "ok": true,
+  "solids": 1,
+  "open": 0,
+  "fits": true,
+  "ms": 5691
+ },
+ {
+  "id": "court-sneaker",
+  "name": "Court",
+  "type": "sneaker",
+  "ok": true,
+  "solids": 1,
+  "open": 0,
+  "fits": true,
+  "ms": 6828
+ },
+ {
+  "id": "voronoi-sneaker",
+  "name": "Cellular",
+  "type": "sneaker",
+  "ok": true,
+  "solids": 1,
+  "open": 0,
+  "fits": true,
+  "ms": 5664
+ },
+ {
+  "id": "cage-sneaker",
+  "name": "Cage",
+  "type": "sneaker",
+  "ok": true,
+  "solids": 1,
+  "open": 0,
+  "fits": true,
+  "ms": 5704
+ },
+ {
+  "id": "wave-sneaker",
+  "name": "Drift",
+  "type": "sneaker",
+  "ok": true,
+  "solids": 1,
+  "open": 0,
+  "fits": true,
+  "ms": 5783
+ },
+ {
+  "id": "scale-sneaker",
+  "name": "Pangolin",
+  "type": "sneaker",
+  "ok": true,
+  "solids": 1,
+  "open": 0,
+  "fits": true,
+  "ms": 7920
+ },
+ {
+  "id": "zero-sneaker",
+  "name": "Barefoot",
+  "type": "sneaker",
+  "ok": true,
+  "solids": 1,
+  "open": 0,
+  "fits": true,
+  "ms": 4708
+ },
+ {
+  "id": "office-low",
+  "name": "Office",
+  "type": "lowshoe",
+  "ok": true,
+  "solids": 1,
+  "open": 0,
+  "fits": true,
+  "ms": 5274
+ },
+ {
+  "id": "brogue-low",
+  "name": "Perfo",
+  "type": "lowshoe",
+  "ok": true,
+  "solids": 1,
+  "open": 0,
+  "fits": true,
+  "ms": 6002
+ },
+ {
+  "id": "loafer-low",
+  "name": "Loafer",
+  "type": "lowshoe",
+  "ok": true,
+  "solids": 1,
+  "open": 0,
+  "fits": true,
+  "ms": 5035
+ },
+ {
+  "id": "derby-low",
+  "name": "Weave",
+  "type": "lowshoe",
+  "ok": true,
+  "solids": 1,
+  "open": 0,
+  "fits": true,
+  "ms": 6158
+ },
+ {
+  "id": "hike-boot",
+  "name": "Summit",
+  "type": "ankleboot",
+  "ok": true,
+  "solids": 1,
+  "open": 0,
+  "fits": true,
+  "ms": 5774
+ },
+ {
+  "id": "chelsea-boot",
+  "name": "Chelsea",
+  "type": "ankleboot",
+  "ok": true,
+  "solids": 1,
+  "open": 0,
+  "fits": true,
+  "ms": 6193
+ },
+ {
+  "id": "urban-boot",
+  "name": "Urban",
+  "type": "ankleboot",
+  "ok": true,
+  "solids": 1,
+  "open": 0,
+  "fits": true,
+  "ms": 8212
+ },
+ {
+  "id": "scale-boot",
+  "name": "Armadillo",
+  "type": "ankleboot",
+  "ok": true,
+  "solids": 1,
+  "open": 0,
+  "fits": true,
+  "ms": 6503
+ },
+ {
+  "id": "rain-high",
+  "name": "Puddle",
+  "type": "highboot",
+  "ok": true,
+  "solids": 1,
+  "open": 0,
+  "fits": true,
+  "ms": 4905
+ },
+ {
+  "id": "knit-high",
+  "name": "Nordic",
+  "type": "highboot",
+  "ok": true,
+  "solids": 1,
+  "open": 0,
+  "fits": true,
+  "ms": 7708
+ },
+ {
+  "id": "ride-high",
+  "name": "Rider",
+  "type": "highboot",
+  "ok": true,
+  "solids": 1,
+  "open": 0,
+  "fits": true,
+  "ms": 6273
+ }
+]
