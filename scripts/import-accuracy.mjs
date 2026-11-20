@@ -30,7 +30,7 @@ export function synthScan(g, side, seed, { floor = true, noise = 0.4 } = {}) {
     const x3 = x * Math.cos(yaw) - y * Math.sin(yaw), y3 = x * Math.sin(yaw) + y * Math.cos(yaw); out[i] = (x3 + tx) / 1000; out[i + 1] = (z + tz) / 1000; out[i + 2] = -(y3 + ty) / 1000; }
   return { pos: out, idx: new Uint32Array(I) };
 }
-const toOBJ = (m) => { const L = []; for (let i = 0; i < m.pos.length; i += 3) L.push(`v ${m.pos[i].toFixed(6)} ${m.pos[i + 1].toFixed(6)} ${m.pos[i + 2].toFixed(6)}`); for (let t = 0; t < m.idx.length; t += 3) L.push(`f ${m.idx[t] + 1} ${m.idx[t + 1] + 1} ${m.idx[t + 2] + 1}`); return new TextEncoder().encode(L.join('\n')); };
+export const toOBJ = (m) => { const L = []; for (let i = 0; i < m.pos.length; i += 3) L.push(`v ${m.pos[i].toFixed(6)} ${m.pos[i + 1].toFixed(6)} ${m.pos[i + 2].toFixed(6)}`); for (let t = 0; t < m.idx.length; t += 3) L.push(`f ${m.idx[t] + 1} ${m.idx[t + 1] + 1} ${m.idx[t + 2] + 1}`); return new TextEncoder().encode(L.join('\n')); };
 const toPLY = (m) => { const nv = m.pos.length / 3, nf = m.idx.length / 3; const head = new TextEncoder().encode(`ply\nformat binary_little_endian 1.0\nelement vertex ${nv}\nproperty float x\nproperty float y\nproperty float z\nelement face ${nf}\nproperty list uchar int vertex_indices\nend_header\n`);
   const buf = new ArrayBuffer(head.length + nv * 12 + nf * 13), u8 = new Uint8Array(buf), dv = new DataView(buf); u8.set(head); let o = head.length; for (let i = 0; i < m.pos.length; i++, o += 4) dv.setFloat32(o, m.pos[i], true); for (let t = 0; t < m.idx.length; t += 3) { dv.setUint8(o++, 3); for (let k = 0; k < 3; k++, o += 4) dv.setInt32(o, m.idx[t + k], true); } return u8; };
 

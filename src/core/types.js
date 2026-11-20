@@ -4,11 +4,11 @@
 export const SHOE_TYPES = {
   slide: {
     name: { en: 'Slide', de: 'Schlappe' }, upper: 'straps', icon: 'slide',
-    defaults: { toeRoom: 7, fit: 'snug', soleThickness: 14, heelDrop: 4, toeSpring: 6, cushioning: 'soft', straps: 'band', upperPattern: 'diamonds', silhouette: 'natural', tread: 'waves', heel: 'rounded', toeCap: 'open', wall: 2.4, roof: 'hug', collar: 'low' },
+    defaults: { toeRoom: 8, fit: 'snug', soleThickness: 14, heelDrop: 4, toeSpring: 6, cushioning: 'soft', straps: 'band', upperPattern: 'diamonds', silhouette: 'natural', tread: 'waves', heel: 'rounded', toeCap: 'open', wall: 2.4, roof: 'hug', collar: 'low' },
   },
   sandal: {
     name: { en: 'Sandal', de: 'Sandale' }, upper: 'straps', heelLoop: true, icon: 'sandal',
-    defaults: { toeRoom: 7, fit: 'snug', soleThickness: 12, heelDrop: 4, toeSpring: 6, cushioning: 'medium', straps: 'cross', upperPattern: 'solid', silhouette: 'natural', tread: 'herringbone', heel: 'rounded', toeCap: 'open', wall: 2.4, roof: 'hug', collar: 'low' },
+    defaults: { toeRoom: 8, fit: 'snug', soleThickness: 12, heelDrop: 4, toeSpring: 6, cushioning: 'medium', straps: 'cross', upperPattern: 'solid', silhouette: 'natural', tread: 'herringbone', heel: 'rounded', toeCap: 'open', wall: 2.4, roof: 'hug', collar: 'low' },
   },
   slipper: {
     name: { en: 'Slipper', de: 'Hausschuh' }, upper: 'closed', icon: 'slipper',
