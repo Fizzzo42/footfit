@@ -169,17 +169,17 @@ export function buildShoe(foot, design = {}, adjust = {}, { withModifiers = fals
       const xa = Math.max(a * LL, bb.min[0]), xb = Math.min(b * LL, bb.max[0]);
       const zoneCS = insetSole.intersect(new CrossSection([[[xa, -200], [xb, -200], [xb, 200], [xa, 200]]]));
       if (zoneCS.isEmpty()) continue;
-      const region = zoneCS.extrude(1).refineToLength(4).warp((v) => { const lo = cellLo(v[0]), hi = Math.max(lo + 0.8, cellHi(v[0], v[1])); v[2] = lo + v[2] * (hi - lo); });
+      const region = zoneCS.extrude(1).refineToLength(2.5).warp((v) => { const lo = cellLo(v[0]) + 0.7, hi = Math.max(lo + 0.8, cellHi(v[0], v[1]) - 0.3); v[2] = lo + v[2] * (hi - lo); }); // kept clear of the curved outsole/footbed skins
       const rb = region.boundingBox();
       // sheet thickness follows the density map: soft heel strike / ball, firmer medial arch edge and toe-off
-      const lvl = (x, y) => lerp(0.42, 0.95, density(x, y));
+      const lvl = (x, y) => lerp(PR.lvlLo ?? 0.6, PR.lvlHi ?? 1.0, density(x, y));
       const g = w.Manifold.levelSet((q) => { const X = q[0] * k, Y = q[1] * k, Z = q[2] * k; return Math.abs(Math.sin(X) * Math.cos(Y) + Math.sin(Y) * Math.cos(Z) + Math.sin(Z) * Math.cos(X)) - lvl(q[0], q[1]); },
         { min: [rb.min[0] - 1, rb.min[1] - 1, rb.min[2] - 1], max: [rb.max[0] + 1, rb.max[1] + 1, rb.max[2] + 1] }, PR.gyroidEdge);
       voids.push(g.intersect(region));
       if (PR.windows) { // pointed (45 deg) windows in the midsole side wall: no bridges, no supports
         const step = 15, half = 6.5;
-        for (let x = xa + 9; x < xb - 7; x += step) {
-          const lo = cellLo(x) + 0.8, hi = hiMin(x) - 0.8; if (globalThis.__dbgWin) console.log('win', x.toFixed(0), lo.toFixed(1), hi.toFixed(1)); if (hi - lo < 5.5) continue;
+        for (let x = xa + 12.5; x < xb - 7; x += step) {
+          const lo = cellLo(x) + 0.8, hi = hiMin(x) - 0.8; if (hi - lo < 5.5) continue;
           const zc = (lo + hi) / 2, hz = (hi - lo) / 2, hw = Math.min(half, hz);
           cutsW.push(new CrossSection([[[x - hw, zc], [x, zc - hz], [x + hw, zc], [x, zc + hz]]]).extrude(400).rotate([90, 0, 0]).translate([0, 200, 0]));
         }

@@ -31,7 +31,7 @@ export async function designFromBrief(brief, { side = null, type = null, style =
     const r = buildShoe(foot, design, adjust, { withModifiers: true });
     let mesh = meshOf(r.shoe); if (s === 'R') mesh = mirrorY(mesh);
     const mods = (r.modifiers || []).map((m) => ({ ...m, mesh: s === 'R' ? mirrorY(meshOf(m.mesh)) : meshOf(m.mesh) }));
-    const v = validateMesh(mesh, { selfCheck: false }); const placed = applyPlacement(mesh, v.placement);
+    const v = validateMesh(mesh); const placed = applyPlacement(mesh, v.placement);
     const nm = `${base}_${s}`, title = `${R.label} ${s}`;
     let zmin = Infinity; for (let i = 2; i < mesh.pos.length; i += 3) zmin = Math.min(zmin, mesh.pos[i]);
     const frame = JSON.stringify(makeFrame({ ...v.placement, zmin }, X2D, s, r.sZ, r.LL, -12));
@@ -41,7 +41,7 @@ export async function designFromBrief(brief, { side = null, type = null, style =
     const df = makeDesignFile({ name: title, side: s, design, adjust, notes: w.notes, brief });
     fs.writeFileSync(path.join(out, `${nm}.footfit-design.json`), JSON.stringify(df, null, 1));
     const c = clearanceMap(foot, r.last);
-    const rec = { side: s, name: nm, label: R.label, type: T, buildS: +((Date.now() - t0) / 1000).toFixed(1), triangles: v.triangles, watertight: v.nonManifoldEdges === 0, solids: v.solids, fitsBed: v.placement.fits, bed: v.placement, volumeCm3: v.volumeCm3, approxGramsRoamr: Math.round(v.volumeCm3 * 1.2 * 0.55), overhangCm2: v.overhang && +v.overhang.overhangCm2.toFixed(1), clearance: c.stats, toeTip: +c.toeTip.toFixed(1), heelBack: +c.heelBack.toFixed(1), modifiers: mods.map((m) => ({ name: m.name, settings: m.settings })), notes: w.notes };
+    const rec = { side: s, name: nm, label: R.label, type: T, buildS: +((Date.now() - t0) / 1000).toFixed(1), triangles: v.triangles, watertight: v.nonManifoldEdges === 0, selfIntersections: v.selfIntersections, solids: v.solids, fitsBed: v.placement.fits, bed: v.placement, volumeCm3: v.volumeCm3, approxGramsRoamr: Math.round(v.volumeCm3 * 1.2 * 0.55), overhangCm2: v.overhang && +v.overhang.overhangCm2.toFixed(1), clearance: c.stats, toeTip: +c.toeTip.toFixed(1), heelBack: +c.heelBack.toFixed(1), modifiers: mods.map((m) => ({ name: m.name, settings: m.settings })), notes: w.notes };
     if (renders) {
       const col = [62, 104, 140], shoe = { ...mesh, color: col };
       for (const [k, az, el] of [['iso', -58, 18], ['medial', 120, 12], ['back', 180, 14], ['sole', -90, -70]]) await renderPNG([shoe], path.join(out, `${nm}_${k}.png`), { az, el, width: 1100, height: 720, label: k === 'iso' ? { title, sub: `EU ${sizeLabels(measureFoot(foot).length).eu} · ${v.volumeCm3} cm³ · ~${rec.approxGramsRoamr} g Roamr TPU Air · zoned 3MF` } : null });
@@ -56,7 +56,7 @@ export async function designFromBrief(brief, { side = null, type = null, style =
       await renderPNG([{ pos: fp, idx, vcol }], path.join(out, `${nm}_clearance.png`), { az: -90, el: 35, width: 1000, height: 560, label: { title: `Clearance map — ${title}`, sub: 'red = pressure · yellow = contact · green = 1–4 mm · blue = >8 mm' } });
       rec.renders = ['iso', 'medial', 'back', 'sole', 'cutaway', 'clearance'].map((k) => path.join(out, `${nm}_${k}.png`));
     }
-    log(`[${s}] ${rec.buildS}s · ${rec.triangles} tris · watertight ${rec.watertight} · solids ${rec.solids} · fits X2D ${rec.fitsBed} · min clearance ${Object.entries(c.stats).map(([z, st]) => `${z} ${st.min.toFixed(1)}`).join(', ')}`);
+    log(`[${s}] ${rec.buildS}s · ${rec.triangles} tris · watertight ${rec.watertight} · solids ${rec.solids} · self-intersections ${rec.selfIntersections} · fits X2D ${rec.fitsBed} · min clearance ${Object.entries(c.stats).map(([z, st]) => `${z} ${st.min.toFixed(1)}`).join(', ')}`);
     results.push(rec);
   }
   const report = { by: 'Dude', app: APP_VERSION, created: new Date().toISOString(), type: T, recipe: R.label, design, wishes: wishes ?? req.wishes ?? '', notes: w.notes, results };
@@ -68,7 +68,7 @@ export async function designFromBrief(brief, { side = null, type = null, style =
 function reportMd(r) {
   const L = [`# ${r.recipe}`, '', `Type: ${r.type} · FootFit ${r.app} · ${r.created}`, '', r.wishes ? `Wishes: "${r.wishes}"` : 'Wishes: –', ...r.notes.map((n) => `- ${n}`), '', '## Premium features', '- Gyroid TPU midsole pods (heel strike + forefoot), sheet thickness follows the cushioning map', '- Pointed 45° side windows showing the gyroid (no bridges, no supports)', '- Sculpted heel counter ribs + counter cup, toe rand (closed types)', '- Zoned 3MF: Bambu modifier volumes with per-zone gyroid infill density', ''];
   for (const x of r.results) {
-    L.push(`## ${x.side} — ${x.name}`, '', `- Watertight: ${x.watertight}, solids: ${x.solids}, fits X2D: ${x.fitsBed} (${x.bed.deg}°, margin ${x.bed.margin.toFixed(0)} mm, height ${x.bed.height.toFixed(0)} mm)`, `- Volume ${x.volumeCm3} cm³ ≈ ${x.approxGramsRoamr} g Roamr TPU Air (foamed) · ${x.triangles} triangles · build ${x.buildS} s`, `- Toe tip ${x.toeTip} mm · heel ${x.heelBack} mm`, '', '| zone | min | mean | max |', '|---|---|---|---|');
+    L.push(`## ${x.side} — ${x.name}`, '', `- Watertight: ${x.watertight}, self-intersections: ${x.selfIntersections}, solids: ${x.solids}, fits X2D: ${x.fitsBed} (${x.bed.deg}°, margin ${x.bed.margin.toFixed(0)} mm, height ${x.bed.height.toFixed(0)} mm)`, `- Volume ${x.volumeCm3} cm³ ≈ ${x.approxGramsRoamr} g Roamr TPU Air (foamed) · ${x.triangles} triangles · build ${x.buildS} s`, `- Toe tip ${x.toeTip} mm · heel ${x.heelBack} mm`, '', '| zone | min | mean | max |', '|---|---|---|---|');
     for (const [z, s] of Object.entries(x.clearance)) L.push(`| ${z} | ${s.min.toFixed(1)} | ${s.mean.toFixed(1)} | ${s.max.toFixed(1)} |`);
     L.push('', 'Files: `' + x.name + '.3mf`, `' + x.name + '_zones.3mf`, `' + x.name + '.stl`, `' + x.name + '.footfit-design.json`', '');
   }
