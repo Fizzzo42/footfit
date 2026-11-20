@@ -105,6 +105,6 @@ export function gridNormals(grid) {
     out.push(row);
   }
   // end rings: blend with the neighbour so the cap rounds smoothly
-  for (const [e, nb] of [[0, 1], [N - 1, N - 2]]) for (let k = 0; k < M; k++) { const a = out[e][k], b = out[nb][k]; const n = [a[0] * 0.6 + b[0] * 0.4, a[1] * 0.6 + b[1] * 0.4, a[2] * 0.6 + b[2] * 0.4]; const l = Math.hypot(...n) || 1; out[e][k] = n.map((x) => x / l); }
+  for (const [e, nb] of [[0, 1], [N - 1, N - 2]]) for (let k = 0; k < M; k++) { const a = out[e][k], b = out[nb][k]; const n = [a[0] * 0.8 + b[0] * 0.2, a[1] * 0.8 + b[1] * 0.2, a[2] * 0.8 + b[2] * 0.2]; const l = Math.hypot(...n) || 1; out[e][k] = n.map((x) => x / l); }
   return out;
 }

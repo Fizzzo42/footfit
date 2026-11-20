@@ -182,9 +182,12 @@ export function buildShoe(foot, design = {}, adjust = {}, { withModifiers = fals
     const x0 = legInfo ? legInfo.ap - 22 : T.slit[0] * LL, x1 = T.slit[1] * LL;
     return [[x0 - grow, -11 - grow], [x1 + grow, -2.5 - grow], [x1 + grow + 1.2, 0], [x1 + grow, 2.5 + grow], [x0 - grow, 11 + grow]];
   };
+  const throatPoly = (grow = 0) => { const [a, b] = T.throat; const x0 = a * LL, x1 = b * LL, c0 = (at(x0, 'y0') + at(x0, 'y1')) / 2, c1 = (at(x1, 'y0') + at(x1, 'y1')) / 2, h0 = 0.24 * (at(x0, 'y1') - at(x0, 'y0')), h1 = 7;
+    return [[x0 - 30 - grow, c0 - h0 - grow], [x1 + grow, c1 - h1 - grow], [x1 + 6 + grow, c1], [x1 + grow, c1 + h1 + grow], [x0 - 30 - grow, c0 + h0 + grow]]; };
+  const throatCutter = (grow = 0) => new CrossSection([throatPoly(grow)]).extrude(700).translate([0, 0, s(0.4 * LL) + at(0.45 * LL, 'fbMax') + 24]);
   const slitCutter = (grow = 0) => new CrossSection([slitPoly(grow)]).extrude(700).translate([0, 0, s(0) + at(0.5 * LL, 'fbMax') + 22]);
 
-  let shoe;
+  let shoe; const dbg = { sole, outerM, lastM, cells, fbCells, tread };
   if (T.upper === 'closed') {
     const cut = collarCutter(0);
     shoe = sole.add(outerM);
@@ -196,14 +199,24 @@ export function buildShoe(foot, design = {}, adjust = {}, { withModifiers = fals
       slit = slitCutter(0);
       rim = rim.add(thickM.intersect(slitCutter(5).subtract(slit)));
     }
-    shoe = shoe.add(rim);
+    if (T.throat) {
+      const th = throatCutter(0);
+      rim = rim.add(thickM.intersect(throatCutter(5.5).subtract(th)));
+      slit = slit ? slit.add(th) : th;
+    }
+    if (T.heelTab) { // raised pull tab at the heel
+      const tabCS = new CrossSection([[[-12, -9], [6, -7], [6, 7], [-12, 9]]]);
+      const zc = s(0) + T.collar[0][1];
+      rim = rim.add(thickM.intersect(tabCS.extrude(T.heelTab + rimH).translate([0, 0, zc - rimH])));
+    }
+    shoe = shoe.add(rim); dbg.rim = rim;
     // side perforations
     if (D.upperPattern && D.upperPattern !== 'solid' && PATTERNS[D.upperPattern]) {
       const collarZ = (x) => { const P = T.collar; const f = x / LL; for (let i = 0; i < P.length - 1; i++) if (f >= P[i][0] && f <= P[i + 1][0]) { const u = (f - P[i][0]) / (P[i + 1][0] - P[i][0]); return s(x) + lerp(P[i][1], P[i + 1][1], u); } return 1e9; };
       const x0 = (T.shaft ? 0.05 : 0.2) * LL + (T.shaft ? 0 : counterEnd - 0.2 * LL), x1 = toeStart;
       const top = [], bot = [];
       for (let x = x0; x <= x1; x += 2) {
-        const zl = soleTop(x) + 5, zh = Math.min(collarZ(x) - rimH - 3.5, s(x) + at(x, 'zmax') - (T.shaft && x < 0.35 * LL ? 0 : 10), T.shaft ? s(x) + T.shaft - rimH - 6 : 1e9);
+        const zl = soleTop(x) + 5, zh = Math.min(collarZ(x) - rimH - 3.5, s(x) + at(x, 'zmax') - (T.shaft && x < 0.35 * LL ? 0 : 10), T.patternTop ? s(x) + T.patternTop : T.shaft ? s(x) + T.shaft - rimH - 6 : 1e9);
         if (zh - zl > 5) { bot.push([x, zl]); top.push([x, zh]); }
       }
       if (top.length > 3) {
@@ -236,6 +249,12 @@ export function buildShoe(foot, design = {}, adjust = {}, { withModifiers = fals
     }
     shoe = shoe.subtract(cut);
     if (slit) shoe = shoe.subtract(slit);
+    if (T.throat && (D.laces ?? T.laceBridges ?? 3) > 0) { // elastic printed lace bridges across the throat
+      const n = D.laces ?? T.laceBridges ?? 3, [a, b] = T.throat, bars = [];
+      for (let j = 0; j < n; j++) { const x = lerp(a * LL + 4, b * LL - 12, n === 1 ? 0.5 : j / (n - 1)); bars.push([[x - 3, -60], [x + 3, -60], [x + 3, 60], [x - 3, 60]]); }
+      const bridges = offsetStations(() => D.wall + 0.4).intersect(new CrossSection(bars).extrude(700)).subtract(lastM).intersect(throatCutter(3)).subtract(cut);
+      shoe = shoe.add(bridges);
+    }
   } else {
     // strap upper
     const strapPolys = strapLayout(D.straps, LL, (x) => at(x, 'y0') - 8, (x) => at(x, 'y1') + 8);
@@ -262,6 +281,10 @@ export function buildShoe(foot, design = {}, adjust = {}, { withModifiers = fals
   shoe = shoe.subtract(fbCells);
   if (tread) shoe = shoe.subtract(tread);
   tick('booleans');
+  // drop floating islands (e.g. pattern fragments): keep the main solid and its internal voids
+  { const comps = shoe.decompose(); const vols = comps.map((c) => c.volume()); const main = Math.max(...vols);
+    const islands = comps.filter((c, i) => vols[i] > 0 && vols[i] < 0.05 * main);
+    if (islands.length) shoe = shoe.subtract(w.Manifold.union(islands)); }
 
   let modifiers = null;
   if (withModifiers) {
@@ -273,7 +296,7 @@ export function buildShoe(foot, design = {}, adjust = {}, { withModifiers = fals
       { name: 'toe', mesh: zone(0.86, 1.1), settings: { sparse_infill_density: '18%', sparse_infill_pattern: 'gyroid' } },
     ];
   }
-  return { shoe, last, lastM, design: D, sZ: s, footbedZ, zb, LL, modifiers, legInfo };
+  return { dbg, shoe, last, lastM, design: D, sZ: s, footbedZ, zb, LL, modifiers, legInfo };
 }
 
 function strapLayout(kind, LL, yMed, yLat) {

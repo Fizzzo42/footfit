@@ -53,7 +53,8 @@ export function makeLast(foot, opts = {}) {
   const L = foot.length, toeRoom = Math.max(2, o.toeRoom + (adj.toeRoom || 0)), LL = L + toeRoom, xa = 0.74 * L;
   const archSupport = clamp(o.archSupport + (adj.archSupport || 0), 0, 1.15);
   const toeBoxExtra = Math.max(0, o.toeBoxExtra + (adj.toeBoxExtra || 0));
-  const tOf = (x) => (x <= 0 ? 0 : x <= xa ? x / L : Math.min(1, 0.74 + (x - xa) / (LL - xa) * 0.26));
+  const xMin = -o.heelBack;
+  const tOf = (x) => (x <= xMin ? 0 : x <= xa ? (x - xMin) / (xa - xMin) * 0.74 : Math.min(1, 0.74 + (x - xa) / (LL - xa) * 0.26));
   const rawSection = (x, d = 0) => {
     const st = stationAt(foot, tOf(x));
     st.pm *= archSupport; st.pl *= Math.min(1, archSupport + 0.1);
@@ -76,14 +77,14 @@ export function makeLast(foot, opts = {}) {
     if (o.printableRoof) p = printableRoof(p, o.roofAngle);
     return p;
   };
-  return { foot, L, LL, toeRoom, xMin: -o.heelBack, xMax: LL, ease, deltas: { heel: dHeel, arch: dArch, instep: dInstep, ball: dBall, toe: dToe },
+  return { foot, L, LL, toeRoom, xMin, xMax: LL, ease, deltas: { heel: dHeel, arch: dArch, instep: dInstep, ball: dBall, toe: dToe },
     archSupport, toeBoxExtra, options: o, tOf, section, rawSection, deltaOf };
 }
 
 // Station positions along the last (dense at the ends).
 export function lastStations(last, n = 120) {
   const out = [];
-  for (let i = 0; i < n; i++) { const u = i / (n - 1); out.push(last.xMin + (last.xMax - last.xMin) * (0.5 - 0.5 * Math.cos(Math.PI * u))); }
+  for (let i = 0; i < n; i++) { const u = i / (n - 1); out.push(last.xMin + (last.xMax - last.xMin) * (0.55 * (0.5 - 0.5 * Math.cos(Math.PI * u)) + 0.45 * u)); }
   return out;
 }
 

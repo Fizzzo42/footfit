@@ -91,7 +91,7 @@ export function measureFoot(f) {
   const instepHeight = st(0.5).d, toeBoxHeight = st(0.86).d;
   const ballGirth = polyPerimeter(footSection(f, 0.72, 160));
   const instepGirth = polyPerimeter(footSection(f, 0.5, 160));
-  const tip = st(0.995), apexRel = ((tip.yM + tip.yL) / 2) / ballWidth;
+  const tip = st(1), apexRel = ((tip.yM + tip.yL) / 2) / ballWidth;
   const toeShape = apexRel < -0.2 ? 'egyptian' : apexRel < -0.11 ? 'greek' : 'roman';
   return { length: L, ballWidth, heelWidth, archHeight, archPos: archT, ballPos: ballT, instepHeight, toeBoxHeight, ballGirth, instepGirth, toeShape };
 }

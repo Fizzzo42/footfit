@@ -10,6 +10,7 @@ export function zoneOf(t, p, sec, f) {
   let zmin = Infinity, zmax = -Infinity; for (const q of sec) { zmin = Math.min(zmin, q[1]); zmax = Math.max(zmax, q[1]); }
   const rel = (p[1] - zmin) / Math.max(1, zmax - zmin);
   if (t < 0.3 && p[1] > 0.62 * (f.ankleCut || 95)) return 'ankle';
+  if (p[1] < zmin + 3 && !(p[0] < 0 && t > 0.25 && t < 0.62)) return 'sole';
   if (t >= 0.82) return 'toe';
   if (t >= 0.62) return 'ball';
   if (t < 0.25) return 'heel';
@@ -21,7 +22,7 @@ export function zoneOf(t, p, sec, f) {
 // Returns per-vertex clearance for the foot loft (same station/point order as footMeshSections) + zone stats.
 export function clearanceMap(foot, last, { M = SECTION_PTS, ts = stationTs() } = {}) {
   const per = [], zones = {};
-  for (const z of [...ZONES, 'ankle']) zones[z] = { min: Infinity, max: -Infinity, sum: 0, n: 0 };
+  for (const z of [...ZONES, 'ankle', 'sole']) zones[z] = { min: Infinity, max: -Infinity, sum: 0, n: 0 };
   const L = foot.length, A = Math.max(...foot.d);
   for (const t of ts) {
     const x = t * L, fs = footSection(foot, t, M), ls = last.section(x);

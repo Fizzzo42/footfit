@@ -21,8 +21,8 @@ export const SHOE_TYPES = {
     defaults: { toeRoom: 10, fit: 'roomy', soleThickness: 14, heelDrop: 8, toeSpring: 8, cushioning: 'medium', upperPattern: 'dots', silhouette: 'chunky', tread: 'pods', heel: 'block', toeCap: 'bumper', wall: 2.4, roof: 'hug', collar: 'padded' },
   },
   sneaker: {
-    name: { en: 'Sneaker', de: 'Sneaker' }, upper: 'closed', icon: 'sneaker', eyestay: true,
-    collar: [[-0.1, 64], [0.04, 62], [0.2, 50], [0.34, 52], [0.5, 66], [0.66, 120]],
+    name: { en: 'Sneaker', de: 'Sneaker' }, upper: 'closed', icon: 'sneaker', eyestay: true, throat: [0.34, 0.64], heelTab: 8, laceBridges: 3,
+    collar: [[-0.1, 62], [0.04, 60], [0.2, 50], [0.34, 54], [0.42, 80], [0.5, 140]],
     defaults: { toeRoom: 10, fit: 'regular', soleThickness: 12, heelDrop: 8, toeSpring: 10, cushioning: 'medium', upperPattern: 'knit', silhouette: 'natural', tread: 'herringbone', heel: 'rounded', toeCap: 'bumper', wall: 1.8, roof: 'hug', collar: 'padded' },
   },
   lowshoe: {
@@ -31,14 +31,14 @@ export const SHOE_TYPES = {
     defaults: { toeRoom: 11, fit: 'regular', soleThickness: 10, heelDrop: 12, toeSpring: 9, cushioning: 'firm', upperPattern: 'ribs', silhouette: 'sleek', tread: 'flex', heel: 'block', toeCap: 'cap', wall: 2.0, roof: 'hug', collar: 'low' },
   },
   ankleboot: {
-    name: { en: 'Ankle boot', de: 'Stiefelette' }, upper: 'closed', icon: 'ankleboot', shaft: 128, slit: [0.3, 0.6], eyestay: true,
+    name: { en: 'Ankle boot', de: 'Stiefelette' }, upper: 'closed', icon: 'ankleboot', shaft: 128, slit: [0.3, 0.6], eyestay: true, patternTop: 80,
     collar: [[-0.2, 128], [1.2, 128]],
     defaults: { toeRoom: 12, fit: 'regular', soleThickness: 14, heelDrop: 10, toeSpring: 10, cushioning: 'medium', upperPattern: 'voronoi', silhouette: 'chunky', tread: 'lugs', heel: 'flat', toeCap: 'bumper', wall: 2.2, roof: 'hug', collar: 'padded' },
   },
   highboot: {
-    name: { en: 'High boot', de: 'Hoher Stiefel' }, upper: 'closed', icon: 'highboot', shaft: 205, slit: [0.3, 0.62], eyestay: true, calf: 1.18,
+    name: { en: 'High boot', de: 'Hoher Stiefel' }, upper: 'closed', icon: 'highboot', shaft: 205, slit: [0.3, 0.62], eyestay: true, calf: 1.18, patternTop: 95,
     collar: [[-0.2, 205], [1.2, 205]],
-    defaults: { toeRoom: 12, fit: 'regular', soleThickness: 14, heelDrop: 10, toeSpring: 10, cushioning: 'medium', upperPattern: 'cage', silhouette: 'natural', tread: 'lugs', heel: 'flat', toeCap: 'bumper', wall: 2.2, roof: 'hug', collar: 'low' },
+    defaults: { toeRoom: 12, fit: 'regular', soleThickness: 14, heelDrop: 10, toeSpring: 10, cushioning: 'medium', upperPattern: 'scales', silhouette: 'natural', tread: 'lugs', heel: 'flat', toeCap: 'bumper', wall: 2.2, roof: 'hug', collar: 'low' },
   },
 };
 
