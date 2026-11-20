@@ -53,7 +53,7 @@ export function makeLast(foot, opts = {}) {
   // Uncertainty-aware allowances: quantities the scan could not observe (population estimates) get extra room,
   // and an unobserved arch is supported conservatively (too high an arch support hurts; too low only supports less).
   const est = foot.estimated || {};
-  if (est.heelWidth && o.uncertaintyEase !== false) ease.heelEase += 1.2;
+  if (est.heelWidth && o.uncertaintyEase !== false) ease.heelEase += 2.0; // calibrated on the synthetic validation (heel hidden by the leg from above)
   if (est.dorsal && o.uncertaintyEase !== false) ease.instepEasePct += 1.0;
   let archCap = Infinity;
   if (est.archHeight && o.uncertaintyEase !== false) { const pmMax = Math.max(...foot.pm.filter((_, i) => foot.ts[i] > 0.25 && foot.ts[i] < 0.62)); if (pmMax > 0) archCap = 8 / pmMax; }
