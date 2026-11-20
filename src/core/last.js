@@ -55,8 +55,11 @@ export function makeLast(foot, opts = {}) {
   const est = foot.estimated || {};
   if (est.heelWidth && o.uncertaintyEase !== false) ease.heelEase += 2.0; // calibrated on the synthetic validation (heel hidden by the leg from above)
   if (est.dorsal && o.uncertaintyEase !== false) ease.instepEasePct += 1.0;
+  // camera scans: silhouettes/side profiles measured ~1 mm low on heights and ~1.5 mm low on girths in the synthetic
+  // validation (pixel quantisation + section-shape model) -> calibrated extra girth room
+  if (/^(photo|video)/.test(foot.source || '') && o.uncertaintyEase !== false) { ease.ballEasePct += 0.8; ease.instepEasePct += 0.8; }
   let archCap = Infinity;
-  if (est.archHeight && o.uncertaintyEase !== false) { const pmMax = Math.max(...foot.pm.filter((_, i) => foot.ts[i] > 0.25 && foot.ts[i] < 0.62)); if (pmMax > 0) archCap = 8 / pmMax; }
+  if (est.archHeight && o.uncertaintyEase !== false) { const pmMax = Math.max(...foot.pm.filter((_, i) => foot.ts[i] > 0.25 && foot.ts[i] < 0.62)); if (pmMax > 0) archCap = 4.5 / pmMax; } // unseen arch: max 4.5 mm support (a flat foot must not be pushed up)
   const L = foot.length, toeRoom = Math.max(2, o.toeRoom + (adj.toeRoom || 0)), LL = L + toeRoom, xa = 0.74 * L;
   const archSupport = clamp(Math.min(o.archSupport, archCap) + (adj.archSupport || 0), 0, 1.15);
   const toeBoxExtra = Math.max(0, o.toeBoxExtra + (adj.toeBoxExtra || 0));
