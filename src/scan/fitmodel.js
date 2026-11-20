@@ -73,6 +73,13 @@ function fitTopOnce(views, { side = 'R', dorsal = null, heelWidth = null, ballWi
     }
     f.length += dL / wL;
     for (let i = 0; i < ts.length; i++) if (wt[i]) { const tw = smoothstep(trustHeelFrom * 0.85, trustHeelFrom, ts[i]) * (ts[i] > 0.985 ? 0.4 : 1); cM[i] = cM[i] / wt[i] * tw; cL[i] = cL[i] / wt[i] * tw; }
+    { // rigid part of the correction (centre-line offset + small rotation, fitted on the visible part) moves the WHOLE
+      // foot including the model-only heel, so the hidden heel stays attached to this foot's measured forefoot
+      let sx = 0, sy = 0, sxx = 0, sxy = 0, n = 0;
+      for (let i = 0; i < ts.length; i++) { const t = ts[i]; if (!wt[i] || t < trustHeelFrom || t > 0.9) continue; const x = t * f.length, c = (cM[i] + cL[i]) / 2; sx += x; sy += c; sxx += x * x; sxy += x * c; n++; }
+      if (n > 5) { const bb = (n * sxy - sx * sy) / (n * sxx - sx * sx), aa = (sy - bb * sx) / n, rel = it < 2 ? 0.8 : 1;
+        for (let i = 0; i < ts.length; i++) { const o = aa + bb * ts[i] * f.length; f.yM[i] += o * rel; f.yL[i] += o * rel; if (wt[i]) { cM[i] -= o; cL[i] -= o; } } }
+    }
     // smooth corrections along the foot (Gaussian, sigma ~4 mm) to avoid station-to-station oscillation
     const sm = (c) => ts.map((t, i) => { if (!wt[i]) return 0; let s0 = 0, s1 = 0; for (let j = 0; j < ts.length; j++) { if (!wt[j]) continue; const dx = (ts[j] - t) * f.length; if (Math.abs(dx) > 12) continue; const g = Math.exp(-(dx * dx) / (2 * 16)); s0 += g * c[j]; s1 += g; } return s1 ? s0 / s1 : 0; });
     const sM = sm(cM), sL = sm(cL), relax = it < 2 ? 0.8 : 1;

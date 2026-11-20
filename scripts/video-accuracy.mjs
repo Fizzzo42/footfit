@@ -14,7 +14,7 @@ for (const name of only) for (let seed = 1; seed <= seeds; seed++) for (const wi
   const v = synthVideo(g, p.side, { seed: seed + 10 });
   const r = scanVideo({ topFrames: v.top, sideFrames: withSide ? v.side : [] }, { foot: p.side, paper: 'A4' });
   if (!r.ok) { rows.push({ name, seed, withSide, ok: false, reason: r.reason }); console.log(name, seed, withSide, 'FAIL', r.reason); continue; }
-  { let sx = 0, sy = 0, sxx = 0, sxy = 0, n0 = 0; for (let i = 0; i < g.ts.length; i++) { const t = g.ts[i]; if (t < 0.4 || t > 0.9) continue; const x = t * g.length, dc = (r.foot.yM[i] + r.foot.yL[i]) / 2 - (g.yM[i] + g.yL[i]) / 2; sx += x; sy += dc; sxx += x * x; sxy += x * dc; n0++; }
+  { let sx = 0, sy = 0, sxx = 0, sxy = 0, n0 = 0; for (let i = 0; i < g.ts.length; i++) { const t = g.ts[i]; if (t < 0.02 || t > 0.98) continue; const x = t * g.length, dc = (r.foot.yM[i] + r.foot.yL[i]) / 2 - (g.yM[i] + g.yL[i]) / 2; sx += x; sy += dc; sxx += x * x; sxy += x * dc; n0++; }
     const b = (n0 * sxy - sx * sy) / (n0 * sxx - sx * sx), a = (sy - b * sx) / n0; for (let i = 0; i < r.foot.ts.length; i++) { const o = a + b * r.foot.ts[i] * r.foot.length; r.foot.yM[i] -= o; r.foot.yL[i] -= o; } }
   const m = measureFoot(r.foot), err = Object.fromEntries(KEYS.map((k) => [k, +(m[k] - gt[k]).toFixed(2)]));
   const cm = clearanceMap(g, makeLast(r.foot, { fit: 'regular' })); const zmin = Object.fromEntries(Object.entries(cm.stats).map(([z, s]) => [z, s.min]));

@@ -22,7 +22,7 @@ for (const name of only) for (let seed = 1; seed <= seeds; seed++) {
     if (!r.ok) { rows.push({ name, seed, mode, ok: false, reason: r.reason, stage: r.stage }); console.log(name, seed, mode, 'FAIL', r.stage, r.reason); continue; }
     // the scan's plan frame (axis = sheet edge, origin = outline centre) differs from the GT frame by a small
     // rotation + offset; a real foot self-aligns in the shoe, so align the centre lines (least squares) first.
-    { let sx = 0, sy = 0, sxx = 0, sxy = 0, n0 = 0; for (let i = 0; i < gtF.ts.length; i++) { const t = gtF.ts[i]; if (t < 0.36 || t > 0.95) continue; const x = t * gtF.length, dc = (r.foot.yM[i] + r.foot.yL[i]) / 2 - (gtF.yM[i] + gtF.yL[i]) / 2; sx += x; sy += dc; sxx += x * x; sxy += x * dc; n0++; }
+    { let sx = 0, sy = 0, sxx = 0, sxy = 0, n0 = 0; for (let i = 0; i < gtF.ts.length; i++) { const t = gtF.ts[i]; if (t < 0.02 || t > 0.98) continue; const x = t * gtF.length, dc = (r.foot.yM[i] + r.foot.yL[i]) / 2 - (gtF.yM[i] + gtF.yL[i]) / 2; sx += x; sy += dc; sxx += x * x; sxy += x * dc; n0++; }
       const b = (n0 * sxy - sx * sy) / (n0 * sxx - sx * sx), a = (sy - b * sx) / n0; for (let i = 0; i < r.foot.ts.length; i++) { const o = a + b * r.foot.ts[i] * r.foot.length; r.foot.yM[i] -= o; r.foot.yL[i] -= o; } }
     const m = r.measurements, err = Object.fromEntries(KEYS.map((k) => [k, +(m[k] - gt[k]).toFixed(2)]));
     let e = 0, n = 0, ed = 0, nd = 0; for (let i = 0; i < gtF.ts.length; i++) { const t = gtF.ts[i]; if (t < 0.3 || t > 0.97) continue; const j = i; e += (r.foot.yM[j] - gtF.yM[i]) ** 2 + (r.foot.yL[j] - gtF.yL[i]) ** 2; n += 2; ed += (r.foot.d[j] - gtF.d[i]) ** 2; nd++; }
