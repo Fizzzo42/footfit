@@ -102,7 +102,7 @@ export function buildShoe(foot, design = {}, adjust = {}, { withModifiers = fals
     const f = x / LL; let v = D.wall + 1.4;
     if (D.silhouette === 'sleek') v = D.wall + 0.6;
     if (D.silhouette === 'wide') v += 4 * smoothstep(0.45, 0.75, f) * (1 - smoothstep(0.92, 1.02, f));
-    if (D.silhouette === 'chunky') v += 4.5;
+    if (D.silhouette === 'chunky') v += 3;
     if (D.silhouette === 'rocker') v += 1.5;
     if (D.silhouette === 'flared' || D.heel === 'flared') v += 5 * (1 - smoothstep(0.12, 0.32, f));
     if (D.toeCap === 'open') v += 2 * smoothstep(0.85, 1, f);

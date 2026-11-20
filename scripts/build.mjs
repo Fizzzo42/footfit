@@ -5,6 +5,7 @@ const D = 'dist/'; fs.rmSync(D, { recursive: true, force: true }); fs.mkdirSync(
 const common = { bundle: true, format: 'esm', target: 'es2022', minify: true, sourcemap: false, external: ['node:module'], logLevel: 'warning', legalComments: 'none' };
 await build({ ...common, entryPoints: ['web/src/app.js'], outfile: D + 'app.js' });
 await build({ ...common, entryPoints: ['web/src/compute.js'], outfile: D + 'compute.js' });
+await build({ ...common, entryPoints: ['web/src/quality.js'], outfile: D + 'quality.js' });
 for (const f of ['index.html', 'styles.css', 'icon.svg']) fs.copyFileSync('web/' + f, D + f);
 fs.copyFileSync('node_modules/manifold-3d/manifold.wasm', D + 'manifold.wasm');
 if (fs.existsSync('web/thumbs')) for (const f of fs.readdirSync('web/thumbs')) fs.copyFileSync('web/thumbs/' + f, D + 'thumbs/' + f);

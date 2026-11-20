@@ -4,11 +4,11 @@
 export const SHOE_TYPES = {
   slide: {
     name: { en: 'Slide', de: 'Schlappe' }, upper: 'straps', icon: 'slide',
-    defaults: { toeRoom: 8, fit: 'snug', soleThickness: 14, heelDrop: 4, toeSpring: 6, cushioning: 'soft', straps: 'band', upperPattern: 'diamonds', silhouette: 'natural', tread: 'waves', heel: 'rounded', toeCap: 'open', wall: 2.4, roof: 'hug', collar: 'low' },
+    defaults: { toeRoom: 8, fit: 'snug', soleThickness: 12, heelDrop: 4, toeSpring: 6, cushioning: 'soft', straps: 'band', upperPattern: 'diamonds', silhouette: 'natural', tread: 'waves', heel: 'rounded', toeCap: 'open', wall: 2.4, roof: 'hug', collar: 'low' },
   },
   sandal: {
     name: { en: 'Sandal', de: 'Sandale' }, upper: 'straps', heelLoop: true, icon: 'sandal',
-    defaults: { toeRoom: 8, fit: 'snug', soleThickness: 12, heelDrop: 4, toeSpring: 6, cushioning: 'medium', straps: 'cross', upperPattern: 'solid', silhouette: 'natural', tread: 'herringbone', heel: 'rounded', toeCap: 'open', wall: 2.4, roof: 'hug', collar: 'low' },
+    defaults: { toeRoom: 8, fit: 'snug', soleThickness: 10.5, heelDrop: 4, toeSpring: 6, cushioning: 'medium', straps: 'cross', upperPattern: 'solid', silhouette: 'natural', tread: 'herringbone', heel: 'rounded', toeCap: 'open', wall: 2.4, roof: 'hug', collar: 'low' },
   },
   slipper: {
     name: { en: 'Slipper', de: 'Hausschuh' }, upper: 'closed', icon: 'slipper',
@@ -18,27 +18,27 @@ export const SHOE_TYPES = {
   clog: {
     name: { en: 'Clog', de: 'Clog' }, upper: 'closed', icon: 'clog',
     collar: [[-0.1, 8], [0.3, 8], [0.42, 14], [0.5, 38], [0.6, 70], [0.75, 150]],
-    defaults: { toeRoom: 10, fit: 'roomy', soleThickness: 14, heelDrop: 8, toeSpring: 8, cushioning: 'medium', upperPattern: 'dots', silhouette: 'chunky', tread: 'pods', heel: 'block', toeCap: 'bumper', wall: 2.4, roof: 'hug', collar: 'padded' },
+    defaults: { toeRoom: 10, fit: 'roomy', soleThickness: 12, heelDrop: 8, toeSpring: 8, cushioning: 'medium', upperPattern: 'dots', silhouette: 'chunky', tread: 'pods', heel: 'block', toeCap: 'bumper', wall: 2.4, roof: 'hug', collar: 'padded' },
   },
   sneaker: {
     name: { en: 'Sneaker', de: 'Sneaker' }, upper: 'closed', icon: 'sneaker', eyestay: true, throat: [0.34, 0.64], heelTab: 8, laceBridges: 3,
     collar: [[-0.1, 62], [0.04, 60], [0.2, 50], [0.34, 54], [0.42, 80], [0.5, 140]],
-    defaults: { toeRoom: 10, fit: 'regular', soleThickness: 12, heelDrop: 8, toeSpring: 10, cushioning: 'medium', upperPattern: 'knit', silhouette: 'natural', tread: 'herringbone', heel: 'rounded', toeCap: 'bumper', wall: 1.8, roof: 'hug', collar: 'padded' },
+    defaults: { toeRoom: 10, fit: 'regular', soleThickness: 10.5, heelDrop: 8, toeSpring: 10, cushioning: 'medium', upperPattern: 'knit', silhouette: 'natural', tread: 'herringbone', heel: 'rounded', toeCap: 'bumper', wall: 1.8, roof: 'hug', collar: 'padded' },
   },
   lowshoe: {
     name: { en: 'Low shoe', de: 'Halbschuh' }, upper: 'closed', icon: 'lowshoe',
     collar: [[-0.1, 52], [0.05, 50], [0.22, 40], [0.36, 42], [0.48, 58], [0.62, 120]],
-    defaults: { toeRoom: 11, fit: 'regular', soleThickness: 10, heelDrop: 12, toeSpring: 9, cushioning: 'firm', upperPattern: 'ribs', silhouette: 'sleek', tread: 'flex', heel: 'block', toeCap: 'cap', wall: 2.0, roof: 'hug', collar: 'low' },
+    defaults: { toeRoom: 11, fit: 'regular', soleThickness: 9, heelDrop: 12, toeSpring: 9, cushioning: 'firm', upperPattern: 'ribs', silhouette: 'sleek', tread: 'flex', heel: 'block', toeCap: 'cap', wall: 2.0, roof: 'hug', collar: 'low' },
   },
   ankleboot: {
     name: { en: 'Ankle boot', de: 'Stiefelette' }, upper: 'closed', icon: 'ankleboot', shaft: 128, slit: [0.3, 0.6], eyestay: true, patternTop: 80,
     collar: [[-0.2, 128], [1.2, 128]],
-    defaults: { toeRoom: 12, fit: 'regular', soleThickness: 14, heelDrop: 10, toeSpring: 10, cushioning: 'medium', upperPattern: 'voronoi', silhouette: 'chunky', tread: 'lugs', heel: 'flat', toeCap: 'bumper', wall: 2.2, roof: 'hug', collar: 'padded' },
+    defaults: { toeRoom: 12, fit: 'regular', soleThickness: 12, heelDrop: 10, toeSpring: 10, cushioning: 'medium', upperPattern: 'voronoi', silhouette: 'chunky', tread: 'lugs', heel: 'flat', toeCap: 'bumper', wall: 2.2, roof: 'hug', collar: 'padded' },
   },
   highboot: {
     name: { en: 'High boot', de: 'Hoher Stiefel' }, upper: 'closed', icon: 'highboot', shaft: 205, slit: [0.3, 0.62], eyestay: true, calf: 1.18, patternTop: 95,
     collar: [[-0.2, 205], [1.2, 205]],
-    defaults: { toeRoom: 12, fit: 'regular', soleThickness: 14, heelDrop: 10, toeSpring: 10, cushioning: 'medium', upperPattern: 'scales', silhouette: 'natural', tread: 'lugs', heel: 'flat', toeCap: 'bumper', wall: 2.2, roof: 'hug', collar: 'low' },
+    defaults: { toeRoom: 12, fit: 'regular', soleThickness: 12, heelDrop: 10, toeSpring: 10, cushioning: 'medium', upperPattern: 'scales', silhouette: 'natural', tread: 'lugs', heel: 'flat', toeCap: 'bumper', wall: 2.2, roof: 'hug', collar: 'low' },
   },
 };
 

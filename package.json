@@ -4,7 +4,7 @@
   "description": "FootFit: custom-fitted 3D printable shoes from phone scans",
   "main": "index.js",
   "scripts": {
-    "test": "node --test test/",
+    "test": "node --test test/*.test.mjs",
     "samples": "node scripts/gen-samples.mjs",
     "build": "node scripts/build.mjs"
   },

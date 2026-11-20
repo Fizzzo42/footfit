@@ -11,6 +11,8 @@ import { initManifold, meshOf, mirrorY, loftMesh } from '../../src/core/geometry
 import { buildShoe, validateMesh, applyPlacement, to3MF, toSTL, clearanceMap, clearanceColor, footSectionsForMesh, measureFoot, sizeLabels, parseBrief, makeBrief, makeDesignFile, SHOE_TYPES, APP_VERSION } from '../../src/core/index.js';
 import { renderPNG } from '../render.mjs';
 import { RECIPES, applyWishes } from './recipes.mjs';
+import { makeFrame } from '../../src/core/meshfit.js';
+import { X2D } from '../../src/core/validate.js';
 
 const argv = process.argv.slice(2); const opt = (k, d = null) => { const i = argv.indexOf('--' + k); return i >= 0 ? (argv[i + 1] && !argv[i + 1].startsWith('--') ? argv[i + 1] : true) : d; };
 if (argv.includes('--help') || !argv.length) { console.log(fs.readFileSync(new URL('./README.md', import.meta.url), 'utf8')); process.exit(0); }
@@ -31,8 +33,10 @@ export async function designFromBrief(brief, { side = null, type = null, style =
     const mods = (r.modifiers || []).map((m) => ({ ...m, mesh: s === 'R' ? mirrorY(meshOf(m.mesh)) : meshOf(m.mesh) }));
     const v = validateMesh(mesh, { selfCheck: false }); const placed = applyPlacement(mesh, v.placement);
     const nm = `${base}_${s}`, title = `${R.label} ${s}`;
-    fs.writeFileSync(path.join(out, nm + '.3mf'), to3MF({ objects: [{ name: nm, mesh: placed }], title, meta: { 'footfit:by': 'Dude', 'footfit:version': APP_VERSION } }));
-    fs.writeFileSync(path.join(out, nm + '_zones.3mf'), to3MF({ objects: [{ name: nm, mesh: placed }], modifiers: mods.map((m) => ({ ...m, mesh: applyPlacement(m.mesh, v.placement) })), title: title + ' (zone modifiers)', meta: { 'footfit:by': 'Dude' } }));
+    let zmin = Infinity; for (let i = 2; i < mesh.pos.length; i += 3) zmin = Math.min(zmin, mesh.pos[i]);
+    const frame = JSON.stringify(makeFrame({ ...v.placement, zmin }, X2D, s, r.sZ, r.LL, -12));
+    fs.writeFileSync(path.join(out, nm + '.3mf'), to3MF({ objects: [{ name: nm, mesh: placed }], title, meta: { 'footfit:by': 'Dude', 'footfit:version': APP_VERSION, 'footfit:frame': frame } }));
+    fs.writeFileSync(path.join(out, nm + '_zones.3mf'), to3MF({ objects: [{ name: nm, mesh: placed }], modifiers: mods.map((m) => ({ ...m, mesh: applyPlacement(m.mesh, v.placement) })), title: title + ' (zone modifiers)', meta: { 'footfit:by': 'Dude', 'footfit:frame': frame } }));
     fs.writeFileSync(path.join(out, nm + '.stl'), toSTL(placed, nm));
     const df = makeDesignFile({ name: title, side: s, design, adjust, notes: w.notes, brief });
     fs.writeFileSync(path.join(out, `${nm}.footfit-design.json`), JSON.stringify(df, null, 1));
@@ -41,12 +45,16 @@ export async function designFromBrief(brief, { side = null, type = null, style =
     if (renders) {
       const col = [62, 104, 140], shoe = { ...mesh, color: col };
       for (const [k, az, el] of [['iso', -58, 18], ['medial', 120, 12], ['back', 180, 14], ['sole', -90, -70]]) await renderPNG([shoe], path.join(out, `${nm}_${k}.png`), { az, el, width: 1100, height: 720, label: k === 'iso' ? { title, sub: `EU ${sizeLabels(measureFoot(foot).length).eu} · ${v.volumeCm3} cm³ · ~${rec.approxGramsRoamr} g Roamr TPU Air · zoned 3MF` } : null });
+      try { // cutaway through the midline: shows the gyroid pods inside the midsole
+        let cut = meshOf(r.shoe.trimByPlane([0, 1, 0], 0)); if (s === 'R') cut = mirrorY(cut);
+        await renderPNG([{ ...cut, color: [196, 120, 70] }], path.join(out, `${nm}_cutaway.png`), { az: s === 'R' ? 90 : -90, el: 8, width: 1100, height: 560, label: { title: `Cutaway — ${title}`, sub: 'gyroid TPU pods (heel + forefoot), hex lattice under the arch, soft footbed lattice' } });
+      } catch (e) { log('cutaway failed: ' + e.message); }
       const fm = footSectionsForMesh(foot), lm = loftMesh(fm.xs, fm.secs); const n = lm.vertProperties.length / 3, vcol = new Float32Array(n * 3).fill(0.8);
       for (let i = 0; i < c.per.length; i++) vcol.set(clearanceColor(c.per[i]), i * 3);
       let fp = Float32Array.from(lm.vertProperties); const idx = Uint32Array.from(lm.triVerts);
       if (s === 'R') { for (let i = 1; i < fp.length; i += 3) fp[i] = -fp[i]; for (let t = 0; t < idx.length; t += 3) { const a = idx[t + 1]; idx[t + 1] = idx[t + 2]; idx[t + 2] = a; } }
       await renderPNG([{ pos: fp, idx, vcol }], path.join(out, `${nm}_clearance.png`), { az: -90, el: 35, width: 1000, height: 560, label: { title: `Clearance map — ${title}`, sub: 'red = pressure · yellow = contact · green = 1–4 mm · blue = >8 mm' } });
-      rec.renders = ['iso', 'medial', 'back', 'sole', 'clearance'].map((k) => path.join(out, `${nm}_${k}.png`));
+      rec.renders = ['iso', 'medial', 'back', 'sole', 'cutaway', 'clearance'].map((k) => path.join(out, `${nm}_${k}.png`));
     }
     log(`[${s}] ${rec.buildS}s · ${rec.triangles} tris · watertight ${rec.watertight} · solids ${rec.solids} · fits X2D ${rec.fitsBed} · min clearance ${Object.entries(c.stats).map(([z, st]) => `${z} ${st.min.toFixed(1)}`).join(', ')}`);
     results.push(rec);

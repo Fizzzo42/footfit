@@ -18,15 +18,16 @@ await step('import3d', async () => {
   const v = await page.evaluate(() => Object.fromEntries(['length', 'ballWidth', 'heelWidth', 'instepHeight'].map((k) => [k, +document.querySelector(`#measure-form input[name=f_${k}]`).value])));
   return { err: Object.fromEntries(Object.entries(v).map(([k, x]) => [k, +(x - gt.measurements[k]).toFixed(1)])) };
 });
-await step('manualCorrection', async () => { await page.fill('input[name=f_ballWidth]', String((gt.measurements.ballWidth + 1).toFixed(1))); await page.click('#measure-form button.primary'); await page.waitForTimeout(800); const v = +(await page.inputValue('input[name=f_ballWidth]')); return { ballWidthAfter: v, target: +(gt.measurements.ballWidth + 1).toFixed(1) }; });
+await step('manualCorrection', async () => { await page.click('#measure-details summary'); await page.fill('input[name=f_ballWidth]', String((gt.measurements.ballWidth + 1).toFixed(1))); await page.click('#measure-form button'); await page.waitForTimeout(800); const v = +(await page.inputValue('input[name=f_ballWidth]')); return { ballWidthAfter: v, target: +(gt.measurements.ballWidth + 1).toFixed(1) }; });
 await step('mirrorLeft', async () => { await page.goto(origin + '/#/profile'); await page.click('#mirror-L'); await page.waitForTimeout(300); return { leftScanned: !!(await page.$('a[href="#/foot/L"]')) }; });
 await step('design', async () => {
-  await page.goto(origin + '/#/design'); await page.waitForSelector('.preset img'); const n = await page.$$eval('.preset img', (a) => a.filter((i) => i.complete && i.naturalWidth > 0).length);
-  await page.click('.chips button:has-text("Sneaker")').catch(() => {}); await page.click('#remix'); await page.waitForTimeout(300); await shot('design'); return { thumbsLoaded: n };
+  await page.goto(origin + '/#/pick'); await page.waitForSelector('.preset img'); await page.waitForTimeout(1500); const n = await page.$$eval('.preset img', (a) => a.filter((i) => i.complete && i.naturalWidth > 0).length);
+  const all = await page.$$eval('.preset', (a) => a.length); await page.click('.filter button:has-text("Sneaker")'); const sn = await page.$$eval('.preset', (a) => a.length);
+  await page.click('.preset[data-id="daily-sneaker"]'); await page.waitForSelector('#build'); await page.click('#remix'); await page.waitForTimeout(300); await shot('design'); return { thumbsLoaded: n, presets: all, sneakers: sn };
 });
 let files = {};
 await step('build', async () => {
-  await page.click('#build'); await page.waitForSelector('#validation', { timeout: 300000 }); await page.waitForTimeout(1500); await shot('built');
+  await page.click('#build'); await page.waitForSelector('#validation', { state: 'attached', timeout: 300000 }); await page.waitForTimeout(1500); await shot('built');
   const val = await page.textContent('#validation'); const cl = await page.$$eval('#clearance-table tbody tr', (rs) => rs.map((r) => [...r.children].map((c) => c.textContent)));
   return { validation: val, clearance: cl };
 });
@@ -38,6 +39,20 @@ await step('downloads', async () => {
     if (name.endsWith('.stl')) info.triangles = (buf.length - 84) / 50;
     out.push(info); files[name] = buf; }
   return { files: out };
+});
+await step('dudeBrief', async () => {
+  await page.goto(origin + '/#/dude'); await page.fill('#dude-wishes', 'soft summer slide, breathable'); await page.click('.chips button:has-text("Slide")');
+  const [d] = await Promise.all([page.waitForEvent('download'), page.click('#dude-brief')]); const txt = fs.readFileSync(await d.path(), 'utf8'); const j = JSON.parse(txt);
+  const keys = new Set(); (function walk(o) { if (o && typeof o === 'object') for (const [k, v] of Object.entries(o)) { keys.add(k); walk(v); } })(j);
+  const media = [...keys].filter((k) => /photo|image|video|frame|blob|pixel/i.test(k)); await shot('dude');
+  return { file: d.suggestedFilename(), bytes: txt.length, format: j.format, type: j.request.type, wishes: j.request.wishes, feet: Object.keys(j.feet), mediaKeys: media, dataUrls: /data:(image|video)/.test(txt), notice: await page.isVisible('#brief-privacy') };
+});
+for (const [nm, file] of [['importDesignJson', 'samples/dude/dude_slide_R.footfit-design.json'], ['import3mf', 'samples/dude/dude_sneaker_R.3mf']]) await step(nm, async () => {
+  if (!fs.existsSync(file)) throw new Error('missing ' + file);
+  await page.goto(origin + '/#/import-design'); await page.click('.chips button:has-text("Right")').catch(() => {});
+  await page.setInputFiles('#design-file', file); await page.waitForSelector('#validation', { state: 'attached', timeout: 400000 }); await page.waitForTimeout(1500); await shot(nm);
+  const cl = await page.$$eval('#clearance-table tbody tr', (rs) => rs.map((r) => [...r.children].map((c) => c.textContent))); const st = await page.textContent('.status');
+  return { status: st, clearance: cl, downloads: await page.$$eval('#downloads button', (b) => b.length) };
 });
 await step('fittest', async () => {
   await page.goto(origin + '/#/fittest'); await page.click('#make-fittest'); await page.waitForSelector('.viewer canvas', { timeout: 120000 }); await page.waitForTimeout(800);

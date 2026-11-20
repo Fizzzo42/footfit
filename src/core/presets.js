@@ -34,6 +34,22 @@ export const PRESETS = [
   { id: 'rain-high', name: 'Puddle', type: 'highboot', upperPattern: 'solid', tread: 'lugs', silhouette: 'chunky' },
   { id: 'knit-high', name: 'Nordic', type: 'highboot', upperPattern: 'knit', tread: 'herringbone', silhouette: 'natural' },
   { id: 'ride-high', name: 'Rider', type: 'highboot', upperPattern: 'ribs', tread: 'flex', silhouette: 'sleek', heel: 'block' },
+  { id: 'reef-slide', name: 'Reef', type: 'slide', straps: 'band', upperPattern: 'voronoi', patternScale: 0.8, tread: 'hexstud', silhouette: 'sleek', soleThickness: 10 },
+  { id: 'cloud-slide', name: 'Cumulus', type: 'slide', straps: 'double', upperPattern: 'dots', tread: 'pods', silhouette: 'rocker', cushioning: 'soft', soleThickness: 15 },
+  { id: 'strand-sandal', name: 'Strand', type: 'sandal', straps: 'split', upperPattern: 'ribs', tread: 'herringbone', silhouette: 'natural', soleThickness: 9 },
+  { id: 'scree-sandal', name: 'Scree', type: 'sandal', straps: 'cross', upperPattern: 'voronoi', tread: 'lugs', silhouette: 'wide', heel: 'flared' },
+  { id: 'chalet-slipper', name: 'Chalet', type: 'slipper', upperPattern: 'ribs', tread: 'pods', silhouette: 'natural', collar: 'low', soleThickness: 9 },
+  { id: 'sock-slipper', name: 'Sock', type: 'slipper', upperPattern: 'waves', tread: 'flex', silhouette: 'sleek', soleThickness: 6 },
+  { id: 'pebble-clog', name: 'Pebble', type: 'clog', upperPattern: 'scales', tread: 'waves', silhouette: 'wide', heel: 'flared' },
+  { id: 'slim-clog', name: 'Atelier', type: 'clog', upperPattern: 'solid', tread: 'flex', silhouette: 'sleek', soleThickness: 9, heelDrop: 4 },
+  { id: 'track-sneaker', name: 'Track', type: 'sneaker', upperPattern: 'ribs', tread: 'hexstud', silhouette: 'sleek', soleThickness: 9, heelDrop: 6 },
+  { id: 'trail-sneaker', name: 'Ridge', type: 'sneaker', upperPattern: 'scales', tread: 'lugs', silhouette: 'flared', toeCap: 'cap', cushioning: 'firm' },
+  { id: 'monk-low', name: 'Monk', type: 'lowshoe', upperPattern: 'waves', tread: 'herringbone', silhouette: 'natural', heelDrop: 10, toeCap: 'none' },
+  { id: 'deck-low', name: 'Deck', type: 'lowshoe', upperPattern: 'diamonds', tread: 'waves', silhouette: 'wide', heelDrop: 4, cushioning: 'medium' },
+  { id: 'desert-boot', name: 'Dune', type: 'ankleboot', upperPattern: 'solid', tread: 'flex', silhouette: 'natural', heel: 'rounded', soleThickness: 10 },
+  { id: 'knit-boot', name: 'Fjord', type: 'ankleboot', upperPattern: 'knit', tread: 'herringbone', silhouette: 'wide' },
+  { id: 'scale-high', name: 'Drake', type: 'highboot', upperPattern: 'scales', tread: 'lugs', silhouette: 'natural' },
+  { id: 'wave-high', name: 'Tide', type: 'highboot', upperPattern: 'waves', tread: 'flex', silhouette: 'sleek', soleThickness: 10 },
 ];
 // Seeded remix: random but valid style choices for a type.
 export function randomDesign(type, seed = Date.now()) {

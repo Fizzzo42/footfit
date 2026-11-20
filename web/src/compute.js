@@ -6,6 +6,8 @@ import { buildShoe, buildFitTest, validateMesh, applyPlacement, to3MF, toSTL, cl
 import { scanPhotos } from '../../src/scan/pipeline.js';
 import { scanVideo } from '../../src/scan/video.js';
 import { parseMeshFile, footFromMesh } from '../../src/scan/mesh-import.js';
+import { parseShoeFile, makeFrame, unplace, posedFoot, meshClearance, zoneStats } from '../../src/core/meshfit.js';
+import { X2D } from '../../src/core/validate.js';
 import ManifoldModule from 'manifold-3d/manifold.js';
 
 let ready = null;
@@ -44,23 +46,35 @@ self.onmessage = async (ev) => {
     } else if (job === 'build' || job === 'fittest') {
       await manifold(); progress({ stage: 'geometry' });
       const { foot, design, adjust, side, withModifiers } = args;
-      let mesh, mods = null, info = {}, clearance = null;
+      let mesh, mods = null, info = {}, clearance = null, frameOf = null;
       if (job === 'build') {
-        const r = buildShoe(foot, design, adjust, { withModifiers });
+        const r = buildShoe(foot, design, adjust, { withModifiers, log: (m) => progress({ stage: String(m).split(' ')[0] }) });
         mesh = meshOf(r.shoe); if (side === 'R') mesh = mirrorY(mesh);
         if (r.modifiers) mods = r.modifiers.map((m) => ({ ...m, mesh: side === 'R' ? mirrorY(meshOf(m.mesh)) : meshOf(m.mesh) }));
         const c = clearanceMap(foot, r.last); clearance = { per: Float32Array.from(c.per), stats: c.stats, toeTip: c.toeTip, heelBack: c.heelBack };
-        info = { design: r.design };
+        info = { design: r.design }; frameOf = (pl) => { let zmin = Infinity; for (let i = 2; i < mesh.pos.length; i += 3) zmin = Math.min(zmin, mesh.pos[i]); return makeFrame({ ...pl, zmin }, X2D, side, r.sZ, r.LL, -12); };
       } else { const ft = buildFitTest(foot, design, adjust); mesh = meshOf(ft.part); if (side === 'R') mesh = mirrorY(mesh); info = ft.info; }
       progress({ stage: 'validate' });
       const v = validateMesh(mesh);
       const placed = applyPlacement(mesh, v.placement);
       const name = args.name || 'footfit';
-      const f3mf = to3MF({ objects: [{ name, mesh: placed }], title: name });
+      progress({ stage: 'export' });
+      const meta = frameOf ? { 'footfit:frame': JSON.stringify(frameOf(v.placement)) } : {};
+      const f3mf = to3MF({ objects: [{ name, mesh: placed }], title: name, meta });
       const fstl = toSTL(placed, name);
-      const fz = mods ? to3MF({ objects: [{ name, mesh: placed }], modifiers: mods.map((m) => ({ ...m, mesh: applyPlacement(m.mesh, v.placement) })), title: name }) : null;
+      const fz = mods ? to3MF({ objects: [{ name, mesh: placed }], modifiers: mods.map((m) => ({ ...m, mesh: applyPlacement(m.mesh, v.placement) })), title: name, meta }) : null;
       const viewMesh = { pos: Float32Array.from(mesh.pos), idx: Uint32Array.from(mesh.idx) };
       out = { ok: true, validation: v, info, clearance, files: { '3mf': f3mf, stl: fstl, zones: fz }, mesh: viewMesh, footMesh: footMesh(foot, side) };
+    } else if (job === 'importShoe') { // a 3MF/STL design (e.g. from Dude): view on the foot + approximate clearance
+      const { name, foot, side } = args; let bytes = new Uint8Array(args.bytes); args.bytes = null;
+      const p = parseShoeFile(name, bytes); bytes = null; progress({ stage: 'validate' });
+      let mesh = p.mesh, clearance = null, aligned = false;
+      if (p.frame && p.frame.s) { mesh = unplace(mesh, p.frame); aligned = true; if (p.frame.side && p.frame.side !== side) throw new Error('wrong-side'); }
+      const v = validateMesh(mesh, { selfCheck: false });
+      if (aligned) { progress({ stage: 'clearance' }); const pf = posedFoot(foot, p.frame); const per = meshClearance(mesh, pf.pts); clearance = { per, stats: zoneStats(per, pf.zones), approx: true }; }
+      const placed = applyPlacement(mesh, v.placement);
+      let fm = null; if (aligned) { const lift = p.frame.s; fm = footMesh(foot, side); const ip = (x) => { if (x <= lift[0][0]) return lift[0][1]; for (let i = 1; i < lift.length; i++) if (x <= lift[i][0]) return lift[i - 1][1] + (lift[i][1] - lift[i - 1][1]) * (x - lift[i - 1][0]) / (lift[i][0] - lift[i - 1][0] || 1); return lift.at(-1)[1]; }; for (let i = 0; i < fm.pos.length; i += 3) fm.pos[i + 2] += ip(fm.pos[i]); }
+      out = { ok: true, validation: v, aligned, clearance, footMesh: fm || footMesh(foot, side), files: { '3mf': to3MF({ objects: [{ name: 'footfit_import', mesh: placed }], title: 'FootFit import' }), stl: toSTL(placed, 'footfit_import'), zones: null }, mesh: { pos: Float32Array.from(mesh.pos), idx: Uint32Array.from(mesh.idx) } };
     } else throw new Error('unknown job');
     post({ id, result: out });
   } catch (e) { post({ id, result: { ok: false, reason: String(e && e.message || e) } }); }

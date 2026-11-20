@@ -18,11 +18,14 @@ for (const mobile of [true, false]) {
   await tryc('#m-video'); await shot('05-video-guide');
   await page.goto(o + '/#/profile'); await page.goto(o + '/#/scan/R'); await tryc('#accept-privacy'); await tryc('#m-import');
   await page.setInputFiles('#mesh-file', 'test/fixtures/scan3d/foot_R.obj'); await page.waitForSelector('#scan-ok, #scan-error', { timeout: 120000 }); await shot('06-foot-check');
-  await page.goto(o + '/#/design'); await page.waitForTimeout(1200); await shot('07-design');
-  await tryc('#build'); await page.waitForTimeout(1200); await shot('08-building');
-  await page.waitForSelector('#validation', { timeout: 300000 }); await page.waitForTimeout(1500); await shot('09-result');
+  const after = !!(await page.goto(o + '/#/pick').then(() => page.waitForTimeout(800)).then(() => page.$('.filter')));
+  if (after) { await page.waitForTimeout(1200); await shot('07a-pick'); await tryc('.preset[data-id="daily-sneaker"]'); await page.waitForTimeout(600); await shot('07-design'); }
+  else { await page.goto(o + '/#/design'); await page.waitForTimeout(1200); await shot('07-design'); }
+  await tryc('#build'); await page.waitForTimeout(2500); await shot('08-building');
+  await page.waitForSelector('#validation', { state: 'attached', timeout: 300000 }); await page.waitForTimeout(1500); await shot('09-result');
   await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight)); await shot('10-result-bottom');
   await page.goto(o + '/#/fittest'); await shot('11-fittest');
+  if (after) { await page.goto(o + '/#/dude'); await shot('12-dude'); await page.goto(o + '/#/import-design'); await shot('13-import'); await page.goto(o + '/#/scan/R'); await tryc('#m-video'); await page.waitForTimeout(1200); await shot('05b-video-guide-anim'); }
   console.log(dir, 'errors', errors.length); await browser.close();
 }
 if (srv) srv.close();

@@ -6,8 +6,12 @@ import { buildShoe, PRESETS, validateMesh } from '../src/core/index.js';
 import { renderPNG } from './render.mjs';
 import { EU41, foot } from './testfeet.mjs';
 import { execFileSync } from 'node:child_process';
-if (!process.argv[2]) { // one process per preset (manifold WASM heap is per process)
-  const rows = []; for (const p of PRESETS) { const out = execFileSync(process.execPath, [process.argv[1], p.id, '--row']).toString(); rows.push(JSON.parse(out.trim().split('\n').at(-1))); console.log(p.id, out.trim().split('\n').at(-1)); }
+if (!process.argv[2]) { // one process per preset (manifold WASM heap is per process), a few in parallel
+  const { execFile } = await import('node:child_process'); const os = await import('node:os');
+  const run = (id) => new Promise((res, rej) => execFile(process.execPath, [process.argv[1], id, '--row'], { maxBuffer: 1 << 24 }, (e, out) => (e ? rej(e) : res(JSON.parse(out.trim().split('\n').at(-1))))));
+  const queue = PRESETS.map((p) => p.id), rows = []; const N = Math.max(1, Math.min(4, os.cpus().length - 1));
+  await Promise.all(Array.from({ length: N }, async () => { while (queue.length) { const id = queue.shift(); const r = await run(id); rows.push(r); console.log(JSON.stringify(r)); } }));
+  rows.sort((a, b) => PRESETS.findIndex((p) => p.id === a.id) - PRESETS.findIndex((p) => p.id === b.id));
   fs.writeFileSync('samples/presets-validation.json', JSON.stringify(rows, null, 1)); await sheet(); process.exit(0);
 }
 await initManifold(); fs.mkdirSync('web/thumbs', { recursive: true }); fs.mkdirSync('samples/previews', { recursive: true });

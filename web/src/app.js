@@ -10,6 +10,7 @@ import { applyFeedback, FEEDBACK_ZONES } from '../../src/core/feedback.js';
 import { measureFoot, setMeasurement, footFromParams, defaultParams } from '../../src/core/foot.js';
 import { sizeLabels } from '../../src/core/sizes.js';
 import { clearanceColor } from '../../src/core/fit.js';
+import { makeBrief, parseDesignFile } from '../../src/core/brief.js';
 
 // ---------- tiny DOM helper (text is always set via textContent -> no HTML injection) ----------
 function h(tag, attrs = {}, ...kids) {
@@ -85,17 +86,29 @@ function footCard(p, side) {
 }
 const sourceLabel = (s) => ({ 'video-top+side': 'Video (top + side)', 'video-top': 'Video (top)', 'photo-top+side': 'Photos (top + side)', 'photo-top': 'Photo (top)', scan3d: '3D scan', mirror: t('mirrored'), manual: lang() === 'de' ? 'Manuell' : 'Manual', params: 'Manual' }[s] || s || '');
 
+function stepper(cur) {
+  const p = store.active(); const has = p && (p.feet.L || p.feet.R);
+  const side = p && p.feet[p.design?.side] ? p.design.side : p && p.feet.R ? 'R' : 'L';
+  const hrefs = ['#/profile', has ? `#/foot/${side}` : null, has ? '#/pick' : null, has && p.design && p.design.type ? '#/custom' : null, has && lastBuild ? '#/make' : null];
+  return h('nav', { class: 'stepper', 'aria-label': t('progress') }, h('ol', {}, ...hrefs.map((href, i) => {
+    const n = i + 1, cls = n === cur ? 'cur' : n < cur ? 'done' : '';
+    const inner = [h('span', { class: 'num' }, n < cur ? '✓' : String(n)), h('span', { class: 'lbl' }, t(`s${n}`))];
+    return h('li', { class: cls, 'aria-current': n === cur ? 'step' : null }, href && n !== cur ? h('a', { href }, ...inner) : h('span', {}, ...inner));
+  })));
+}
+
 function profile() {
   const p = store.active(); if (!p) return go('#/');
   const diff = p.feet.L && p.feet.R ? Math.abs(p.feet.L.length - p.feet.R.length) : null;
   const fileIn = h('input', { type: 'file', accept: 'application/json,.json', hidden: true, onchange: async (e) => { const f = e.target.files[0]; if (!f) return; try { store.importProfile(await f.text()); toast(t('imported')); go('#/profile'); render(); } catch (err) { toast(String(err.message)); } e.target.value = ''; } });
-  screen(
+  const any = p.feet.L || p.feet.R, missing = !p.feet.R ? 'R' : !p.feet.L ? 'L' : null;
+  const primary = any ? h('a', { class: 'btn primary big-btn', href: '#/pick' }, '👟 ', t('continuePick'), ' →') : h('a', { class: 'btn primary big-btn', href: '#/scan/R' }, '🎥 ', t('measureFoot'), ': ', t('right'));
+  screen(stepper(1),
     h('h1', {}, p.name), h('p', { class: 'muted' }, t('lr')),
     h('div', { class: 'grid2' }, footCard(p, 'L'), footCard(p, 'R')),
-    diff !== null ? h('p', { class: 'muted' }, `${t('diffLR')}: ${diff.toFixed(1)} mm`) : null,
-    h('div', { class: 'row wrap' },
-      h('a', { class: 'btn primary', href: '#/design' }, '👟 ', t('design')),
-      h('a', { class: 'btn', href: '#/fittest' }, '📏 ', t('fitTest'))),
+    diff !== null ? h('p', { class: 'muted' }, `${t('bothDone')} ${t('diffLR')}: ${diff.toFixed(1)} mm`) : any && missing ? h('p', { class: 'muted small' }, t('oneFootHint')) : null,
+    h('div', { class: 'actions' }, primary),
+    h('p', { class: 'row wrap' }, h('a', { class: 'btn ghost', href: '#/fittest' }, '📏 ', t('fitTest')), h('a', { class: 'btn ghost', href: '#/dude' }, '🤝 ', t('dudeCard'))),
     h('details', { class: 'card' }, h('summary', {}, t('settings')),
       h('div', { class: 'row wrap' },
         h('label', {}, 'US ', h('select', { onchange: (e) => { store.state().usGender = e.target.value; store.save(); render(); } }, h('option', { value: 'm', selected: store.state().usGender === 'm' }, 'Men'), h('option', { value: 'w', selected: store.state().usGender === 'w' }, 'Women'))),
@@ -111,78 +124,100 @@ function scan(side) {
   const p = store.active(); if (!p) return go('#/');
   if (!sessionAccepted()) return privacyGate(() => scan(side));
   scanCtx = { side, paper: p.paper || 'A4', method: null };
-  const paperSel = h('select', { onchange: (e) => { scanCtx.paper = e.target.value; p.paper = e.target.value; store.save(); } }, ...['A4', 'Letter', 'Legal', 'A3'].map((x) => h('option', { value: x, selected: scanCtx.paper === x }, x)));
-  const m = (id, icon, title, sub, fn) => h('button', { class: 'card method', id: `m-${id}`, onclick: fn }, h('span', { class: 'ico' }, icon), h('span', {}, h('b', {}, title), h('br'), h('span', { class: 'muted small' }, sub)));
-  screen(h('h1', {}, `${t('scan')}: ${t(side === 'L' ? 'left' : 'right')}`), privacyBox(),
-    h('label', { class: 'row' }, t('paper'), ' ', paperSel),
+  const paperSel = h('select', { 'aria-label': t('paper'), onchange: (e) => { scanCtx.paper = e.target.value; p.paper = e.target.value; store.save(); } }, ...['A4', 'Letter', 'Legal', 'A3'].map((x) => h('option', { value: x, selected: scanCtx.paper === x }, x)));
+  const m = (id, icon, title, sub, fn, badge) => h('button', { class: 'card method' + (badge ? ' rec' : ''), id: `m-${id}`, onclick: fn }, h('span', { class: 'ico' }, icon), h('span', {}, h('b', {}, title), badge ? h('span', { class: 'badge ok' }, badge) : null, h('br'), h('span', { class: 'muted small' }, sub)), h('span', { class: 'chev' }, '›'));
+  screen(stepper(1), h('h1', {}, `${t('scan')}: ${t(side === 'L' ? 'left' : 'right')}`), privacyBox(),
+    h('label', { class: 'row small muted' }, '📄 ', t('paper'), ' ', paperSel),
     h('h2', {}, t('method')),
-    m('video', '🎥', t('mVideo'), t('mVideoSub'), () => videoScreen(side)),
+    m('video', '🎥', t('mVideo'), t('mVideoSub'), () => videoScreen(side), t('recommended')),
     m('photo', '📷', t('mPhoto'), t('mPhotoSub'), () => photoScreen(side)),
     m('import', '🧊', t('mImport'), t('mImportSub'), () => importScreen(side)),
     m('manual', '✏️', t('mManual'), t('mManualSub'), () => manualScreen(side)));
 }
-const privacyBox = () => h('div', { class: 'card privacy', role: 'note' }, h('b', {}, '🔒 ', t('privacyNoticeTitle')), h('p', {}, t('privacyNotice')));
+// Compact privacy notice on every capture screen (the full notice is accepted once per visit in the gate).
+const privacyBox = () => h('details', { class: 'card privacy', role: 'note' }, h('summary', {}, '🔒 ', h('b', {}, t('privacyNoticeTitle')), h('span', { class: 'muted small' }, ' · ', t('privacyLine'))), h('p', {}, t('privacyNotice')), h('p', {}, h('a', { href: '#/privacy' }, t('privacyPage'))));
 let accepted = false; const sessionAccepted = () => accepted; // re-asked every page load, never persisted
 function privacyGate(next) {
-  screen(h('h1', {}, t('privacyNoticeTitle')), h('div', { class: 'card privacy' }, h('p', {}, t('privacyNotice')), h('p', {}, h('a', { href: '#/privacy' }, t('privacyPage')))), h('button', { class: 'primary', id: 'accept-privacy', onclick: () => { accepted = true; next(); } }, t('privacyAccept')));
+  screen(stepper(1), h('h1', {}, '🔒 ', t('privacyNoticeTitle')), h('div', { class: 'card privacy' }, h('p', {}, t('privacyNotice')), h('p', {}, h('a', { href: '#/privacy' }, t('privacyPage')))), h('div', { class: 'actions' }, h('button', { class: 'primary big-btn', id: 'accept-privacy', onclick: () => { accepted = true; next(); } }, t('privacyAccept'))));
 }
-function setupList() { return h('ol', { class: 'card setup' }, h('li', {}, t('setup1')), h('li', {}, t('setup2')), h('li', {}, t('setup3'))); }
-function illus(kind) { // simple instructive SVGs (original)
-  const s = kind === 'top' ? '<svg viewBox="0 0 200 120" aria-hidden="true"><rect x="0" y="0" width="14" height="120" fill="#9aa"/><rect x="14" y="30" width="150" height="72" fill="#fff" stroke="#888"/><path d="M16 60 q0-20 30-20 l70 4 q30 2 40 14 q-6 14-40 16 l-70 4 q-30 0-30-18z" fill="#e2b59a"/><path d="M60 8 q40-10 80 6" fill="none" stroke="#1d7a6f" stroke-width="3" stroke-dasharray="5 4" marker-end="url(#a)"/><rect x="92" y="0" width="16" height="26" rx="3" fill="#333"/><defs><marker id="a" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto"><path d="M0 0L8 4L0 8z" fill="#1d7a6f"/></marker></defs></svg>'
-    : '<svg viewBox="0 0 200 120" aria-hidden="true"><rect x="0" y="100" width="200" height="20" fill="#b8956a"/><rect x="0" y="0" width="200" height="100" fill="#cfd6dc"/><rect x="30" y="35" width="140" height="65" fill="#fff" stroke="#888"/><path d="M40 100 q0-8 20-10 l70-12 q14-14 22-8 l2 30z" fill="#e2b59a"/><rect x="150" y="10" width="16" height="70" fill="#d4a58a"/><rect x="92" y="104" width="22" height="12" rx="2" fill="#333"/></svg>';
+function setupList() { return h('details', { class: 'card setup-d' }, h('summary', {}, '💡 ', t('howTo')), h('ol', { class: 'setup' }, h('li', {}, t('setup1')), h('li', {}, t('setup2')), h('li', {}, t('setup3')))); }
+function illus(kind) { // original animated guides (SVG SMIL animation, no script): phone path over the sheet
+  const s = kind === 'top'
+    ? '<svg viewBox="0 0 240 150" aria-hidden="true"><defs><marker id="a" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto"><path d="M0 0L8 4L0 8z" fill="#1d7a6f"/></marker></defs><rect x="0" y="0" width="240" height="150" fill="#cfd6dc"/><rect x="0" y="0" width="16" height="150" fill="#9aa6ad"/><rect x="16" y="38" width="190" height="94" fill="#fff" stroke="#888"/><path d="M18 84 q0-24 36-24 l86 5 q36 3 50 17 q-8 17-50 19 l-86 5 q-36 0-36-22z" fill="#e2b59a"/><path id="arc" d="M120 26 Q262 85 120 144" fill="none" stroke="#1d7a6f" stroke-width="2.5" stroke-dasharray="5 4" marker-end="url(#a)"/><g><rect x="-11" y="-17" width="22" height="34" rx="4" fill="#222"/><rect x="-8" y="-13" width="16" height="24" rx="2" fill="#5fb8ac"/><animateMotion dur="3.2s" repeatCount="indefinite" keyPoints="0;1;0" keyTimes="0;0.5;1" calcMode="linear"><mpath href="#arc"/></animateMotion></g><text x="22" y="20" font-size="10" fill="#334">' + (lang() === 'de' ? '≈45 cm · langsamer Bogen um die Zehen · ≈5 s' : '≈45 cm · slow arc around the toes · ≈5 s') + '</text></svg>'
+    : '<svg viewBox="0 0 240 150" aria-hidden="true"><rect x="0" y="0" width="240" height="122" fill="#cfd6dc"/><rect x="0" y="122" width="240" height="28" fill="#b8956a"/><rect x="34" y="52" width="170" height="70" fill="#fff" stroke="#888"/><path d="M44 122 q0-9 24-11 l84-14 q17-16 26-9 l2 34z" fill="#e2b59a"/><rect x="176" y="10" width="18" height="80" fill="#d4a58a"/><g><rect x="-14" y="-9" width="28" height="18" rx="3" fill="#222"/><rect x="-11" y="-6" width="22" height="12" rx="2" fill="#5fb8ac"/><animateTransform attributeName="transform" type="translate" values="60 136;180 136;60 136" dur="3.2s" repeatCount="indefinite"/></g><text x="120" y="146" font-size="10" text-anchor="middle" fill="#fff">' + (lang() === 'de' ? 'Handy am Boden · 20–30 cm · seitlich entlang' : 'phone on the floor · 20–30 cm · slide along') + '</text></svg>';
   const d = h('div', { class: 'illus' }); d.innerHTML = s; return d; // static, trusted markup
 }
-function busy(msg) { const b = h('div', { class: 'busy', role: 'status', 'aria-live': 'polite' }, h('div', { class: 'spinner' }), h('p', { id: 'busy-msg' }, msg)); document.body.append(b); return { set: (m) => { b.querySelector('#busy-msg').textContent = m; }, done: () => b.remove() }; }
+const STAGE_P = { start: 2, geometry: 4, last: 8, outer: 16, sole: 26, gyroid: 40, lattice: 48, upper: 62, booleans: 78, validate: 88, export: 95, clearance: 92 };
+function busy(msg) {
+  const bar = h('div', { class: 'bar' }, h('i', {})), b = h('div', { class: 'busy', role: 'status', 'aria-live': 'polite' }, h('div', { class: 'spinner' }), h('p', { id: 'busy-msg' }, msg), bar);
+  document.body.append(b);
+  return { set: (m, frac = null) => { b.querySelector('#busy-msg').textContent = m; if (frac !== null) { bar.classList.add('on'); bar.firstChild.style.width = `${Math.round(Math.min(1, frac) * 100)}%`; } }, stage: (k) => { const st = STR[lang()].stage || {}; b.querySelector('#busy-msg').textContent = st[k] || st.start || k; if (STAGE_P[k]) { bar.classList.add('on'); bar.firstChild.style.width = `${STAGE_P[k]}%`; } }, done: () => b.remove() };
+}
 
 function videoScreen(side) {
   const st = { top: null, side: null };
-  const status = h('p', { class: 'muted', id: 'vstatus' });
+  const chip = (k) => h('span', { class: 'badge', id: `vchip-${k}` });
+  const cTop = chip('top'), cSide = chip('side');
   const pick = (which) => h('input', { type: 'file', accept: 'video/*', capture: 'environment', id: `video-${which}`, class: 'file', onchange: (e) => { st[which] = e.target.files[0] || null; e.target.value = ''; upd(); } });
-  const upd = () => { status.textContent = `${t('topClipT')}: ${st.top ? '✓' : '–'} · ${t('sideClipT')}: ${st.side ? '✓' : '–'}`; go_.disabled = !st.top; };
-  const go_ = h('button', { class: 'primary', id: 'analyse', disabled: true, onclick: async () => {
+  const lTop = h('label', { class: 'btn primary file-label' }, '🎥 ', t('recordTop'), pick('top')), lSide = h('label', { class: 'btn file-label' }, '🎥 ', t('recordSide'), pick('side'));
+  const upd = () => {
+    for (const [c, k] of [[cTop, 'top'], [cSide, 'side']]) { c.textContent = st[k] ? `✓ ${t('ready')}` : t(k === 'top' ? 'recommended' : 'optional'); c.className = st[k] ? 'badge ok' : 'badge'; }
+    go_.disabled = !st.top; lTop.className = st.top ? 'btn file-label' : 'btn primary file-label'; lSide.className = st.top && !st.side ? 'btn primary file-label' : 'btn file-label';
+    go_.className = st.top && st.side ? 'primary big-btn' : st.top ? 'btn big-btn' : 'btn big-btn';
+  };
+  const go_ = h('button', { class: 'btn big-btn', id: 'analyse', disabled: true, onclick: async () => {
     const files = { ...st }; st.top = st.side = null; // drop File references right away
     const b = busy(t('loadingFrames'));
     try {
-      const top = await decodeVideo(files.top, { n: 14, onFrame: (i, n) => b.set(`${t('loadingFrames')} ${i}/${n}`) });
-      const sideF = files.side ? await decodeVideo(files.side, { n: 6 }) : [];
+      const top = await decodeVideo(files.top, { n: 14, onFrame: (i, n) => b.set(`${t('loadingFrames')} ${i}/${n}`, 0.4 * i / n) });
+      const sideF = files.side ? await decodeVideo(files.side, { n: 6, onFrame: (i, n) => b.set(`${t('loadingFrames')} ${t('sideClipT')} ${i}/${n}`, 0.4 + 0.1 * i / n) }) : [];
       files.top = files.side = null;
-      b.set(t('analysing'));
-      const r = await runJob('scanVideo', { top, side: sideF, opts: { foot: side, paper: scanCtx.paper } }, [...top, ...sideF].map((f) => f.buffer), (p) => b.set(`${t('analysing')} ${p.stage === 'top' ? '1' : '2'}/2 · ${p.k + 1}/${p.n}`));
+      b.set(t('analysing'), 0.5);
+      const r = await runJob('scanVideo', { top, side: sideF, opts: { foot: side, paper: scanCtx.paper } }, [...top, ...sideF].map((f) => f.buffer), (p) => b.set(`${t('analysing')} ${p.stage === 'top' ? '1' : '2'}/2 · ${p.k + 1}/${p.n}`, 0.5 + (p.stage === 'top' ? 0.35 : 0.1) * (p.k + 1) / p.n + (p.stage === 'top' ? 0 : 0.35)));
       top.length = 0; sideF.length = 0; releaseAll();
-      b.done(); finishScan(side, r);
-    } catch (e) { releaseAll(); b.done(); finishScan(side, { ok: false, reason: e.message }); }
+      b.done(); finishScan(side, r, 'video');
+    } catch (e) { releaseAll(); b.done(); finishScan(side, { ok: false, reason: e.message }, 'video'); }
   } });
   go_.append('🔍 ' + t('analyse'));
-  screen(h('h1', {}, `${t('mVideo')} · ${t(side === 'L' ? 'left' : 'right')}`), privacyBox(), setupList(),
-    h('div', { class: 'card' }, h('h3', {}, t('topClipT'), ' ', h('span', { class: 'badge' }, t('recommended'))), illus('top'), h('p', {}, t('topClip')), h('label', { class: 'btn primary file-label' }, '🎥 ', t('recordTop'), pick('top'))),
-    h('div', { class: 'card' }, h('h3', {}, t('sideClipT'), ' ', h('span', { class: 'badge' }, t('optional'))), illus('side'), h('p', {}, t('sideClip')), h('label', { class: 'btn file-label' }, '🎥 ', t('recordSide'), pick('side'))),
-    status, h('div', { class: 'row wrap' }, go_, h('button', { class: 'btn ghost', id: 'live', onclick: () => liveScreen(side) }, '📡 ', t('liveCam')), h('button', { class: 'btn ghost', onclick: () => scan(side) }, t('back'))));
+  screen(stepper(1), h('h1', {}, `${t('mVideo')} · ${t(side === 'L' ? 'left' : 'right')}`), privacyBox(), setupList(),
+    h('div', { class: 'card stepcard' }, h('h3', {}, h('span', { class: 'n' }, '1'), t('step1Top'), ' ', cTop), illus('top'), h('p', {}, t('topClip')), lTop),
+    h('div', { class: 'card stepcard' }, h('h3', {}, h('span', { class: 'n' }, '2'), t('step2Side'), ' ', cSide), illus('side'), h('p', {}, t('sideClip')), lSide),
+    h('div', { class: 'actions' }, go_),
+    h('div', { class: 'row wrap' }, h('button', { class: 'btn ghost', id: 'live', onclick: () => liveScreen(side) }, '📡 ', t('liveCam')), h('button', { class: 'btn ghost', onclick: () => scan(side) }, '← ', t('back'))));
   upd();
 }
 
 async function liveScreen(side) {
   const video = h('video', { class: 'live', playsinline: true, muted: true, autoplay: true });
+  const qbadge = h('div', { class: 'qbadge wait', id: 'live-quality', 'aria-live': 'polite' }, t('q.wait'));
   const info = h('p', { class: 'muted' }, t('liveHint')); const stage = { k: 'top', top: [], side: [] };
-  let cam = null;
-  const btn = h('button', { class: 'primary', id: 'live-start' }, t('liveStart'));
+  let cam = null, qw = null, qt = null, capturing = false;
+  const btn = h('button', { class: 'primary big-btn', id: 'live-start' }, t('liveStart'));
+  const stopQ = () => { if (qt) clearInterval(qt); qt = null; if (qw) qw.terminate(); qw = null; };
   const finish = async () => {
-    const top = stage.top, sideF = stage.side; cam && cam.close(); cam = null; releaseAll();
+    stopQ(); const top = stage.top, sideF = stage.side; cam && cam.close(); cam = null; releaseAll();
     const b = busy(t('analysing'));
-    const r = await runJob('scanVideo', { top, side: sideF, opts: { foot: side, paper: scanCtx.paper } }, [...top, ...sideF].map((f) => f.buffer), (p) => b.set(`${t('analysing')} ${p.k + 1}/${p.n}`));
-    stage.top = []; stage.side = []; b.done(); finishScan(side, r);
+    const r = await runJob('scanVideo', { top, side: sideF, opts: { foot: side, paper: scanCtx.paper } }, [...top, ...sideF].map((f) => f.buffer), (p) => b.set(`${t('analysing')} ${p.k + 1}/${p.n}`, (p.k + 1) / p.n));
+    stage.top = []; stage.side = []; b.done(); finishScan(side, r, 'live');
   };
   btn.onclick = () => {
     if (!cam) return;
-    const n = stage.k === 'top' ? 14 : 6; btn.disabled = true;
+    const n = stage.k === 'top' ? 14 : 6; btn.disabled = true; capturing = true;
     cam.start(n, 330, (i) => { info.textContent = `${stage.k === 'top' ? t('topClipT') : t('sideClipT')}: ${i}/${n} ${t('frames')}`; if (i >= n) {
-      stage[stage.k] = cam.frames.splice(0); btn.disabled = false;
+      stage[stage.k] = cam.frames.splice(0); btn.disabled = false; capturing = false;
       if (stage.k === 'top') { stage.k = 'side'; btn.textContent = `${t('liveStart')} · ${t('sideClipT')}`; info.textContent = t('sideClip'); skip.hidden = false; } else finish();
     } });
   };
   const skip = h('button', { class: 'btn', hidden: true, id: 'live-skip-side', onclick: finish }, t('done'));
-  screen(h('h1', {}, t('liveCam')), privacyBox(), h('div', { class: 'cam' }, video, h('div', { class: 'guide' })), info, h('p', {}, t('topClip')), h('div', { class: 'row wrap' }, btn, skip, h('button', { class: 'btn ghost', onclick: () => { cam && cam.close(); releaseAll(); videoScreen(side); } }, t('cancel'))));
-  cleanup.push(() => { cam && cam.close(); releaseAll(); });
-  try { cam = await openCamera(video); } catch (e) { info.textContent = `Camera: ${e.message}`; }
+  screen(stepper(1), h('h1', {}, t('liveCam')), privacyBox(), h('div', { class: 'cam' }, video, h('div', { class: 'guide' }), qbadge), info, h('p', { class: 'small muted' }, t('topClip')), h('div', { class: 'actions' }, btn), h('div', { class: 'row wrap' }, skip, h('button', { class: 'btn ghost', onclick: () => { stopQ(); cam && cam.close(); releaseAll(); videoScreen(side); } }, t('cancel'))));
+  cleanup.push(() => { stopQ(); cam && cam.close(); releaseAll(); });
+  try { cam = await openCamera(video); } catch (e) { info.textContent = `Camera: ${e.message}`; return; }
+  // live quality check: a tiny preview frame every 0.8 s goes to a short-lived worker (transferred, never kept)
+  try {
+    qw = new Worker('/quality.js', { type: 'module' }); let busyQ = false;
+    qw.onmessage = (e) => { busyQ = false; const r = e.data; const k = r.light < 45 ? 'dark' : r.cutOff ? 'cut' : !r.paper ? 'none' : r.sharp < 1.2 ? 'blur' : 'ok'; qbadge.textContent = (k === 'ok' ? '✓ ' : '⚠ ') + t(`q.${k}`); qbadge.className = `qbadge ${k === 'ok' ? 'good' : 'bad'}`; };
+    qt = setInterval(() => { if (busyQ || capturing || !cam || !qw) return; const f = cam.peek(360); if (!f) return; busyQ = true; qw.postMessage({ id: 1, width: f.width, height: f.height, buffer: f.buffer, paper: scanCtx.paper }, [f.buffer]); }, 800);
+  } catch { /* quality hints are optional */ }
 }
 
 function photoScreen(side) {
@@ -195,11 +230,11 @@ function photoScreen(side) {
     try {
       const top = await decodePhoto(files.top), sideP = files.side ? await decodePhoto(files.side) : null; files.top = files.side = null;
       const r = await runJob('scanPhotos', { top, side: sideP, opts: { foot: side, paper: scanCtx.paper, f35Top: top.f35, f35Side: sideP && sideP.f35 } }, [top.buffer, ...(sideP ? [sideP.buffer] : [])]);
-      releaseAll(); b.done(); finishScan(side, r);
-    } catch (e) { releaseAll(); b.done(); finishScan(side, { ok: false, reason: e.message }); }
+      releaseAll(); b.done(); finishScan(side, r, 'photo');
+    } catch (e) { releaseAll(); b.done(); finishScan(side, { ok: false, reason: e.message }, 'photo'); }
   } });
   go_.append('🔍 ' + t('analyse'));
-  screen(h('h1', {}, `${t('mPhoto')} · ${t(side === 'L' ? 'left' : 'right')}`), privacyBox(), setupList(),
+  screen(stepper(1), h('h1', {}, `${t('mPhoto')} · ${t(side === 'L' ? 'left' : 'right')}`), privacyBox(), setupList(),
     h('div', { class: 'card' }, h('h3', {}, t('topPhoto')), illus('top'), h('p', {}, t('topPhotoSub')), h('label', { class: 'btn primary file-label' }, '📷 ', t('choosePhoto'), pick('top'))),
     h('div', { class: 'card' }, h('h3', {}, t('sidePhoto'), ' ', h('span', { class: 'badge' }, t('recommended'))), illus('side'), h('p', {}, t('sidePhotoSub')), h('label', { class: 'btn file-label' }, '📷 ', t('choosePhoto'), pick('side'))),
     status, h('div', { class: 'row' }, go_, h('button', { class: 'btn ghost', onclick: () => scan(side) }, t('back'))));
@@ -210,9 +245,9 @@ function importScreen(side) {
   const inp = h('input', { type: 'file', accept: '.obj,.ply,.stl', id: 'mesh-file', class: 'file', onchange: async (e) => {
     const f = e.target.files[0]; e.target.value = ''; if (!f) return; const b = busy(t('analysing'));
     let bytes = await f.arrayBuffer();
-    const r = await runJob('import3d', { name: f.name, bytes, side }, [bytes]); bytes = null; b.done(); finishScan(side, r);
+    const r = await runJob('import3d', { name: f.name, bytes, side }, [bytes]); bytes = null; b.done(); finishScan(side, r, 'import');
   } });
-  screen(h('h1', {}, `${t('mImport')} · ${t(side === 'L' ? 'left' : 'right')}`), privacyBox(),
+  screen(stepper(1), h('h1', {}, `${t('mImport')} · ${t(side === 'L' ? 'left' : 'right')}`), privacyBox(),
     h('div', { class: 'card' }, h('p', {}, lang() === 'de' ? 'Scanne den stehenden Fuss mit einer Scan-App (z. B. Polycam, Scaniverse – Fotogrammetrie-Modus funktioniert auch ohne LiDAR) inklusive etwas Boden rundherum. Exportiere als OBJ, PLY oder STL (USDZ zuerst in der App umwandeln).' : 'Scan your standing foot with a scanning app (e.g. Polycam or Scaniverse — photo mode works without LiDAR), including some floor around it. Export as OBJ, PLY or STL (convert USDZ in the app first).'),
       h('label', { class: 'btn primary file-label' }, '🧊 ', 'OBJ / PLY / STL', inp)),
     h('button', { class: 'btn ghost', onclick: () => scan(side) }, t('back')));
@@ -229,14 +264,24 @@ function manualScreen(side) {
     finishScan(side, { ok: true, foot: f, measurements: measureFoot(f) });
   } }, h('p', { class: 'muted' }, t('manualSub')), fld('length', 'e.g. 262', true), fld('ballWidth', 'e.g. 100'), fld('heelWidth', ''), fld('archHeight', ''), fld('instepHeight', ''), fld('toeBoxHeight', ''),
     h('label', { class: 'field' }, t('toeShape'), h('select', { name: 'toeShape' }, ...['egyptian', 'greek', 'roman'].map((s) => h('option', { value: s }, t(s))))), h('p', { class: 'muted small' }, t('heelTip')), h('button', { class: 'primary' }, t('save')));
-  screen(h('h1', {}, t('manualTitle')), form, h('button', { class: 'btn ghost', onclick: () => scan(side) }, t('back')));
+  screen(stepper(1), h('h1', {}, t('manualTitle')), form, h('button', { class: 'btn ghost', onclick: () => scan(side) }, t('back')));
 }
 
-function finishScan(side, r) {
+function finishScan(side, r, method = null) {
   scanCtx = null;
-  if (!r || !r.ok) { const why = (r && (STR[lang()].reasons[r.reason] || r.reason)) || '?'; screen(h('h1', {}, t('scanFailed')), h('div', { class: 'card error', id: 'scan-error' }, why), h('p', { class: 'muted' }, t('mediaReleased')), h('a', { class: 'btn primary', href: `#/scan/${side}` }, t('retry'))); return; }
+  if (!r || !r.ok) {
+    const why = (r && (STR[lang()].reasons[r.reason] || r.reason)) || '?';
+    const tips = (STR[lang()].tips || {})[r && r.reason] || (STR[lang()].tips || {}).generic || [];
+    screen(stepper(1), h('h1', {}, '↺ ', t('retakeT')), h('div', { class: 'card error', id: 'scan-error' }, why),
+      h('div', { class: 'card' }, h('h3', {}, '💡 ', t('retakeTips')), h('ul', {}, ...tips.map((x) => h('li', {}, x)))),
+      h('p', { class: 'muted small' }, '🔒 ', t('mediaReleased')),
+      h('div', { class: 'actions' }, h('a', { class: 'btn primary big-btn', href: `#/scan/${side}`, onclick: (e) => { e.preventDefault(); if (method === 'video' || method === 'live') videoScreen(side); else if (method === 'photo') photoScreen(side); else scan(side); } }, t('retry'))),
+      h('p', { class: 'row wrap' }, method !== 'photo' ? h('button', { class: 'btn ghost', onclick: () => photoScreen(side) }, '📷 ', t('mPhoto')) : null, h('button', { class: 'btn ghost', onclick: () => manualScreen(side) }, '✏️ ', t('mManual'))));
+    return;
+  }
   const p = store.active(); const f = r.foot; f.side = side; p.feet[side] = f; store.addRevision(p, side, `${sourceLabel(f.source)}`, { measurements: r.measurements }); store.save();
-  sessionStorage.setItem('footfit.lastScan', JSON.stringify({ side, framesUsed: r.framesUsed ?? null, warnings: r.warnings || [], sideOk: r.sideOk ?? (r.sideFramesUsed ? true : null), focal: r.focal || null, spread: r.spread || null }));
+  lastBuild = null;
+  sessionStorage.setItem('footfit.lastScan', JSON.stringify({ side, method, framesUsed: r.framesUsed ?? null, framesAnalysed: r.framesAnalysed ?? null, sideFramesUsed: r.sideFramesUsed ?? null, warnings: r.warnings || [], sideOk: r.sideOk ?? (r.sideFramesUsed ? true : null), focal: r.focal || null, spread: r.spread || null }));
   go(`#/foot/${side}`);
 }
 
@@ -255,68 +300,170 @@ function footView(side) {
   h('table', { class: 'meas' }, h('tbody', {}, ...rows.map(([k, e]) => h('tr', {}, h('th', {}, t(k)), h('td', {}, h('input', { name: 'f_' + k, type: 'number', step: 'any', value: m[k].toFixed(1), 'aria-label': t(k) }), ' mm'), h('td', {}, h('span', { class: e ? 'badge warn' : 'badge ok' }, e ? t('estimated') : t('measured'))))),
     h('tr', {}, h('th', {}, t('ballGirth')), h('td', { colspan: 2 }, mm(m.ballGirth))), h('tr', {}, h('th', {}, t('instepGirth')), h('td', { colspan: 2 }, mm(m.instepGirth))),
     h('tr', {}, h('th', {}, t('toeShape')), h('td', { colspan: 2 }, t(m.toeShape))), h('tr', {}, h('th', {}, t('size')), h('td', { colspan: 2 }, (() => { const s = sizeLabels(m.length); return `EU ${s.eu} · UK ${s.uk} · US M ${s.usM} / W ${s.usW} · ${Math.round(m.length)} mm`; })())))),
-  h('button', { class: 'primary' }, t('save')));
+  h('button', { class: 'btn' }, t('saveChanges')));
   const notes = [];
-  if (info) { if (info.framesUsed) notes.push(`${info.framesUsed} ${t('frames')}`); if (info.focal) notes.push(`focal: ${info.focal.source || info.focal.top || ''}`); if (info.spread) notes.push(`±${(info.spread.length / 2).toFixed(1)} mm`); for (const w of info.warnings || []) notes.push(t(`warn.${w}`)); }
-  screen(h('h1', {}, `${t('resultTitle')} · ${t(side === 'L' ? 'left' : 'right')}`),
-    info && f.source !== 'manual' ? h('p', { class: 'card ok', id: 'scan-ok' }, '✓ ', t('mediaReleased'), notes.length ? ' · ' + notes.join(' · ') : '') : null,
-    vdiv, form,
+  if (info) { if (info.focal) notes.push(`focal: ${info.focal.source || info.focal.top || ''}`); if (info.spread) notes.push(`±${(info.spread.length / 2).toFixed(1)} mm`); for (const w of info.warnings || []) notes.push(t(`warn.${w}`)); }
+  let qcard = null;
+  if (info && f.source !== 'manual') {
+    const n = info.framesUsed, m = info.framesAnalysed, frac = n && m ? n / m : null;
+    const lvl = frac === null ? 'good' : frac >= 0.7 ? 'good' : frac >= 0.45 ? 'ok' : 'low';
+    qcard = h('div', { class: `card quality q-${lvl} ok`, id: 'scan-ok' },
+      h('div', { class: 'row' }, h('b', {}, lvl === 'good' ? '✓ ' + t('qGood') : lvl === 'ok' ? '✓ ' + t('qOk') : '⚠ ' + t('qLow')), h('span', { class: 'spacer' }), n && m ? h('span', { class: 'badge' }, `${n}/${m}`) : null),
+      n && m ? h('p', { class: 'small' }, t('qFrames')(n, m), info.sideFramesUsed ? ` · ${t('sideClipT')}: ${info.sideFramesUsed}` : '') : null,
+      notes.length ? h('p', { class: 'small muted' }, notes.join(' · ')) : null,
+      h('p', { class: 'small muted' }, '🔒 ', t('mediaReleased')),
+      lvl === 'low' ? h('a', { class: 'btn', href: `#/scan/${side}` }, '↺ ', t('rescan')) : null);
+  }
+  screen(stepper(2), h('h1', {}, `${t('resultTitle')} · ${t(side === 'L' ? 'left' : 'right')}`),
+    qcard, vdiv,
+    h('div', { class: 'card summary' }, h('div', { class: 'big' }, fmtSize(m.length)), h('p', { class: 'muted' }, `${mm(m.length)} · ${t('ballWidth')} ${mm(m.ballWidth)} · ${t('instepHeight')} ${mm(m.instepHeight)}`)),
     (est.heelWidth || est.archHeight || est.dorsal) ? h('div', { class: 'card note' }, h('p', {}, t('estimatedNote')), est.heelWidth ? h('p', { class: 'small' }, t('heelTip')) : null, est.archHeight ? h('p', { class: 'small' }, t('archTip')) : null) : null,
-    h('div', { class: 'row wrap' }, h('a', { class: 'btn primary', href: '#/design' }, t('design')), h('a', { class: 'btn', href: '#/profile' }, t('back'))));
+    h('div', { class: 'actions' }, h('a', { class: 'btn primary big-btn', href: '#/pick', id: 'foot-next' }, t('looksRight'), ' →')),
+    h('details', { class: 'card', id: 'measure-details' }, h('summary', {}, '✏️ ', t('fixNumbers')), form),
+    h('p', { class: 'row wrap' }, h('a', { class: 'btn ghost', href: `#/scan/${side}` }, '↺ ', t('rescan')), h('a', { class: 'btn ghost', href: '#/profile' }, '← ', t('back'))));
   runJob('footMesh', { foot: f, side }).then((r) => { if (!r.ok || !document.body.contains(vdiv)) return; viewer = createViewer(vdiv); cleanup.push(() => viewer.dispose()); viewer.set([{ ...r.mesh, color: 0xe2b59a }]); });
 }
 
-// ---------- design ----------
-function design() {
-  const p = store.active(); if (!p) return go('#/');
-  const d = p.design = p.design || { type: 'sneaker' }; let side = d.side || (p.feet.R ? 'R' : 'L');
-  if (!p.feet.L && !p.feet.R) { screen(h('h1', {}, t('design')), h('p', {}, t('noFoot')), h('a', { class: 'btn primary', href: '#/profile' }, t('back'))); return; }
-  const saveD = () => { store.save(); };
-  const typeRow = h('div', { class: 'chips', role: 'radiogroup' }, ...Object.entries(SHOE_TYPES).map(([k, T]) => h('button', { class: d.type === k ? 'chip on' : 'chip', 'aria-pressed': d.type === k, onclick: () => { p.design = { type: k, side }; saveD(); design(); } }, T.name[lang()] || T.name.en)));
-  const presets = PRESETS.filter((x) => x.type === d.type);
-  const presetGrid = h('div', { class: 'presets' }, ...presets.map((x) => h('button', { class: d.preset === x.id ? 'preset on' : 'preset', onclick: () => { p.design = { ...x, side, preset: x.id }; delete p.design.id; delete p.design.name; saveD(); design(); } }, h('img', { src: `/thumbs/${x.id}.png`, alt: x.name, loading: 'lazy', width: 160, height: 120 }), h('span', {}, x.name))));
-  const remix = h('button', { class: 'btn', id: 'remix', onclick: () => { const seed = Math.floor(Math.random() * 1e6); p.design = { ...randomDesign(d.type, seed), side, remixSeed: seed }; saveD(); design(); } }, '🎲 ', t('remix'));
-  const seedIn = h('input', { type: 'number', value: d.remixSeed ?? '', placeholder: t('seed'), 'aria-label': t('seed'), style: 'width:7em', onchange: (e) => { const s = +e.target.value; if (s >= 0) { p.design = { ...randomDesign(d.type, s), side, remixSeed: s }; saveD(); design(); } } });
-  const T = SHOE_TYPES[d.type], val = (k) => d[k] ?? T.defaults[k];
-  const sel = (k, opts) => h('label', { class: 'field' }, t(`o_${k}`), h('select', { onchange: (e) => { d[k] = e.target.value; d.preset = null; saveD(); } }, ...opts.map((o) => h('option', { value: o, selected: val(k) === o }, STR[lang()][`v_${o}`] || o))));
-  const rng_ = (k, a, b, s) => h('label', { class: 'field' }, `${t(`o_${k}`)}: `, h('output', {}, val(k)), h('input', { type: 'range', min: a, max: b, step: s, value: val(k), oninput: (e) => { d[k] = +e.target.value; e.target.previousSibling.textContent = e.target.value; d.preset = null; saveD(); } }));
-  const opts = h('div', { class: 'card opts' }, sel('fit', OPTIONS.fit), rng_('toeRoom', 4, 16, 0.5), rng_('soleThickness', 6, 24, 0.5), rng_('heelDrop', 0, 16, 1), sel('cushioning', OPTIONS.cushioning), sel('upperPattern', OPTIONS.upperPattern), sel('tread', OPTIONS.tread), sel('silhouette', OPTIONS.silhouette), sel('heel', OPTIONS.heel),
-    T.upper === 'straps' ? sel('straps', OPTIONS.straps) : sel('toeCap', OPTIONS.toeCap), T.upper === 'straps' ? null : sel('collar', OPTIONS.collar), sel('lattice', OPTIONS.lattice), T.upper === 'straps' ? null : sel('roof', OPTIONS.roof));
-  const sideSel = h('div', { class: 'chips' }, ...['L', 'R'].map((s) => h('button', { class: side === s ? 'chip on' : 'chip', disabled: !p.feet[s], onclick: () => { d.side = s; saveD(); design(); } }, t(s))));
-  const out = h('div', { id: 'build-out' });
-  const buildBtn = h('button', { class: 'primary', id: 'build', onclick: () => buildNow(p, side, d, out) }, '⚙️ ', t('build'));
-  screen(h('h1', {}, t('design')), h('h3', {}, t('types')), typeRow, h('h3', {}, t('presets')), presetGrid, h('div', { class: 'row' }, remix, seedIn), h('details', { class: 'card', open: true }, h('summary', {}, t('options')), opts), h('h3', {}, t('chooseFoot')), sideSel, buildBtn, out);
+// ---------- pick (gallery) -> customize -> make ----------
+let lastBuild = null; // { key, r, side, type, imported } — in memory only (derived meshes/files, no media)
+let pickFilter = null;
+const designKey = (p, side) => JSON.stringify([side, p.design, p.adjust[side] || {}, p.feet[side] && p.feet[side].length]);
+const typeName = (k) => (SHOE_TYPES[k].name[lang()] || SHOE_TYPES[k].name.en);
+function needFoot(p, title) { if (p.feet.L || p.feet.R) return false; screen(stepper(3), h('h1', {}, title), h('p', {}, t('noFoot')), h('a', { class: 'btn primary big-btn', href: '#/profile' }, t('back'))); return true; }
+function sideOf(p) { const d = p.design || {}; return d.side && p.feet[d.side] ? d.side : p.feet.R ? 'R' : 'L'; }
+
+function pick() {
+  const p = store.active(); if (!p) return go('#/'); if (needFoot(p, t('pickTitle'))) return;
+  const side = sideOf(p), cur = p.design || {};
+  const f = pickFilter || null;
+  const filt = h('div', { class: 'chips filter', role: 'tablist' }, h('button', { class: !f ? 'chip on' : 'chip', 'aria-pressed': !f, onclick: () => { pickFilter = null; pick(); } }, t('all')),
+    ...Object.keys(SHOE_TYPES).map((k) => h('button', { class: f === k ? 'chip on' : 'chip', 'aria-pressed': f === k, onclick: () => { pickFilter = k; pick(); } }, typeName(k))));
+  const order = Object.keys(SHOE_TYPES), list = PRESETS.filter((x) => !f || x.type === f).sort((a, b) => order.indexOf(a.type) - order.indexOf(b.type));
+  const grid = h('div', { class: 'presets' }, ...list.map((x) => h('button', { class: cur.preset === x.id ? 'preset on' : 'preset', 'data-id': x.id, onclick: () => { p.design = { ...x, side, preset: x.id }; delete p.design.id; delete p.design.name; store.save(); go('#/custom'); } },
+    h('img', { src: `/thumbs/${x.id}.png`, alt: x.name, loading: 'lazy', width: 160, height: 120 }), h('span', { class: 'pname' }, x.name), h('span', { class: 'ptype muted small' }, typeName(x.type)))));
+  screen(stepper(3), h('h1', {}, t('pickTitle')), h('p', { class: 'muted' }, t('pickSub')), filt, grid,
+    h('h2', {}, '✨ Dude'),
+    h('div', { class: 'grid2' },
+      h('a', { class: 'card method', href: '#/dude', id: 'go-dude' }, h('span', { class: 'ico' }, '🤝'), h('span', {}, h('b', {}, t('dudeCard')), h('br'), h('span', { class: 'muted small' }, t('dudeCardSub')))),
+      h('a', { class: 'card method', href: '#/import-design', id: 'go-import' }, h('span', { class: 'ico' }, '📥'), h('span', {}, h('b', {}, t('importCard')), h('br'), h('span', { class: 'muted small' }, t('importCardSub'))))));
 }
-async function buildNow(p, side, d, out) {
+
+function custom() {
+  const p = store.active(); if (!p) return go('#/'); if (needFoot(p, t('customTitle'))) return;
+  if (!p.design || !SHOE_TYPES[p.design.type]) { p.design = { type: 'sneaker', preset: 'daily-sneaker', side: sideOf(p) }; store.save(); }
+  const d = p.design; let side = sideOf(p); d.side = side;
+  const T = SHOE_TYPES[d.type], val = (k) => d[k] ?? T.defaults[k];
+  const preset = PRESETS.find((x) => x.id === d.preset);
+  const changed = () => { d.preset = null; store.save(); title.textContent = `${typeName(d.type)} · ${t('remix')}`; };
+  const chipSel = (k, opts) => h('div', { class: 'field' }, h('span', {}, t(`o_${k}`)), h('div', { class: 'chips' }, ...opts.map((o) => h('button', { class: val(k) === o ? 'chip on' : 'chip', 'aria-pressed': val(k) === o, onclick: (e) => { d[k] = o; changed(); for (const b of e.target.parentNode.children) b.classList.toggle('on', b === e.target); } }, STR[lang()][`v_${o}`] || o))));
+  const sel = (k, opts) => h('label', { class: 'field' }, t(`o_${k}`), h('select', { onchange: (e) => { d[k] = e.target.value; changed(); } }, ...opts.map((o) => h('option', { value: o, selected: val(k) === o }, STR[lang()][`v_${o}`] || o))));
+  const rng_ = (k, a, b, s) => h('label', { class: 'field' }, h('span', {}, `${t(`o_${k}`)}: `, h('output', {}, val(k))), h('input', { type: 'range', min: a, max: b, step: s, value: val(k), oninput: (e) => { d[k] = +e.target.value; e.target.parentNode.querySelector('output').textContent = e.target.value; changed(); } }));
+  const title = h('span', {}, preset ? `${preset.name} · ${typeName(d.type)}` : d.dudeName ? `🤝 ${d.dudeName}` : `${typeName(d.type)} · ${t('remix')}`);
+  const basics = h('div', { class: 'card opts' }, chipSel('fit', OPTIONS.fit), chipSel('cushioning', OPTIONS.cushioning), rng_('toeRoom', 4, 16, 0.5), rng_('soleThickness', 6, 24, 0.5));
+  const adv = h('details', { class: 'card', id: 'advanced' }, h('summary', {}, '⚙️ ', t('advanced')), h('div', { class: 'opts' }, rng_('heelDrop', 0, 16, 1), sel('upperPattern', OPTIONS.upperPattern), sel('tread', OPTIONS.tread), sel('silhouette', OPTIONS.silhouette), sel('heel', OPTIONS.heel),
+    T.upper === 'straps' ? sel('straps', OPTIONS.straps) : sel('toeCap', OPTIONS.toeCap), T.upper === 'straps' ? null : sel('collar', OPTIONS.collar), sel('lattice', OPTIONS.lattice), T.upper === 'straps' ? null : sel('roof', OPTIONS.roof),
+    h('label', { class: 'field' }, t('seed'), h('input', { type: 'number', value: d.remixSeed ?? '', placeholder: t('seed'), 'aria-label': t('seed'), onchange: (e) => { const s = +e.target.value; if (s >= 0) { p.design = { ...randomDesign(d.type, s), side, remixSeed: s }; store.save(); custom(); } } }))));
+  const sideSel = p.feet.L && p.feet.R ? h('div', { class: 'field' }, h('span', {}, t('chooseFoot')), h('div', { class: 'chips' }, ...['L', 'R'].map((s) => h('button', { class: side === s ? 'chip on' : 'chip', onclick: () => { d.side = s; store.save(); custom(); } }, t(s))))) : null;
+  const remix = h('button', { class: 'btn', id: 'remix', onclick: () => { const seed = Math.floor(Math.random() * 1e6); p.design = { ...randomDesign(d.type, seed), side, remixSeed: seed }; store.save(); custom(); } }, '🎲 ', t('surprise'));
+  const buildBtn = h('button', { class: 'primary big-btn', id: 'build', onclick: () => buildNow(p, side, p.design) }, '⚙️ ', t('makeIt'));
+  screen(stepper(4), h('h1', {}, t('customTitle')),
+    h('div', { class: 'card chosen' }, preset ? h('img', { src: `/thumbs/${preset.id}.png`, alt: '', width: 120, height: 90 }) : h('span', { class: 'ico' }, d.dudeName ? '🤝' : '🎲'), h('div', {}, h('b', {}, title), h('br'), h('a', { href: '#/pick', class: 'small' }, '← ', t('pickTitle')))),
+    sideSel, h('h2', {}, t('basics')), basics, adv, h('div', { class: 'row wrap' }, remix), h('div', { class: 'actions sticky' }, buildBtn));
+}
+
+async function buildNow(p, side, d) {
   const foot = p.feet[side]; if (!foot) return toast(t('noFoot'));
-  const b = busy(t('building'));
-  const { side: _s, preset: _p, remixSeed: _r, ...designClean } = d;
-  const r = await runJob('build', { foot, design: designClean, adjust: p.adjust[side] || {}, side, withModifiers: true, name: `footfit_${d.type}_${side}` }, [], (pp) => b.set(`${t('building')} ${pp.stage || ''}`));
+  const b = busy(t('stage.start')); b.stage('start');
+  const { side: _s, preset: _p, remixSeed: _r, dudeName: _dn, ...designClean } = d;
+  const r = await runJob('build', { foot, design: designClean, adjust: p.adjust[side] || {}, side, withModifiers: true, name: `footfit_${d.type}_${side}` }, [], (pp) => b.stage(pp.stage || 'start'));
   b.done();
-  if (!r.ok) { out.replaceChildren(h('div', { class: 'card error' }, r.reason)); return; }
-  showBuild(out, r, side, d.type);
+  if (!r.ok) { toast(r.reason); return; }
+  lastBuild = { key: designKey(p, side), r, side, type: d.type, name: d.dudeName || null };
+  if (location.hash === '#/make') make(); else go('#/make');
+}
+function make() {
+  const p = store.active(); if (!p) return go('#/');
+  if (!lastBuild) { screen(stepper(5), h('h1', {}, t('s5')), h('p', { class: 'muted' }, t('nothingBuilt')), h('div', { class: 'actions' }, h('a', { class: 'btn primary big-btn', href: '#/custom' }, t('customTitle')))); return; }
+  const out = h('div', { id: 'build-out' });
+  const stale = !lastBuild.imported && lastBuild.key !== designKey(p, lastBuild.side);
+  screen(stepper(5), h('h1', {}, `${lastBuild.name ? '🤝 ' + lastBuild.name : typeName(lastBuild.type)} · ${t(lastBuild.side)}`),
+    stale ? h('div', { class: 'card note' }, t('stale'), ' ', h('button', { class: 'btn small', onclick: () => buildNow(p, sideOf(p), p.design) }, '⚙️ ', t('makeIt'))) : null, out);
+  showBuild(out, lastBuild.r, lastBuild.side, lastBuild.type, lastBuild.imported);
 }
 function clearanceTable(stats) {
   const zs = ['toe', 'ball', 'instep', 'arch', 'heel', 'ankle', 'sole'].filter((z) => stats[z]);
   return h('table', { class: 'clear', id: 'clearance-table' }, h('thead', {}, h('tr', {}, h('th', {}, 'Zone'), h('th', {}, 'min'), h('th', {}, 'Ø'), h('th', {}, 'max'))), h('tbody', {}, ...zs.map((z) => { const s = stats[z]; return h('tr', { class: s.min < -1 ? 'bad' : s.min < 0 ? 'warnr' : '' }, h('th', {}, t(`zone.${z}`)), h('td', {}, s.min.toFixed(1)), h('td', {}, s.mean.toFixed(1)), h('td', {}, s.max.toFixed(1))); })));
 }
 function legend() { const g = h('div', { class: 'legend' }); for (const v of [-2, -1, 0, 1, 2, 4, 6]) { const c = clearanceColor(v).map((x) => Math.round(x * 255)); g.append(h('span', { style: `background:rgb(${c.join(',')})` }, v)); } return g; }
-function showBuild(out, r, side, type) {
+function showBuild(out, r, side, type, imported = false) {
   const v = r.validation, vshoe = h('div', { class: 'viewer', id: 'shoe-viewer' }), vclear = h('div', { class: 'viewer', id: 'clear-viewer' });
   const files = r.files, name = `footfit_${type}_${side}`;
-  const dl = (label, bytes, ext, mime) => bytes ? h('button', { class: 'btn', onclick: () => download(`${name}.${ext}`, new Blob([bytes], { type: mime })) }, '⬇ ', label) : null;
+  const dl = (label, bytes, ext, mime, pri) => bytes ? h('button', { class: pri ? 'btn primary' : 'btn', onclick: () => download(`${name}.${ext}`, new Blob([bytes], { type: mime })) }, '⬇ ', label) : null;
   const grams = (v.volumeCm3 * 1.2 * 0.55).toFixed(0); // TPU 1.2 g/cm3, ~45 % lighter when foamed (Roamr Air at ~230 C)
+  const good = v.nonManifoldEdges === 0 && v.solids === 1 && v.placement.fits && (v.selfIntersections === null || v.selfIntersections === 0);
   out.replaceChildren(
-    h('h2', {}, t('validation')),
-    h('ul', { class: 'card checks', id: 'validation' }, h('li', { class: v.nonManifoldEdges === 0 && v.solids === 1 ? 'ok' : 'bad' }, `${t('manifold')}: ${v.nonManifoldEdges === 0 && v.solids === 1 ? '✓' : '✗'} (${v.solids} solid, ${v.nonManifoldEdges} open edges)`), h('li', { class: v.selfIntersections === 0 ? 'ok' : 'bad' }, `${t('selfInt')}: ${v.selfIntersections}`), h('li', { class: v.placement.fits ? 'ok' : 'bad' }, `${t('fitsBed')}: ${v.placement.fits ? '✓' : '✗'} (${v.placement.deg}°, ${v.placement.margin.toFixed(0)} mm)`), h('li', {}, `${t('volume')}: ${v.volumeCm3} cm³ · ${t('weight')}: ~${grams} g`), h('li', {}, `${t('overhang')}: ${v.overhang ? v.overhang.overhangCm2.toFixed(1) : '–'} cm²`)),
+    h('div', { class: `card status ${good ? 'ok' : 'error'}` }, h('b', {}, good ? `✓ ${t('readyPrint')}` : `⚠ ${t('notReady')}`), h('span', { class: 'muted small' }, `~${grams} g Roamr TPU Air · ${v.volumeCm3} cm³`)),
     vshoe,
-    h('h2', {}, t('downloads')), h('div', { class: 'row wrap', id: 'downloads' }, dl(t('dl3mf'), files['3mf'], '3mf', 'model/3mf'), dl(t('dlStl'), files.stl, 'stl', 'model/stl'), dl(t('dlZones'), files.zones, 'zones.3mf', 'model/3mf')),
-    r.clearance ? h('div', {}, h('h2', {}, t('clearance')), h('p', { class: 'muted' }, t('clearanceSub')), vclear, legend(), clearanceTable(r.clearance.stats), h('p', { class: 'muted small' }, `toe tip ${r.clearance.toeTip.toFixed(1)} mm · heel ${r.clearance.heelBack.toFixed(1)} mm`)) : null,
-    h('p', {}, h('a', { href: '#/print' }, t('printGuide'), ' →')));
-  const s1 = createViewer(vshoe); cleanup.push(() => s1.dispose()); s1.set([{ ...r.mesh, color: 0x5c9e94 }]);
+    h('div', { class: 'row wrap actions', id: 'downloads' }, dl(t('dl3mf'), files['3mf'], '3mf', 'model/3mf', true), dl(t('dlZones'), files.zones, 'zones.3mf', 'model/3mf'), dl(t('dlStl'), files.stl, 'stl', 'model/stl')),
+    r.clearance ? h('div', {}, h('h2', {}, t('clearance')), h('p', { class: 'muted small' }, t('clearanceSub'), r.clearance.approx ? ' ' + t('approxClear') : ''), vclear, legend(), clearanceTable(r.clearance.stats), r.clearance.toeTip !== undefined ? h('p', { class: 'muted small' }, `toe tip ${r.clearance.toeTip.toFixed(1)} mm · heel ${r.clearance.heelBack.toFixed(1)} mm`) : null) : h('p', { class: 'card note' }, t('approxClear'), ' –'),
+    h('h2', {}, t('nextSteps')), h('div', { class: 'card' }, h('p', {}, '📏 ', t('nextFit')), h('div', { class: 'row wrap' }, h('a', { class: 'btn', href: '#/fittest' }, t('fitTest')), h('a', { class: 'btn ghost', href: '#/print' }, t('printGuide'), ' →'))),
+    h('details', { class: 'card', open: !good }, h('summary', {}, t('techChecks')),
+      h('ul', { class: 'checks', id: 'validation' }, h('li', { class: v.nonManifoldEdges === 0 && v.solids === 1 ? 'ok' : 'bad' }, `${t('manifold')}: ${v.nonManifoldEdges === 0 && v.solids === 1 ? '✓' : '✗'} (${v.solids} solid, ${v.nonManifoldEdges} open edges)`), h('li', { class: !v.selfIntersections ? 'ok' : 'bad' }, `${t('selfInt')}: ${v.selfIntersections ?? '–'}`), h('li', { class: v.placement.fits ? 'ok' : 'bad' }, `${t('fitsBed')}: ${v.placement.fits ? '✓' : '✗'} (${v.placement.deg}°, ${v.placement.margin.toFixed(0)} mm)`), h('li', {}, `${t('volume')}: ${v.volumeCm3} cm³ · ${t('weight')}: ~${grams} g`), h('li', {}, `${t('overhang')}: ${v.overhang ? v.overhang.overhangCm2.toFixed(1) : '–'} cm²`))));
+  const s1 = createViewer(vshoe); cleanup.push(() => s1.dispose());
+  s1.set(imported && r.clearance ? [{ ...r.mesh, color: 0x5c9e94, opacity: 0.55 }, { ...r.footMesh, color: 0xe2b59a }] : [{ ...r.mesh, color: 0x5c9e94 }]);
   if (r.clearance) { const n = r.footMesh.pos.length / 3, vcol = new Float32Array(n * 3).fill(0.8); for (let i = 0; i < r.clearance.per.length; i++) vcol.set(clearanceColor(r.clearance.per[i]), i * 3); const s2 = createViewer(vclear); cleanup.push(() => s2.dispose()); s2.set([{ ...r.footMesh, vcol }]); }
 }
 function download(name, blob) { const url = URL.createObjectURL(blob); const a = h('a', { href: url, download: name }); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 4000); }
+
+// ---------- option B: Design with Dude ----------
+function dudePage() {
+  const p = store.active(); if (!p) return go('#/'); if (needFoot(p, t('dudeTitle'))) return;
+  const st = { type: (p.design && p.design.type) || 'sneaker', side: p.feet.L && p.feet.R ? 'both' : p.feet.R ? 'R' : 'L', withStyle: true };
+  const chips = (key, opts, label) => h('div', { class: 'field' }, h('span', {}, label), h('div', { class: 'chips' }, ...opts.map(([v, l, dis]) => h('button', { class: st[key] === v ? 'chip on' : 'chip', disabled: !!dis, onclick: (e) => { st[key] = v; for (const b of e.target.parentNode.children) b.classList.toggle('on', b === e.target); } }, l))));
+  const wishes = h('textarea', { id: 'dude-wishes', rows: 4, maxlength: 4000, placeholder: t('wishesPh'), 'aria-label': t('wishes') });
+  const cb = h('input', { type: 'checkbox', checked: true, onchange: (e) => { st.withStyle = e.target.checked; } });
+  const done = h('p', { class: 'card ok', hidden: true, id: 'brief-done' }, '✓ ', t('briefDone'));
+  const btn = h('button', { class: 'primary big-btn', id: 'dude-brief', onclick: () => {
+    try {
+      const style = st.withStyle && p.design && p.design.type === st.type ? p.design : {};
+      const brief = makeBrief(p, { type: st.type, style, wishes: wishes.value, side: st.side, unit: store.state().unit || 'EU', lang: lang() });
+      download('footfit-brief.json', new Blob([JSON.stringify(brief, null, 1)], { type: 'application/json' })); done.hidden = false;
+    } catch (e) { toast(String(e.message)); }
+  } }, '⬇ ', t('dlBrief'));
+  screen(stepper(3), h('h1', {}, '🤝 ', t('dudeTitle')),
+    h('div', { class: 'card prose' }, h('p', {}, t('dudeIntro')), h('ul', {}, h('li', {}, t('dudeA')), h('li', {}, t('dudeB'))), h('p', { class: 'small muted' }, t('dudeHonest'))),
+    chips('type', Object.keys(SHOE_TYPES).map((k) => [k, typeName(k)]), t('types')),
+    chips('side', [['L', t('L'), !p.feet.L], ['R', t('R'), !p.feet.R], ['both', t('both'), !(p.feet.L && p.feet.R)]], t('whichFoot')),
+    h('label', { class: 'field' }, t('wishes'), wishes), h('label', { class: 'row small' }, cb, ' ', t('includeStyle')),
+    h('div', { class: 'card privacy', id: 'brief-privacy' }, '🔒 ', t('briefPrivacy')),
+    h('details', { class: 'card small' }, h('summary', {}, t('inside')), h('ul', {}, ...['feet (foot model numbers)', 'measurements L/R', 'adjust (fit-test corrections)', 'feedback per zone', 'request: type, side, style, wishes', 'units, app version'].map((x) => h('li', {}, x)))),
+    h('div', { class: 'actions' }, btn), done,
+    h('p', {}, h('a', { href: '#/import-design' }, '📥 ', t('importCard'), ' →')));
+}
+function importDesign() {
+  const p = store.active(); if (!p) return go('#/'); if (needFoot(p, t('importTitle'))) return;
+  let side = sideOf(p);
+  const sideSel = p.feet.L && p.feet.R ? h('div', { class: 'field' }, h('span', {}, t('chooseFoot')), h('div', { class: 'chips' }, ...['L', 'R'].map((s) => h('button', { class: side === s ? 'chip on' : 'chip', onclick: (e) => { side = s; for (const b of e.target.parentNode.children) b.classList.toggle('on', b === e.target); } }, t(s))))) : null;
+  const err = h('div', { class: 'card error', hidden: true, id: 'import-error' });
+  const fail = (m) => { const r2 = STR[lang()].reasons2 || {}; err.textContent = r2[m] || m; err.hidden = false; };
+  const inp = h('input', { type: 'file', accept: '.json,.3mf,.stl', id: 'design-file', class: 'file', onchange: async (e) => {
+    const f = e.target.files[0]; e.target.value = ''; if (!f) return; err.hidden = true;
+    try {
+      if (/\.json$/i.test(f.name)) {
+        const df = parseDesignFile(await f.text()); const s = df.side && p.feet[df.side] ? df.side : side;
+        p.design = { ...df.design, side: s, preset: null, dudeName: String(df.name || 'Dude design').slice(0, 60) }; store.save();
+        return buildNow(p, s, p.design);
+      }
+      const b = busy(t('stage.validate')); let bytes = await f.arrayBuffer();
+      const r = await runJob('importShoe', { name: f.name, bytes, foot: p.feet[side], side }, [bytes], (pp) => b.stage(pp.stage)); bytes = null; b.done();
+      if (!r.ok) return fail(r.reason);
+      lastBuild = { imported: true, r, side, type: 'import', name: f.name.replace(/\.(3mf|stl)$/i, '').slice(0, 60) }; go('#/make');
+    } catch (ex) { fail(String(ex.message)); }
+  } });
+  screen(stepper(3), h('h1', {}, '📥 ', t('importTitle')), h('p', { class: 'muted' }, t('importSub')), sideSel,
+    h('div', { class: 'actions' }, h('label', { class: 'btn primary big-btn file-label' }, '📂 ', t('chooseFile'), inp)), err,
+    h('p', {}, h('a', { href: '#/dude' }, '🤝 ', t('dudeCard'), ' →')));
+}
 
 // ---------- fit test + feedback ----------
 function fittest() {
@@ -326,7 +473,7 @@ function fittest() {
   const out = h('div'); const fb = {}; let strength = 1;
   const fbRows = Object.keys(FEEDBACK_ZONES).map((z) => h('div', { class: 'fbrow' }, h('span', {}, t(`fb.${z}`)), h('div', { class: 'chips' }, ...['tight', 'ok', 'loose'].map((v) => h('button', { class: v === 'ok' ? 'chip on' : 'chip', 'data-z': z, 'data-v': v, onclick: (e) => { fb[z] = v; for (const b of e.target.parentNode.children) b.classList.toggle('on', b === e.target); } }, t(v))))));
   const hist = p.revisions.filter((r) => r.side === side);
-  screen(h('h1', {}, t('fitTest')), h('div', { class: 'chips' }, ...['L', 'R'].map((s) => h('button', { class: side === s ? 'chip on' : 'chip', disabled: !p.feet[s], onclick: () => { p.design = { ...(p.design || {}), side: s }; store.save(); fittest(); } }, t(s)))),
+  screen(stepper(5), h('h1', {}, t('fitTest')), h('div', { class: 'chips' }, ...['L', 'R'].map((s) => h('button', { class: side === s ? 'chip on' : 'chip', disabled: !p.feet[s], onclick: () => { p.design = { ...(p.design || {}), side: s }; store.save(); fittest(); } }, t(s)))),
     h('div', { class: 'card' }, h('p', {}, t('fitTestSub')), h('p', { class: 'note' }, '⚠️ ', t('fitTestNote')), h('button', { class: 'primary', id: 'make-fittest', onclick: async () => {
       const b = busy(t('building')); const r = await runJob('fittest', { foot: p.feet[side], design: { toeRoom: p.design?.toeRoom ?? 10 }, adjust: p.adjust[side] || {}, side, name: `footfit_fittest_${side}` }); b.done();
       if (!r.ok) return out.replaceChildren(h('div', { class: 'card error' }, r.reason));
@@ -345,8 +492,8 @@ function privacyPage() {
   screen(h('h1', {}, t('privacyPage')), h('div', { class: 'card prose' },
     h('p', {}, t('privacyNotice')),
     h('h3', {}, de ? 'Was technisch passiert' : 'What happens technically'),
-    h('ul', {}, ...(de ? ['Fotos/Videos werden im Browser dekodiert und in einem Web Worker vermessen, der danach beendet wird.', 'Objekt-URLs werden widerrufen, Canvas-Flächen geleert, Kamera-Spuren gestoppt.', 'Gespeichert (localStorage) werden nur Zahlen: Fussmodell, Masse, Designs, Rückmeldungen.', 'Keine Medien in IndexedDB, Cache, OPFS oder localStorage. Keine Analyse-Tools, keine Cookies, kein Logging.', 'Der Server liefert nur statische Dateien aus und lehnt jede Upload-Anfrage ab (nur GET/HEAD). Die Content-Security-Policy erlaubt Verbindungen nur zur eigenen Adresse.', 'Der Betreiber hat technisch keine Möglichkeit, deine Fotos oder Videos zu sehen.']
-      : ['Photos/videos are decoded in the browser and measured in a Web Worker that is terminated afterwards.', 'Object URLs are revoked, canvases cleared, camera tracks stopped.', 'Only numbers are saved (localStorage): foot model, measurements, designs, feedback.', 'No media in IndexedDB, Cache, OPFS or localStorage. No analytics, no cookies, no logging.', 'The server only serves static files and rejects any upload request (GET/HEAD only). The Content-Security-Policy only allows connections to its own origin.', 'The operator has no technical way to see your photos or videos.']).map((x) => h('li', {}, x))),
+    h('ul', {}, ...(de ? ['Fotos/Videos werden im Browser dekodiert und in einem Web Worker vermessen, der danach beendet wird.', 'Objekt-URLs werden widerrufen, Canvas-Flächen geleert, Kamera-Spuren gestoppt.', 'Gespeichert (localStorage) werden nur Zahlen: Fussmodell, Masse, Designs, Rückmeldungen.', 'Keine Medien in IndexedDB, Cache, OPFS oder localStorage. Keine Analyse-Tools, keine Cookies, kein Logging.', 'Der Server liefert nur statische Dateien aus und lehnt jede Upload-Anfrage ab (nur GET/HEAD). Die Content-Security-Policy erlaubt Verbindungen nur zur eigenen Adresse.', 'Der Betreiber hat technisch keine Möglichkeit, deine Fotos oder Videos zu sehen.', '«Dude gestalten lassen» erzeugt eine Datei (footfit-brief.json) nur mit Zahlen — ohne Fotos, Videos oder Videobilder. Sie wird nur heruntergeladen; du entscheidest, ob du sie jemandem schickst.']
+      : ['Photos/videos are decoded in the browser and measured in a Web Worker that is terminated afterwards.', 'Object URLs are revoked, canvases cleared, camera tracks stopped.', 'Only numbers are saved (localStorage): foot model, measurements, designs, feedback.', 'No media in IndexedDB, Cache, OPFS or localStorage. No analytics, no cookies, no logging.', 'The server only serves static files and rejects any upload request (GET/HEAD only). The Content-Security-Policy only allows connections to its own origin.', 'The operator has no technical way to see your photos or videos.', '"Let Dude design it" creates a file (footfit-brief.json) with numbers only — no photos, videos or video frames. It is only downloaded; you decide whether to send it to anyone.']).map((x) => h('li', {}, x))),
     h('h3', {}, de ? 'Deine Daten' : 'Your data'), h('p', {}, de ? 'Du kannst Profile als JSON exportieren/importieren und jederzeit alles löschen.' : 'You can export/import profiles as JSON and delete everything at any time.'),
     h('button', { class: 'btn danger', id: 'delete-all', onclick: async () => { if (!confirm(t('deleteAllConfirm'))) return; releaseAll(); await store.deleteAll(); toast(t('deleted')); go('#/'); render(); } }, '🗑 ', t('deleteAll'))));
 }
@@ -390,7 +537,7 @@ function render() {
   const st = store.state(); setLang(st.lang || ((navigator.language || 'en').toLowerCase().startsWith('de') ? 'de' : 'en'));
   const [, route, arg] = (location.hash || '#/').split('/');
   if (route !== 'scan') releaseAll();
-  const r = { '': home, profile, design, fittest, privacy: privacyPage, print: printPage, accuracy: accuracyPage, scan: () => scan(arg === 'L' ? 'L' : 'R'), foot: () => footView(arg === 'L' ? 'L' : 'R') }[route] || home;
+  const r = { '': home, profile, design: pick, pick, custom, make, dude: dudePage, 'import-design': importDesign, fittest, privacy: privacyPage, print: printPage, accuracy: accuracyPage, scan: () => scan(arg === 'L' ? 'L' : 'R'), foot: () => footView(arg === 'L' ? 'L' : 'R') }[route] || home;
   r();
 }
 window.addEventListener('hashchange', render);

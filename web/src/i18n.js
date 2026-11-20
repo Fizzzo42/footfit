@@ -106,3 +106,53 @@ let LANG = 'en';
 export const setLang = (l) => { LANG = STR[l] ? l : 'en'; document.documentElement.lang = LANG; };
 export const lang = () => LANG;
 export function t(key) { const v = key.split('.').reduce((o, k) => (o ? o[k] : undefined), STR[LANG]); if (v !== undefined) return v; const e = key.split('.').reduce((o, k) => (o ? o[k] : undefined), STR.en); return e !== undefined ? e : key; }
+
+// ---- v1.1: wizard, guidance, Dude option ----
+Object.assign(STR.en, {
+  s1: 'Scan', s2: 'Check foot', s3: 'Pick a shoe', s4: 'Customize', s5: 'Print', progress: 'Progress',
+  privacyLine: 'stays on this device', next: 'Next', continuePick: 'Continue: pick a shoe', measureFoot: 'Measure', bothDone: 'Both feet measured.',
+  oneFootHint: 'Tip: measure both feet — they are rarely identical. Or mirror the measured one.',
+  howTo: 'How to (30 seconds)', step1Top: 'Film from above', step2Side: 'Film from the side',
+  ready: 'ready', notYet: 'not yet', retakeT: "Let's try that again", retakeTips: 'Quick fixes',
+  tips: { 'paper-cut-off': ['Step back a little so all 4 corners of the sheet are visible.', 'Hold the phone over the middle of the sheet.'], 'no-paper': ['Use a plain white sheet on a darker floor (no white tiles).', 'Turn on more light, avoid strong shadows.'], 'foot-not-found': ['Put your whole foot on the sheet, heel touching the wall.', 'Bare foot or thin dark sock works best.'], generic: ['Move the phone slowly, more light helps.', 'Keep the sheet and foot fully in view.', 'Try the photo method instead (2 photos).'] },
+  quality: 'Scan quality', qFrames: (n, m) => `Sheet and foot found in ${n} of ${m} frames`, qGood: 'Good scan', qOk: 'Usable scan', qLow: 'Weak scan — a retake is recommended',
+  looksRight: 'Looks right — pick a shoe', fixNumbers: 'Fix a measurement', saveChanges: 'Save changes',
+  all: 'All', pickTitle: 'Pick a shoe', pickSub: 'Tap a style. You can change everything in the next step.',
+  customTitle: 'Customize', basics: 'Basics', advanced: 'Advanced options', surprise: 'Surprise me', makeIt: 'Make my shoe',
+  stale: 'You changed the design — make it again to update the files.', nothingBuilt: 'Nothing made yet.', readyPrint: 'Ready to print', notReady: 'Check the issues below',
+  nextSteps: 'Next steps', nextFit: 'First time? Print the 45-minute PLA fit test and tell us how it fits.', techChecks: 'Technical checks', approxClear: 'Approximate (measured against the imported mesh).',
+  stage: { start: 'Starting…', geometry: 'Loading geometry engine…', last: 'Shaping the last around your foot…', outer: 'Shaping the outside…', sole: 'Building the sole…', gyroid: 'Growing the gyroid cushioning…', lattice: 'Cushioning lattice…', upper: 'Upper and pattern…', booleans: 'Putting it all together…', validate: 'Checking printability…', export: 'Preparing your print files…', clearance: 'Measuring clearance…' },
+  dudeCard: 'Let Dude design it', dudeCardSub: 'Send a brief to Dude in chat and get a premium design back.', importCard: 'Import design from Dude', importCardSub: 'Load a .footfit-design.json, 3MF or STL.',
+  dudeTitle: 'Let Dude design it', dudeIntro: 'Two ways to get your shoe:', dudeA: 'A · Design it here — instant, from the styles in this app.', dudeB: 'B · Let Dude design it — export a brief, send it to Dude (your Grok Bot) in chat. Dude builds a premium version (gyroid midsole pods with side windows, sculpted heel counter, toe rand, zoned 3MF) and sends the files back.',
+  dudeHonest: 'Both use the same fit engine, so fit is identical. B is about styling and structure, not a better fit. Nothing is sent automatically — you download the brief and decide.',
+  wishes: 'Your wishes (free text)', wishesPh: 'e.g. everyday city sneaker, breathable, a bit softer at the heel', whichFoot: 'Which foot', includeStyle: 'Start from my current style',
+  briefPrivacy: 'The file contains only numbers: your foot model, measurements, fit adjustments and fit-test feedback. No photos, no videos, no video frames.',
+  inside: "What's inside", dlBrief: 'Download footfit-brief.json', briefDone: 'Saved. Now send footfit-brief.json to Dude in chat — say what you would like.',
+  importTitle: 'Import design from Dude', importSub: 'Choose the file Dude sent you. A .footfit-design.json is rebuilt on your stored foot (exact clearance map); a 3MF/STL is shown on your foot with an approximate clearance check.', chooseFile: 'Choose file',
+  reasons2: { 'wrong-side': 'This design is for the other foot — switch the foot above.', 'not a footfit-design.json': 'This is not a FootFit design file.', 'unsupported-file': 'Use .footfit-design.json, .3mf or .stl.' },
+  q: { ok: 'Sheet found — hold steady', none: 'Show the whole white sheet', cut: 'Step back — all 4 corners in view', dark: 'Too dark — more light', blur: 'Hold still', wait: 'Checking camera…' },
+});
+Object.assign(STR.de, {
+  s1: 'Scannen', s2: 'Fuss prüfen', s3: 'Schuh wählen', s4: 'Anpassen', s5: 'Drucken', progress: 'Fortschritt',
+  privacyLine: 'bleibt auf diesem Gerät', next: 'Weiter', continuePick: 'Weiter: Schuh wählen', measureFoot: 'Messen', bothDone: 'Beide Füsse gemessen.',
+  oneFootHint: 'Tipp: Miss beide Füsse — sie sind selten gleich. Oder spiegle den gemessenen.',
+  howTo: 'So geht’s (30 Sekunden)', step1Top: 'Von oben filmen', step2Side: 'Von der Seite filmen',
+  ready: 'bereit', notYet: 'noch nicht', retakeT: 'Versuchen wir es nochmals', retakeTips: 'Schnelle Lösungen',
+  tips: { 'paper-cut-off': ['Etwas zurücktreten, damit alle 4 Ecken des Blatts sichtbar sind.', 'Handy über die Blattmitte halten.'], 'no-paper': ['Weisses Blatt auf dunklerem Boden (keine weissen Fliesen).', 'Mehr Licht, harte Schatten vermeiden.'], 'foot-not-found': ['Ganzen Fuss aufs Blatt, Ferse an der Wand.', 'Barfuss oder dünne dunkle Socke geht am besten.'], generic: ['Handy langsam bewegen, mehr Licht hilft.', 'Blatt und Fuss ganz im Bild behalten.', 'Alternativ die Foto-Methode (2 Fotos) probieren.'] },
+  quality: 'Scan-Qualität', qFrames: (n, m) => `Blatt und Fuss in ${n} von ${m} Bildern gefunden`, qGood: 'Guter Scan', qOk: 'Brauchbarer Scan', qLow: 'Schwacher Scan — neu aufnehmen empfohlen',
+  looksRight: 'Passt — Schuh wählen', fixNumbers: 'Mass korrigieren', saveChanges: 'Änderungen speichern',
+  all: 'Alle', pickTitle: 'Schuh wählen', pickSub: 'Tippe auf einen Stil. Im nächsten Schritt kannst du alles ändern.',
+  customTitle: 'Anpassen', basics: 'Grundlagen', advanced: 'Weitere Optionen', surprise: 'Überrasch mich', makeIt: 'Meinen Schuh erzeugen',
+  stale: 'Du hast das Design geändert — erzeuge es neu, um die Dateien zu aktualisieren.', nothingBuilt: 'Noch nichts erzeugt.', readyPrint: 'Druckbereit', notReady: 'Bitte die Hinweise unten prüfen',
+  nextSteps: 'Nächste Schritte', nextFit: 'Zum ersten Mal? Drucke den 45-Minuten-PLA-Passtest und sag uns, wie er sitzt.', techChecks: 'Technische Prüfungen', approxClear: 'Ungefähr (am importierten Netz gemessen).',
+  stage: { start: 'Starte…', geometry: 'Lade Geometrie-Engine…', last: 'Forme den Leisten um deinen Fuss…', outer: 'Forme die Aussenseite…', sole: 'Baue die Sohle…', gyroid: 'Erzeuge die Gyroid-Dämpfung…', lattice: 'Dämpfungsgitter…', upper: 'Schaft und Muster…', booleans: 'Setze alles zusammen…', validate: 'Prüfe Druckbarkeit…', export: 'Bereite Druckdateien vor…', clearance: 'Messe Freiraum…' },
+  dudeCard: 'Dude gestalten lassen', dudeCardSub: 'Schick Dude im Chat ein Briefing und erhalte ein Premium-Design zurück.', importCard: 'Design von Dude importieren', importCardSub: '.footfit-design.json, 3MF oder STL laden.',
+  dudeTitle: 'Dude gestalten lassen', dudeIntro: 'Zwei Wege zu deinem Schuh:', dudeA: 'A · Hier gestalten — sofort, mit den Stilen dieser App.', dudeB: 'B · Dude gestalten lassen — Briefing exportieren und Dude (deinem Grok Bot) im Chat schicken. Dude baut eine Premium-Version (Gyroid-Dämpfungszonen mit Seitenfenstern, modellierte Fersenkappe, Zehenschutz, zonierte 3MF) und schickt dir die Dateien zurück.',
+  dudeHonest: 'Beide nutzen dieselbe Passform-Berechnung, die Passform ist also gleich. Bei B geht es um Gestaltung und Struktur, nicht um eine bessere Passform. Nichts wird automatisch gesendet — du lädst das Briefing herunter und entscheidest.',
+  wishes: 'Deine Wünsche (Freitext)', wishesPh: 'z. B. Alltags-Sneaker für die Stadt, luftig, an der Ferse etwas weicher', whichFoot: 'Welcher Fuss', includeStyle: 'Von meinem aktuellen Stil ausgehen',
+  briefPrivacy: 'Die Datei enthält nur Zahlen: dein Fussmodell, Masse, Passform-Anpassungen und Passtest-Rückmeldungen. Keine Fotos, keine Videos, keine Videobilder.',
+  inside: 'Was drin ist', dlBrief: 'footfit-brief.json herunterladen', briefDone: 'Gespeichert. Schick footfit-brief.json jetzt Dude im Chat — und sag, was du dir wünschst.',
+  importTitle: 'Design von Dude importieren', importSub: 'Wähle die Datei, die Dude dir geschickt hat. Eine .footfit-design.json wird auf deinem gespeicherten Fuss neu erzeugt (exakte Freiraum-Karte); eine 3MF/STL wird auf deinem Fuss mit ungefährer Freiraum-Prüfung gezeigt.', chooseFile: 'Datei wählen',
+  reasons2: { 'wrong-side': 'Dieses Design ist für den anderen Fuss — oben den Fuss wechseln.', 'not a footfit-design.json': 'Das ist keine FootFit-Designdatei.', 'unsupported-file': '.footfit-design.json, .3mf oder .stl verwenden.' },
+  q: { ok: 'Blatt erkannt — ruhig halten', none: 'Ganzes weisses Blatt zeigen', cut: 'Zurücktreten — alle 4 Ecken ins Bild', dark: 'Zu dunkel — mehr Licht', blur: 'Ruhig halten', wait: 'Prüfe Kamera…' },
+});

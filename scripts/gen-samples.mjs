@@ -60,5 +60,9 @@ if (!only || only.includes('clearance')) for (const side of ['R']) {
   const m = { pos: lm.vertProperties, idx: lm.triVerts, vcol };
   for (const [k, az, el] of [['side', -90, 10], ['medial', 90, 10], ['top', -90, 80]]) await renderPNG([m], `${OUT}previews/clearance_sneaker_R_${k}.png`, { az, el, width: 900, height: 520, label: { title: `Clearance map (sneaker, regular fit) — ${k}`, sub: 'red = pressure · yellow = contact · green = 1–4 mm · blue = >8 mm' } });
 }
+if (only && fs.existsSync(OUT + 'report.json')) { // partial run (one process per type avoids WASM heap exhaustion): merge
+  const prev = JSON.parse(fs.readFileSync(OUT + 'report.json', 'utf8')); const types = new Set(report.shoes.map((x) => x.type));
+  report.shoes = [...prev.shoes.filter((x) => !types.has(x.type)), ...report.shoes]; report.fittest = report.fittest || prev.fittest;
+}
 fs.writeFileSync(OUT + 'report.json', JSON.stringify(report, null, 1));
 console.log('done');
