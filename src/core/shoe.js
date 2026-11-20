@@ -125,6 +125,7 @@ export function buildShoe(foot, design = {}, adjust = {}, { withModifiers = fals
 
   // ---- midsole lattice: variable density cells ----
   const C = CUSHION[D.cushioning] || CUSHION.medium;
+  const PR = D.premium ? { gyroid: true, gyroidZones: [[-0.05, 0.3], [0.6, 0.88]], windows: true, counterRibs: true, rand: true, gyroidPeriod: 9, gyroidEdge: 1.1, ...D.premium } : null;
   const edgeW = 3.2;
   const insetSole = soleCS.offset(-edgeW, 'Round');
   const density = (x, y) => { // 0 soft .. 1 firm
@@ -144,6 +145,7 @@ export function buildShoe(foot, design = {}, adjust = {}, { withModifiers = fals
     const sp = C.sp; let row = 0;
     for (let y = bb.min[1]; y <= bb.max[1]; y += sp * 0.866, row++) for (let x = bb.min[0] + (row % 2 ? sp / 2 : 0); x <= bb.max[0]; x += sp) {
       if (cellHi(x, y) - cellLo(x) < 2.6) continue;
+      if (PR && PR.gyroid && PR.gyroidZones.some(([a, b]) => x > a * LL - 4 && x < b * LL + 4)) continue;
       const wall = lerp(C.wMin, C.wMax, density(x, y));
       if (D.lattice === 'diamond') { const k = sp - wall * 1.42; holes.push(diamond(x, y, k, k)); }
       else holes.push(hexagon(x, y, (sp / 2 - wall / 2) / Math.cos(Math.PI / 6), Math.PI / 6 * 0));
@@ -158,6 +160,35 @@ export function buildShoe(foot, design = {}, adjust = {}, { withModifiers = fals
   const fbHoles = []; { const sp = 3.8; let row = 0;
     for (let y = bb.min[1]; y <= bb.max[1]; y += sp * 0.866, row++) for (let x = bb.min[0] + (row % 2 ? sp / 2 : 0); x <= bb.max[0]; x += sp) fbHoles.push(hexagon(x, y, (sp / 2 - 0.45) / Math.cos(Math.PI / 6))); }
   const fbCells = new CrossSection(fbHoles, 'Positive').intersect(fpCS.offset(-9, 'Round')).extrude(1).warp((v) => { const top = footbedSafe(v[0], v[1], 4) - SKIN.top; v[2] = top - SKIN.fbCells + v[2] * SKIN.fbCells; });
+  // ---- premium: variable-density gyroid pods in heel + forefoot, visible through support-free side windows ----
+  let gyroidVoid = null, windowCut = null;
+  if (PR && PR.gyroid) {
+    const k = 2 * Math.PI / PR.gyroidPeriod, voids = [], cutsW = [];
+    const hiMin = (x) => Math.min(cellHi(x, 0), cellHi(x, at(x, 'y0') + 6), cellHi(x, at(x, 'y1') - 6));
+    for (const [a, b] of PR.gyroidZones) {
+      const xa = Math.max(a * LL, bb.min[0]), xb = Math.min(b * LL, bb.max[0]);
+      const zoneCS = insetSole.intersect(new CrossSection([[[xa, -200], [xb, -200], [xb, 200], [xa, 200]]]));
+      if (zoneCS.isEmpty()) continue;
+      const region = zoneCS.extrude(1).refineToLength(4).warp((v) => { const lo = cellLo(v[0]), hi = Math.max(lo + 0.8, cellHi(v[0], v[1])); v[2] = lo + v[2] * (hi - lo); });
+      const rb = region.boundingBox();
+      // sheet thickness follows the density map: soft heel strike / ball, firmer medial arch edge and toe-off
+      const lvl = (x, y) => lerp(0.42, 0.95, density(x, y));
+      const g = w.Manifold.levelSet((q) => { const X = q[0] * k, Y = q[1] * k, Z = q[2] * k; return Math.abs(Math.sin(X) * Math.cos(Y) + Math.sin(Y) * Math.cos(Z) + Math.sin(Z) * Math.cos(X)) - lvl(q[0], q[1]); },
+        { min: [rb.min[0] - 1, rb.min[1] - 1, rb.min[2] - 1], max: [rb.max[0] + 1, rb.max[1] + 1, rb.max[2] + 1] }, PR.gyroidEdge);
+      voids.push(g.intersect(region));
+      if (PR.windows) { // pointed (45 deg) windows in the midsole side wall: no bridges, no supports
+        const step = 15, half = 6.5;
+        for (let x = xa + 9; x < xb - 7; x += step) {
+          const lo = cellLo(x) + 0.8, hi = hiMin(x) - 0.8; if (globalThis.__dbgWin) console.log('win', x.toFixed(0), lo.toFixed(1), hi.toFixed(1)); if (hi - lo < 7) continue;
+          const zc = (lo + hi) / 2, hz = (hi - lo) / 2, hw = Math.min(half, hz);
+          cutsW.push(new CrossSection([[[x - hw, zc], [x, zc - hz], [x + hw, zc], [x, zc + hz]]]).extrude(400).rotate([90, 0, 0]).translate([0, 200, 0]));
+        }
+      }
+    }
+    if (voids.length) gyroidVoid = w.Manifold.union(voids);
+    if (cutsW.length) { const skin = soleCS.subtract(insetSole.offset(-0.6, 'Round')).extrude(400).translate([0, 0, -100]); windowCut = w.Manifold.union(cutsW).intersect(skin); }
+    tick('gyroid');
+  }
   tick('lattice');
 
   // ---- tread grooves ----
@@ -194,6 +225,20 @@ export function buildShoe(foot, design = {}, adjust = {}, { withModifiers = fals
   if (T.upper === 'closed') {
     const cut = collarCutter(0);
     shoe = sole.add(outerM);
+    if (PR && PR.counterRibs) { // sculpted external heel counter: raised diagonal ribs wrapping the heel
+      const ribSkin = offsetStations((x, y, z, zmin) => wallAt(x, y, z, zmin) + 1.3);
+      const ribs = []; for (let j = -3; j <= 4; j++) { const x0 = 0.08 * LL + j * 8; ribs.push([[x0 - 1.4, -20], [x0 + 1.4, -20], [x0 + 46.4, 120], [x0 + 43.6, 120]]); }
+      const band = new CrossSection(ribs, 'Positive').extrude(400).rotate([90, 0, 0]).translate([0, 200, 0]);
+      const zone = new CrossSection([[[-40, -200], [0.3 * LL, -200], [0.3 * LL, 200], [-40, 200]]]).extrude(1).refineToLength(3).warp((v) => { const x = clamp(v[0], xs[0], LL); v[2] = v[2] > 0.5 ? s(x) + at(x, 'fbMax') + cupH + 34 : soleTop(x) - 1; });
+      shoe = shoe.add(ribSkin.intersect(band).intersect(zone));
+      // smooth counter cup around the heel base
+      const cup = new CrossSection([[[-40, -200], [0.24 * LL, -200], [0.24 * LL, 200], [-40, 200]]]).extrude(1).refineToLength(3).warp((v) => { const x = clamp(v[0], xs[0], LL); v[2] = v[2] > 0.5 ? soleTop(x) + 9 : soleTop(x) - 1; });
+      shoe = shoe.add(offsetStations((x, y, z, zmin) => wallAt(x, y, z, zmin) + 0.9).intersect(cup));
+    }
+    if (PR && PR.rand) { // toe rand / mudguard: a raised band along the sole line around the forefoot
+      const rand = new CrossSection([[[0.56 * LL, -200], [LL + 30, -200], [LL + 30, 200], [0.56 * LL, 200]]]).extrude(1).refineToLength(3).warp((v) => { const x = clamp(v[0], xs[0], LL); v[2] = v[2] > 0.5 ? soleTop(x) + 4.5 + 3 * smoothstep(0.85 * LL, LL, x) : soleTop(x) - 1; });
+      shoe = shoe.add(offsetStations((x, y, z, zmin) => wallAt(x, y, z, zmin) + 0.8).intersect(rand));
+    }
     const rimW = D.wall + (D.collar === 'padded' ? 1.6 : 0.7), rimH = D.collar === 'padded' ? 9 : 6;
     const thickM = offsetStations(() => rimW);
     let rim = thickM.intersect(collarCutter(-rimH).subtract(cut));
@@ -281,6 +326,8 @@ export function buildShoe(foot, design = {}, adjust = {}, { withModifiers = fals
   // carve cavity + internal structure
   shoe = shoe.subtract(lastM);
   if (cells) shoe = shoe.subtract(cells);
+  if (gyroidVoid) shoe = shoe.subtract(gyroidVoid);
+  if (windowCut) shoe = shoe.subtract(windowCut);
   shoe = shoe.subtract(fbCells);
   if (tread) shoe = shoe.subtract(tread);
   tick('booleans');
