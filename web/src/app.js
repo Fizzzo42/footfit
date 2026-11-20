@@ -151,6 +151,7 @@ function videoScreen(side) {
       b.done(); finishScan(side, r);
     } catch (e) { releaseAll(); b.done(); finishScan(side, { ok: false, reason: e.message }); }
   } });
+  go_.append('🔍 ' + t('analyse'));
   screen(h('h1', {}, `${t('mVideo')} · ${t(side === 'L' ? 'left' : 'right')}`), privacyBox(), setupList(),
     h('div', { class: 'card' }, h('h3', {}, t('topClipT'), ' ', h('span', { class: 'badge' }, t('recommended'))), illus('top'), h('p', {}, t('topClip')), h('label', { class: 'btn primary file-label' }, '🎥 ', t('recordTop'), pick('top'))),
     h('div', { class: 'card' }, h('h3', {}, t('sideClipT'), ' ', h('span', { class: 'badge' }, t('optional'))), illus('side'), h('p', {}, t('sideClip')), h('label', { class: 'btn file-label' }, '🎥 ', t('recordSide'), pick('side'))),
@@ -196,9 +197,10 @@ function photoScreen(side) {
       releaseAll(); b.done(); finishScan(side, r);
     } catch (e) { releaseAll(); b.done(); finishScan(side, { ok: false, reason: e.message }); }
   } });
+  go_.append('🔍 ' + t('analyse'));
   screen(h('h1', {}, `${t('mPhoto')} · ${t(side === 'L' ? 'left' : 'right')}`), privacyBox(), setupList(),
     h('div', { class: 'card' }, h('h3', {}, t('topPhoto')), illus('top'), h('p', {}, t('topPhotoSub')), h('label', { class: 'btn primary file-label' }, '📷 ', t('choosePhoto'), pick('top'))),
-    h('div', { class: 'card' }, h('h3', {}, t('sidePhoto'), ' ', h('span', { class: 'badge' }, t('recommended'))), illus('side'), h('p', {}, t('sideClip')), h('label', { class: 'btn file-label' }, '📷 ', t('choosePhoto'), pick('side'))),
+    h('div', { class: 'card' }, h('h3', {}, t('sidePhoto'), ' ', h('span', { class: 'badge' }, t('recommended'))), illus('side'), h('p', {}, t('sidePhotoSub')), h('label', { class: 'btn file-label' }, '📷 ', t('choosePhoto'), pick('side'))),
     status, h('div', { class: 'row' }, go_, h('button', { class: 'btn ghost', onclick: () => scan(side) }, t('back'))));
   upd();
 }
