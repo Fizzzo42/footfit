@@ -66,7 +66,7 @@ export function scanTop(img, { side = 'R', paper = 'A4', dorsal = null, heelWidt
   return { ok: true, foot, obs: a.obs, geom: a.geom, paper: a.paper, camera: a.camera, tiltDeg: a.tiltDeg, warnings: a.warnings, preview: { rect: a.rect, mask: a.mask } };
 }
 
-export function scanSide(img, footTop, { paper = 'A4', f35 = null, debugGT = null } = {}) {
+export function scanSide(img, footTop, { paper = 'A4', f35 = null } = {}) {
   const fpx = focalPxFrom35(f35 || DEFAULT_F35, img.width, img.height);
   const P = detectPaper(img, { paper, f: fpx }); if (!P.ok) return { ok: false, stage: 'paper', reason: P.reason };
   const cam = { ...cameraFromHomography(P.H, img.width, img.height, fpx, true), fSource: f35 ? 'exif' : 'assumed' };
@@ -86,7 +86,7 @@ export function scanSide(img, footTop, { paper = 'A4', f35 = null, debugGT = nul
   for (let py = 0; py < H; py++) for (let px = 0; px < W; px++) if (mask[py * W + px]) { const [u, h] = fromWall([(px + 0.5) / s, (py + 0.5) / s]); const k = Math.round(u); obs.bins.set(k, Math.max(obs.bins.get(k) ?? -Infinity, h)); if (h < 6) { obs.u0 = Math.min(obs.u0, u); obs.u1 = Math.max(obs.u1, u); } if (h > 5 && h < 40) obs.heelU = Math.min(obs.heelU, u); }
   const heelEdgeGap = dir > 0 ? Xh : Lp - Xh;
   if (heelEdgeGap < 4) return { ok: false, stage: 'side', reason: 'heel-at-paper-edge' };
-  const foot = fitSide(obs, footTop, { C: cam.C, toWall, fromWall, cap: Sp, debugGT });
+  const foot = fitSide(obs, footTop, { C: cam.C, toWall, fromWall, cap: Sp });
   return { ok: true, foot, camera: cam, paper: P, preview: { rect, mask: seg.mask } };
 }
 

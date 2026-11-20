@@ -83,7 +83,7 @@ function fitTopOnce(views, { side = 'R', dorsal = null, heelWidth = null, ballWi
 
 // Side (medial) view: paper on the wall, lateral foot edge touching the paper; dorsal profile d(t).
 // toWall(x, h, depth) -> wall-paper coords of a point at canonical x, height h, depth in front of the wall.
-export function fitSide(obs, f0, { C = null, toWall, fromWall, iters = 5, cap = 200, debugGT = null } = {}) {
+export function fitSide(obs, f0, { C = null, toWall, fromWall, iters = 5, cap = 200 } = {}) {
   const f = JSON.parse(JSON.stringify(f0)), ts = f.ts, yl = Math.max(...f.yL);
   const predict = () => { const bins = new Map(); let u0 = Infinity, u1 = -Infinity, hu = Infinity;
     for (let i = 0; i < ts.length; i++) { const p = sectionPolygon({ yM: f.yM[i], yL: f.yL[i], d: f.d[i], pm: f.pm[i], pl: f.pl[i] }, f.shape, 40), x = ts[i] * f.length;
@@ -93,11 +93,6 @@ export function fitSide(obs, f0, { C = null, toWall, fromWall, iters = 5, cap = 
   const obsAt = (u) => { const k0 = Math.floor(u / obs.binMm), fr = u / obs.binMm - k0, a = obs.bins.get(k0), b = obs.bins.get(k0 + 1);
     if (a !== undefined && b !== undefined) return a * (1 - fr) + b * fr; return a ?? b ?? null; };
   let off = 0;
-  if (debugGT) { const g = debugGT, pr0 = predict(); const ylg = Math.max(...g.yL); const o0 = obs.heelU - pr0.hu; const out = [];
-    for (let t = 0.3; t < 0.97; t += 0.025) { const i = g.ts.findIndex((v) => v >= t), x = t * g.length, sec = sectionPolygon({ yM: g.yM[i], yL: g.yL[i], d: g.d[i], pm: g.pm[i], pl: g.pl[i] }, g.shape, 80);
-      let top = null; for (const [y, z] of sec) { const P = toWall(x, z), dep = ylg - y + 0.1, Q = C ? project(C, P, dep) : P, [u, h] = fromWall(Q); if (!top || h > top.h) top = { u: u + o0, h }; }
-      out.push(`${t.toFixed(3)}: d ${(obsAt(top.u) - top.h).toFixed(2)}`); }
-    console.log('GTCHECK off', o0.toFixed(2), out.join(' | ')); }
   for (let it = 0; it < iters + 4; it++) {
     const pr = predict(); off = obs.heelU - pr.hu;
     const corr = new Float64Array(ts.length), wt = new Float64Array(ts.length);

@@ -32,7 +32,7 @@ export function buildFitTest(foot, design = {}, adjust = {}) {
   let plate = outer.extrude(T);
   // lightening windows (keep a 10 mm border, the ball band and the arch area solid)
   const win = []; let row = 0;
-  for (let y = -60; y < 60; y += 17 * 0.866, row++) for (let x = 0; x < LL; x += 17) { const xx = x + (row % 2 ? 8.5 : 0); if (xx > 0.33 * LL && xx < 0.5 * LL && y < 5) continue; if (Math.abs(xx - 0.7 * L) < 16) continue; if (xx > L - 22) continue; win.push(hexagon(xx, y, 6.2)); }
+  for (let y = -60; y < 60; y += 17 * 0.866, row++) for (let x = 0; x < LL; x += 17) { const xx = x + (row % 2 ? 8.5 : 0); if (xx > 0.2 * LL && xx < 0.66 * LL && y < 10) continue; // solid under the arch pad (no overhang) if (Math.abs(xx - 0.7 * L) < 16) continue; if (xx > L - 22) continue; win.push(hexagon(xx, y, 6.2)); }
   const windows = new CrossSection(win, 'Positive').intersect(inner.offset(-10, 'Round'));
   plate = plate.subtract(windows.extrude(T + 2).translate([0, 0, -1]));
   // walls at heel and toe

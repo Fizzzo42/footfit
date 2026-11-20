@@ -79,7 +79,6 @@ export function detectPaper(img, { paper = 'A4', f = null } = {}) {
     const ext = Math.max(big.maxx - big.minx, big.maxy - big.miny);
     const ov = (a0, a1, b0, b1) => Math.max(0, Math.min(a1, b1) - Math.max(a0, b0)) / Math.max(1, Math.min(a1 - a0, b1 - b0));
     const near = comps.filter((c) => c !== big && c.n > 0.02 * big.n && gap(c, big) < 0.6 * ext && Math.max(ov(c.miny, c.maxy, big.miny, big.maxy), ov(c.minx, c.maxx, big.minx, big.maxx)) > 0.5);
-    if (globalThis.__dbgPaper && th > 180 && th < 195) console.log("comps", th, big, comps.filter((c) => c.n > 200 && c !== big).map((c) => JSON.stringify(c)).join(" "));
     const sets = [[big]]; if (near.length) sets.push([big, ...near]);
     for (const set of sets) {
     const ids = new Set(set.map((c) => c.id)), pm = new Uint8Array(W * H); let nn = 0; for (let i = 0; i < W * H; i++) if (ids.has(lab[i])) { pm[i] = 1; nn++; }
@@ -95,7 +94,6 @@ export function detectPaper(img, { paper = 'A4', f = null } = {}) {
     const inFrac = inside / comp.n, fill = Math.min(1, comp.n / qa);
     const qres = quadResidual(q, W, H, paper, f ? f / k : null);
     const score = inFrac ** 20 * Math.sqrt(fill) * (comp.n / (W * H)) ** 0.25 * (onBorder ? 0.15 : 1) * Math.exp(-qres / 0.01);
-    if (globalThis.__dbgPaper) console.log("cand", th, comp.n, inFrac.toFixed(3), qres.toFixed(4), qa.toFixed(0), onBorder, score.toFixed(3), q.map((p) => p.map((v) => v.toFixed(0)).join(",")).join(" "));
     if (!best || score > best.score) best = { score, q, onBorder };
     }
   }
@@ -122,7 +120,6 @@ export function detectPaper(img, { paper = 'A4', f = null } = {}) {
     for (let it = 0; it < 3 && samples.length >= 8; it++) { const res = samples.map((p) => Math.abs((p[0] - fit.p[0]) * -fit.d[1] + (p[1] - fit.p[1]) * fit.d[0])); const sorted = res.slice().sort((x, y) => x - y); const lim = Math.max(1, sorted[Math.floor(sorted.length * 0.7)] * 2.5); const keep = samples.filter((_, i) => res[i] <= lim); if (keep.length < 8) break; fit = fitLine(keep); }
     lines.push(fit); cover.push(samples.length / 60); sampAll.push(samples);
   }
-  if (globalThis.__dbgPaper) console.log("cover", cover.map((c) => c.toFixed(2)).join(" "), "Q", Q.map((p) => p.map((v) => v.toFixed(0)).join(",")).join(" "));
   recoverOccludedEdge(lines, cover, sampAll, Q, img, paper, f);
   const corners = [0, 1, 2, 3].map((i) => intersect(lines[(i + 3) % 4], lines[i]));
   const side = (i) => Math.hypot(corners[(i + 1) % 4][0] - corners[i][0], corners[(i + 1) % 4][1] - corners[i][1]);
