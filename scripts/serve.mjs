@@ -2,7 +2,8 @@
 // (method, path, body length) to stdout so the e2e privacy test can assert that nothing is uploaded.
 import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path';
 import { HEADERS } from '../worker/headers.js';
-const root = path.resolve(process.argv[2] || 'dist'), port = +(process.argv[3] || 8787);
+const isMain = import.meta.url === `file://${process.argv[1]}`;
+const root = path.resolve((isMain && process.argv[2]) || 'dist'), port = +((isMain && process.argv[3]) || process.env.PORT || 8787);
 const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.wasm': 'application/wasm', '.png': 'image/png', '.svg': 'image/svg+xml', '.txt': 'text/plain', '.json': 'application/json' };
 export const log = [];
 const srv = http.createServer((req, res) => {
@@ -17,4 +18,4 @@ const srv = http.createServer((req, res) => {
   });
 });
 export function start() { return new Promise((r) => srv.listen(port, '127.0.0.1', () => r(srv))); }
-if (import.meta.url === `file://${process.argv[1]}`) start().then(() => console.log(`serving ${root} on http://127.0.0.1:${port}`));
+if (isMain) start().then(() => console.log(`serving ${root} on http://127.0.0.1:${port}`));
