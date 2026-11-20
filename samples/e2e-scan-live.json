@@ -1,0 +1,156 @@
+{
+ "date": "2026-11-20T10:43:03.091Z",
+ "origin": "https://footfit.fizzzo42.workers.dev",
+ "results": [
+  {
+   "case": "eu41R-1",
+   "method": "video",
+   "ok": true,
+   "seconds": 15.187,
+   "note": "✓ Images released from memory. · 8 frames · focal: self-calibrated · ±0.5 mm",
+   "err": {
+    "length": 0.5,
+    "ballWidth": 0,
+    "heelWidth": -0.8,
+    "instepHeight": -1,
+    "toeBoxHeight": -0.8,
+    "archHeight": -0.5
+   },
+   "estimated": [
+    "f_heelWidth",
+    "f_archHeight"
+   ],
+   "storage": {
+    "lsKeys": [
+     "footfit.v1"
+    ],
+    "lsBytes": 11603,
+    "idb": [],
+    "cacheKeys": [],
+    "opfs": [],
+    "mediaLike": false,
+    "sessionKeys": [],
+    "live": 0
+   },
+   "badRequests": 0,
+   "requestsDuringScan": [
+    "GET /compute.js",
+    "GET /compute.js",
+    "GET /icon.svg"
+   ],
+   "privacyOk": true,
+   "afterDelete": {
+    "lsKeys": [],
+    "lsBytes": 2,
+    "idb": [],
+    "cacheKeys": [],
+    "opfs": [],
+    "mediaLike": false,
+    "sessionKeys": [],
+    "live": 0
+   },
+   "errors": []
+  },
+  {
+   "case": "eu41R-1",
+   "method": "photo",
+   "ok": true,
+   "seconds": 3.006,
+   "note": "✓ Images released from memory. · focal: exif",
+   "err": {
+    "length": 0.3,
+    "ballWidth": -0.1,
+    "heelWidth": -0.9,
+    "instepHeight": -0.7,
+    "toeBoxHeight": -0.8,
+    "archHeight": -0.5
+   },
+   "estimated": [
+    "f_heelWidth",
+    "f_archHeight"
+   ],
+   "storage": {
+    "lsKeys": [
+     "footfit.v1"
+    ],
+    "lsBytes": 11622,
+    "idb": [],
+    "cacheKeys": [],
+    "opfs": [],
+    "mediaLike": false,
+    "sessionKeys": [],
+    "live": 0
+   },
+   "badRequests": 0,
+   "requestsDuringScan": [
+    "GET /compute.js",
+    "GET /compute.js",
+    "GET /icon.svg"
+   ],
+   "privacyOk": true,
+   "afterDelete": {
+    "lsKeys": [],
+    "lsBytes": 2,
+    "idb": [],
+    "cacheKeys": [],
+    "opfs": [],
+    "mediaLike": false,
+    "sessionKeys": [],
+    "live": 0
+   },
+   "errors": []
+  },
+  {
+   "case": "eu41R-1",
+   "method": "live",
+   "ok": true,
+   "seconds": 17.777,
+   "note": "✓ Images released from memory. · 8 frames · focal: self-calibrated · ±0.5 mm",
+   "err": {
+    "length": -1.9,
+    "ballWidth": 0.2,
+    "heelWidth": -0.7,
+    "instepHeight": 0.5,
+    "toeBoxHeight": -2.4,
+    "archHeight": -0.5
+   },
+   "estimated": [
+    "f_heelWidth",
+    "f_instepHeight",
+    "f_toeBoxHeight",
+    "f_archHeight"
+   ],
+   "storage": {
+    "lsKeys": [
+     "footfit.v1"
+    ],
+    "lsBytes": 11572,
+    "idb": [],
+    "cacheKeys": [],
+    "opfs": [],
+    "mediaLike": false,
+    "sessionKeys": [],
+    "live": 0
+   },
+   "badRequests": 0,
+   "requestsDuringScan": [
+    "GET /compute.js",
+    "GET /compute.js",
+    "GET /icon.svg"
+   ],
+   "privacyOk": true,
+   "afterDelete": {
+    "lsKeys": [],
+    "lsBytes": 2,
+    "idb": [],
+    "cacheKeys": [],
+    "opfs": [],
+    "mediaLike": false,
+    "sessionKeys": [],
+    "live": 0
+   },
+   "errors": []
+  }
+ ],
+ "badRequests": []
+}
