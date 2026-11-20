@@ -19,10 +19,8 @@ function topGeometry(seg, paper, side) {
   let dir, heelX, protocol = 'wall';
   if (x0 < 12 && x0 <= Lp - x1) { dir = 1; heelX = 0; } else if (Lp - x1 < 12) { dir = -1; heelX = Lp; } else { protocol = 'free'; dir = x0 < Lp - x1 ? 1 : -1; heelX = dir > 0 ? x0 : x1; }
   const ysgn = (side === 'R' ? 1 : -1) * dir;
-  // axis offset: median centre of the forefoot/midfoot bins
-  const tmp = binsFromMask(seg, ([x, y]) => [dir * (x - heelX), y], 1); const L = tmp.uMax, cs = [];
-  for (const [k, b] of tmp.bins) if (k > 0.3 * L && k < 0.9 * L) cs.push((b[0] + b[1]) / 2);
-  cs.sort((a, b) => a - b); const y0 = cs[Math.floor(cs.length / 2)] ?? H / s / 2;
+  // lateral origin: the sheet's centre line (a physical line, identical for every frame of a video)
+  const y0 = paper.size[1] / 2; void H;
   const toPaper = (x, y) => [heelX + dir * x, y0 + ysgn * y], fromPaper = (Q) => [dir * (Q[0] - heelX), ysgn * (Q[1] - y0)];
   return { dir, heelX, y0, ysgn, toPaper, fromPaper, protocol, extent: [x0, x1] };
 }
@@ -37,21 +35,35 @@ function pickCamera(P, img, f35, allowEstimate) {
   return { ...cameraFromHomography(P.H, img.width, img.height, prior, true), fSource: 'assumed' };
 }
 
-export function scanTop(img, { side = 'R', paper = 'A4', dorsal = null, heelWidth = null, f35 = null } = {}) {
+// One top-view frame -> observation (silhouette bins in the sheet frame) + camera. No fitting yet.
+export function analyzeTop(img, { side = 'R', paper = 'A4', f35 = null, fpx = null, allowEstimate = true } = {}) {
   const P = detectPaper(img, { paper }); if (!P.ok) return { ok: false, stage: 'paper', reason: P.reason };
-  const cam = pickCamera(P, img, f35, true);
+  const cam = fpx ? { ...cameraFromHomography(P.H, img.width, img.height, fpx, true), fSource: 'given' } : pickCamera(P, img, f35, allowEstimate);
   const rect = rectify(img, P, 2); const seg = segmentFoot(rect);
   const g = topGeometry(seg, P, side);
   const obs = binsFromMask(seg, g.fromPaper, 1);
-  if (obs.uMax < 150) return { ok: false, stage: 'foot', reason: 'foot-not-found' };
-  const C = cam.C;
-  const foot = fitTop(obs, { side, C, toPaper: g.toPaper, fromPaper: g.fromPaper, dorsal, heelWidth, trustHeelFrom: g.protocol === 'wall' ? 0.36 : 0.12 });
-  const tiltDeg = Math.atan2(Math.hypot(C[0] - P.size[0] / 2, C[1] - P.size[1] / 2), C[2]) * 180 / Math.PI;
+  if (obs.uMax < 150 || obs.uMax > P.size[0] + 5) return { ok: false, stage: 'foot', reason: 'foot-not-found' };
+  // toes reaching the far edge: the foot is (nearly) longer than the sheet -> cannot measure length
+  if (obs.uMax > P.size[0] - 4) return { ok: false, stage: 'foot', reason: 'foot-longer-than-sheet' };
+  const C = cam.C, tiltDeg = Math.atan2(Math.hypot(C[0] - P.size[0] / 2, C[1] - P.size[1] / 2), C[2]) * 180 / Math.PI;
   const warnings = [];
   if (g.protocol !== 'wall') warnings.push('heel-not-at-wall');
-  if (tiltDeg > 28) warnings.push('camera-tilted');
+  if (tiltDeg > 30) warnings.push('camera-tilted');
   if (C[2] < 250) warnings.push('camera-too-close');
-  return { ok: true, foot, obs, geom: g, paper: P, camera: cam, tiltDeg, warnings, preview: { rect, mask: seg.mask } };
+  const est = cameraFromHomography(P.H, img.width, img.height, null, false);
+  return { ok: true, obs, geom: g, paper: P, camera: cam, fEst: est.fEstimated ? est.f : null, tiltDeg, warnings, sharpness: sharpness(rect), rect, mask: seg.mask, size: [img.width, img.height] };
+}
+export function viewOf(a) { return { obs: a.obs, C: a.camera.C, toPaper: a.geom.toPaper, fromPaper: a.geom.fromPaper, w: 1 }; }
+export function withFocal(a, fpx) { const cam = { ...cameraFromHomography(a.paper.H, a.size[0], a.size[1], fpx, true), fSource: 'video' }; const C = cam.C;
+  return { ...a, camera: cam, tiltDeg: Math.atan2(Math.hypot(C[0] - a.paper.size[0] / 2, C[1] - a.paper.size[1] / 2), C[2]) * 180 / Math.PI }; }
+// variance of the Laplacian on the rectified sheet (motion blur / defocus -> low)
+export function sharpness(rect) { const { width: W, height: H, data: d } = rect; let s = 0, s2 = 0, n = 0; const L = (x, y) => { const i = (y * W + x) * 4; return 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2]; };
+  for (let y = 2; y < H - 2; y += 2) for (let x = 2; x < W - 2; x += 2) { const v = 4 * L(x, y) - L(x - 1, y) - L(x + 1, y) - L(x, y - 1) - L(x, y + 1); s += v; s2 += v * v; n++; } return n ? s2 / n - (s / n) ** 2 : 0; }
+
+export function scanTop(img, { side = 'R', paper = 'A4', dorsal = null, heelWidth = null, f35 = null } = {}) {
+  const a = analyzeTop(img, { side, paper, f35 }); if (!a.ok) return a;
+  const foot = fitTop(a.obs, { side, C: a.camera.C, toPaper: a.geom.toPaper, fromPaper: a.geom.fromPaper, dorsal, heelWidth, trustHeelFrom: a.geom.protocol === 'wall' ? 0.36 : 0.12 });
+  return { ok: true, foot, obs: a.obs, geom: a.geom, paper: a.paper, camera: a.camera, tiltDeg: a.tiltDeg, warnings: a.warnings, preview: { rect: a.rect, mask: a.mask } };
 }
 
 export function scanSide(img, footTop, { paper = 'A4', f35 = null, debugGT = null } = {}) {

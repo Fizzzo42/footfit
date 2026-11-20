@@ -29,15 +29,18 @@ function predictTop(f, C, toPaper, fromPaper, binMm) {
 const binAt = (B, u, binMm) => { const k = Math.round(u / binMm); let lo = Infinity, hi = -Infinity; for (let j = k - 1; j <= k + 1; j++) { const b = B.get(j); if (b) { lo = Math.min(lo, b[0]); hi = Math.max(hi, b[1]); } } return isFinite(lo) ? [lo, hi] : null; };
 
 // Fit plan outline (and length) of a model to observed top-view bins. heelFixed: u=0 is the true heel (wall protocol).
-export function fitTop(obs, opts = {}) {
+// obsOrViews: one observation (with opts.C/toPaper/fromPaper) or an array of views [{obs, C, toPaper, fromPaper, w}]
+// (several video frames from different camera positions are fitted jointly -> less noise, perspective averaged).
+export function fitTop(obsOrViews, opts = {}) {
+  const views = Array.isArray(obsOrViews) ? obsOrViews : [{ obs: obsOrViews, C: opts.C, toPaper: opts.toPaper, fromPaper: opts.fromPaper, w: 1 }];
   // pass 1 with the raw (perspective-inflated) ball width, pass 2 seeded with the fitted ball width so the
   // model-only heel region (hidden by the leg) gets a sensible population-ratio width
-  const f1 = fitTopOnce(obs, opts); if (opts.heelWidth) return f1;
-  const bw = measureFoot(f1).ballWidth; return fitTopOnce(obs, { ...opts, ballWidth: bw, heelWidth: HEEL_RATIO * bw });
+  const f1 = fitTopOnce(views, opts); if (opts.heelWidth) return f1;
+  const bw = measureFoot(f1).ballWidth; return fitTopOnce(views, { ...opts, ballWidth: bw, heelWidth: HEEL_RATIO * bw });
 }
 export const HEEL_RATIO = 0.66;
-function fitTopOnce(obs, { side = 'R', C = null, toPaper, fromPaper, dorsal = null, heelWidth = null, ballWidth = null, iters = 5, trustHeelFrom = 0.36 } = {}) {
-  const L0 = obs.uMax; const ts = stationTs();
+function fitTopOnce(views, { side = 'R', dorsal = null, heelWidth = null, ballWidth = null, iters = 5, trustHeelFrom = 0.36 } = {}) {
+  const obs = views[0].obs, L0 = views.map((v) => v.obs.uMax).sort((a, b) => a - b)[Math.floor(views.length / 2)]; const ts = stationTs();
   const bw = ballWidth || Math.max(...[...obs.bins.entries()].filter(([k]) => k * obs.binMm > 0.6 * L0 && k * obs.binMm < 0.84 * L0).map(([, b]) => b[1] - b[0]));
   let f = footFromParams({ ...defaultParams(L0, side), ballWidth: bw, heelWidth: heelWidth || HEEL_RATIO * bw });
   if (dorsal) f.d = dorsal.slice();
@@ -48,26 +51,32 @@ function fitTopOnce(obs, { side = 'R', C = null, toPaper, fromPaper, dorsal = nu
       const x = t * L0, dc = (b[0] + b[1]) / 2 - (f.yM[i] + f.yL[i]) / 2; sx += x; sy += dc; sxx += x * x; sxy += x * dc; n++; }
     if (n > 5) { const bb = (n * sxy - sx * sy) / (n * sxx - sx * sx), aa = (sy - bb * sx) / n; for (let i = 0; i < ts.length; i++) { const o = aa + bb * ts[i] * L0; f.yM[i] += o; f.yL[i] += o; } }
   }
-  const obsAt = (u, j) => { const k0 = Math.floor(u / obs.binMm), fr = u / obs.binMm - k0, a = obs.bins.get(k0), b = obs.bins.get(k0 + 1);
+  const obsAt = (o, u, j) => { const k0 = Math.floor(u / o.binMm), fr = u / o.binMm - k0, a = o.bins.get(k0), b = o.bins.get(k0 + 1);
     if (a && b) return a[j] * (1 - fr) + b[j] * fr; return (a || b) ? (a || b)[j] : null; };
   for (let it = 0; it < iters + 3; it++) {
-    const pred = predictTop(f, C, toPaper, fromPaper, obs.binMm);
-    f.length += obs.uMax - pred.uMax;
-    // per station: where do its medial/lateral extremes land on the paper, and how far off are they?
+    let dL = 0, wL = 0;
     const cM = new Float64Array(ts.length), cL = new Float64Array(ts.length), wt = new Float64Array(ts.length);
-    for (let i = 0; i < ts.length; i++) {
-      const t = ts[i]; if (t < trustHeelFrom * 0.85 || t > 0.995) continue;
-      const x = t * f.length, sec = sectionPolygon({ yM: f.yM[i], yL: f.yL[i], d: f.d[i], pm: f.pm[i], pl: f.pl[i] }, f.shape, 40);
-      let bm = null, bl = null;
-      for (const [y, z] of sec) { const Q = C ? project(C, toPaper(x, y), z) : toPaper(x, y), [u, v] = fromPaper(Q), k = C ? C[2] / (C[2] - z) : 1;
-        if (!bm || v < bm.v) bm = { u, v, k }; if (!bl || v > bl.v) bl = { u, v, k }; }
-      const om = obsAt(bm.u, 0), ol = obsAt(bl.u, 1); if (om === null || ol === null) continue;
-      cM[i] = (om - bm.v) / bm.k; cL[i] = (ol - bl.v) / bl.k; wt[i] = smoothstep(trustHeelFrom * 0.85, trustHeelFrom, t) * (t > 0.985 ? 0.4 : 1);
+    for (const V of views) {
+      const { C, toPaper, fromPaper } = V, vw = V.w ?? 1;
+      const pred = predictTop(f, C, toPaper, fromPaper, V.obs.binMm); dL += (V.obs.uMax - pred.uMax) * vw; wL += vw;
+      // per station: where do its medial/lateral extremes land on the paper, and how far off are they?
+      for (let i = 0; i < ts.length; i++) {
+        const t = ts[i]; if (t < trustHeelFrom * 0.85 || t > 0.995) continue;
+        const x = t * f.length, sec = sectionPolygon({ yM: f.yM[i], yL: f.yL[i], d: f.d[i], pm: f.pm[i], pl: f.pl[i] }, f.shape, 40);
+        let bm = null, bl = null;
+        for (const [y, z] of sec) { const Q = C ? project(C, toPaper(x, y), z) : toPaper(x, y), [u, v] = fromPaper(Q), k = C ? C[2] / (C[2] - z) : 1;
+          if (!bm || v < bm.v) bm = { u, v, k }; if (!bl || v > bl.v) bl = { u, v, k }; }
+        const om = obsAt(V.obs, bm.u, 0), ol = obsAt(V.obs, bl.u, 1); if (om === null || ol === null) continue;
+        const w = smoothstep(trustHeelFrom * 0.85, trustHeelFrom, t) * (t > 0.985 ? 0.4 : 1) * vw;
+        cM[i] += (om - bm.v) / bm.k * w; cL[i] += (ol - bl.v) / bl.k * w; wt[i] += w;
+      }
     }
+    f.length += dL / wL;
+    for (let i = 0; i < ts.length; i++) if (wt[i]) { const tw = smoothstep(trustHeelFrom * 0.85, trustHeelFrom, ts[i]) * (ts[i] > 0.985 ? 0.4 : 1); cM[i] = cM[i] / wt[i] * tw; cL[i] = cL[i] / wt[i] * tw; }
     // smooth corrections along the foot (Gaussian, sigma ~4 mm) to avoid station-to-station oscillation
     const sm = (c) => ts.map((t, i) => { if (!wt[i]) return 0; let s0 = 0, s1 = 0; for (let j = 0; j < ts.length; j++) { if (!wt[j]) continue; const dx = (ts[j] - t) * f.length; if (Math.abs(dx) > 12) continue; const g = Math.exp(-(dx * dx) / (2 * 16)); s0 += g * c[j]; s1 += g; } return s1 ? s0 / s1 : 0; });
     const sM = sm(cM), sL = sm(cL), relax = it < 2 ? 0.8 : 1;
-    for (let i = 0; i < ts.length; i++) { if (!wt[i]) continue; f.yM[i] += sM[i] * wt[i] * relax; f.yL[i] += sL[i] * wt[i] * relax; if (f.yL[i] - f.yM[i] < 8) { const c = (f.yL[i] + f.yM[i]) / 2; f.yM[i] = c - 4; f.yL[i] = c + 4; } }
+    for (let i = 0; i < ts.length; i++) { if (!wt[i]) continue; f.yM[i] += sM[i] * relax; f.yL[i] += sL[i] * relax; if (f.yL[i] - f.yM[i] < 8) { const c = (f.yL[i] + f.yM[i]) / 2; f.yM[i] = c - 4; f.yL[i] = c + 4; } }
   }
   return f;
 }

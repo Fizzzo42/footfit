@@ -14,10 +14,11 @@ const KEYS = ['length', 'ballWidth', 'heelWidth', 'instepHeight', 'toeBoxHeight'
 const rows = [];
 for (const name of only) for (let seed = 1; seed <= seeds; seed++) {
   const p = VARIANTS[name], gtF = perturb(foot(p), seed), side = p.side, gt = measureFoot(gtF);
-  const st = synthTop(gtF, side, { seed: seed * 31 + 1 }), ss = synthSide(gtF, side, { seed: seed * 31 + 2 });
+  const paperName = gt.length > 280 ? 'Legal' : 'A4', paperMm = { A4: [297, 210], Legal: [355.6, 215.9] }[paperName];
+  const st = synthTop(gtF, side, { seed: seed * 31 + 1, paper: paperMm }), ss = synthSide(gtF, side, { seed: seed * 31 + 2, paper: paperMm });
   for (const mode of MODES) {
     const exif = mode.endsWith('exif');
-    const r = scanPhotos({ top: st.img, side: mode.startsWith('top+side') ? ss.img : null }, { foot: side, f35Top: exif ? st.cam.f35 : null, f35Side: exif ? ss.cam.f35 : null });
+    const r = scanPhotos({ top: st.img, side: mode.startsWith('top+side') ? ss.img : null }, { foot: side, paper: paperName, f35Top: exif ? st.cam.f35 : null, f35Side: exif ? ss.cam.f35 : null });
     if (!r.ok) { rows.push({ name, seed, mode, ok: false, reason: r.reason, stage: r.stage }); console.log(name, seed, mode, 'FAIL', r.stage, r.reason); continue; }
     // the scan's plan frame (axis = sheet edge, origin = outline centre) differs from the GT frame by a small
     // rotation + offset; a real foot self-aligns in the shoe, so align the centre lines (least squares) first.

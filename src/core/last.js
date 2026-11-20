@@ -50,8 +50,15 @@ export function makeLast(foot, opts = {}) {
     heelEase: (o.heelEase ?? fp.heelEase) + (adj.heelEase || 0),
     toeEase: (o.toeEase ?? fp.toeEase) + (adj.toeEase || 0),
   };
+  // Uncertainty-aware allowances: quantities the scan could not observe (population estimates) get extra room,
+  // and an unobserved arch is supported conservatively (too high an arch support hurts; too low only supports less).
+  const est = foot.estimated || {};
+  if (est.heelWidth && o.uncertaintyEase !== false) ease.heelEase += 1.2;
+  if (est.dorsal && o.uncertaintyEase !== false) ease.instepEasePct += 1.0;
+  let archCap = Infinity;
+  if (est.archHeight && o.uncertaintyEase !== false) { const pmMax = Math.max(...foot.pm.filter((_, i) => foot.ts[i] > 0.25 && foot.ts[i] < 0.62)); if (pmMax > 0) archCap = 8 / pmMax; }
   const L = foot.length, toeRoom = Math.max(2, o.toeRoom + (adj.toeRoom || 0)), LL = L + toeRoom, xa = 0.74 * L;
-  const archSupport = clamp(o.archSupport + (adj.archSupport || 0), 0, 1.15);
+  const archSupport = clamp(Math.min(o.archSupport, archCap) + (adj.archSupport || 0), 0, 1.15);
   const toeBoxExtra = Math.max(0, o.toeBoxExtra + (adj.toeBoxExtra || 0));
   const xMin = -o.heelBack;
   const tOf = (x) => (x <= xMin ? 0 : x <= xa ? (x - xMin) / (xa - xMin) * 0.74 : Math.min(1, 0.74 + (x - xa) / (LL - xa) * 0.26));

@@ -2,7 +2,7 @@
 import { downscale, otsu, components, close, lum } from './image.js';
 import { homography } from './homography.js';
 import { convexHull2 } from '../core/math.js';
-export const PAPERS = { A4: [297, 210], Letter: [279.4, 215.9] };
+export const PAPERS = { A4: [297, 210], Letter: [279.4, 215.9], Legal: [355.6, 215.9], A3: [420, 297] };
 
 function quadFromHull(h) {
   // choose 4 hull points maximising quadrilateral area (iterative improvement from diagonal extremes)

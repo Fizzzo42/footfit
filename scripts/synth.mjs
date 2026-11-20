@@ -46,7 +46,7 @@ function legMesh(cx, cy, rx, ry, z0, z1, id) { const n = 40, pos = [], idx = [];
   for (let k = 0; k < n; k++) { const k2 = (k + 1) % n; idx.push(k, k2, n + k2, k, n + k2, n + k); } return { id, pos: new Float32Array(pos), idx: new Uint32Array(idx), color: [196, 142, 118] }; }
 
 function footWorld(foot, tf) { // canonical (left-foot frame) -> world via tf(x,y,z)
-  const fm = footSectionsForMesh(foot); const m = loftMesh(fm.xs, fm.secs); const p = m.vertProperties.slice();
+  const ts2 = Array.from({ length: 241 }, (_, i) => 0.5 - 0.5 * Math.cos(Math.PI * i / 240)); const fm = footSectionsForMesh(foot, ts2, 120); const m = loftMesh(fm.xs, fm.secs); const p = m.vertProperties.slice();
   for (let i = 0; i < p.length; i += 3) { const q = tf(p[i], p[i + 1], p[i + 2]); p[i] = q[0]; p[i + 1] = q[1]; p[i + 2] = q[2]; }
   return { pos: p, idx: m.triVerts };
 }
@@ -71,7 +71,7 @@ function finish(R, W, H, seed, shadowIds, paperId, opts = {}) {
 const wood = (s) => (x, y) => { const v = 0.5 + 0.5 * Math.sin(x * 0.05 + 3 * Math.sin(y * 0.004 + s)); return [120 + 40 * v, 86 + 26 * v, 60 + 14 * v]; };
 const tiles = (s) => (x, y) => { const g = (Math.abs(((x + s) % 300 + 300) % 300) < 3 || Math.abs(((y + s) % 300 + 300) % 300) < 3) ? 0.7 : 1; return [150 * g, 152 * g, 158 * g]; };
 
-export function synthTop(foot, side, { seed = 1, W = 1600, H = 1200, paper = [297, 210] } = {}) {
+export function synthTop(foot, side, { seed = 1, W = 1600, H = 1200, paper = [297, 210], sweep = null, fRel = null } = {}) {
   const R = rng(seed), [Lp, Sp] = paper, yaw = (R() - 0.5) * 0.08, heelX = -Lp / 2 + 0.6, yOff = (R() - 0.5) * 14;
   const sgn = side === 'R' ? -1 : 1; // world: x heel->toe, y left; right foot = mirrored canonical frame
   const c = Math.cos(yaw), s = Math.sin(yaw);
@@ -89,15 +89,16 @@ export function synthTop(foot, side, { seed = 1, W = 1600, H = 1200, paper = [29
   const wall = grid([-Lp / 2, -900, 0], [-Lp / 2, 900, 0], [-Lp / 2, 900, 900], [-Lp / 2, -900, 900], 6, 5, { color: [140 + 30 * R(), 150, 165], flat: true });
   const pc = [236, 234, 228].map((v) => v * (0.9 + 0.1 * R()));
   const paperM = grid([-Lp / 2, -Sp / 2, 0.15], [Lp / 2, -Sp / 2, 0.15], [Lp / 2, Sp / 2, 0.15], [-Lp / 2, Sp / 2, 0.15], 4, 2, { color: pc });
-  const eye = [-20 + R() * 120, (R() - 0.5) * 80, hc], target = [eye[0] + (R() - 0.5) * 60 - 10, eye[1] + (R() - 0.5) * 60, 0];
+  let eye = [-20 + R() * 120, (R() - 0.5) * 80, hc], target = [eye[0] + (R() - 0.5) * 60 - 10, eye[1] + (R() - 0.5) * 60, 0];
+  if (sweep !== null) { const ang = sweep * 0.55, rr = hc; eye = [10 + 30 * Math.cos(sweep * 1.3), rr * Math.sin(ang) * 0.8, rr * Math.cos(ang)]; target = [0, 0, 0]; }
   const roll = (R() - 0.5) * 0.5; const up = norm([Math.cos(roll), Math.sin(roll), 0]);
-  const f35 = 23 + R() * 5, cam = { eye, target, up, f: f35 / 43.27 * Math.hypot(W, H), f35 };
+  const f35 = 23 + R() * 5, cam = { eye, target, up, f: fRel ? fRel * Math.max(W, H) : f35 / 43.27 * Math.hypot(W, H), f35 };
   const img = finish(raster([floor, wall, paperM, footM, leg], cam, W, H, 2), W, H, seed, [3, 4], 2, { shadowPx: 10, shadow: 0.22 });
   return { img, cam, meta: { yaw, hc, lean } };
 }
 
-export function synthSide(foot, side, { seed = 1, W = 1600, H = 1200, paper = [297, 210] } = {}) {
-  const R = rng(seed + 99), [Lp, Sp] = paper;
+export function synthSide(foot, side, { seed = 1, W = 1600, H = 1200, paper = [297, 210], jitter = 0, fRel = null } = {}) {
+  const R = rng(seed + 99), [Lp, Sp] = paper, RJ = rng(seed * 1000 + jitter * 17 + 5);
   const yl = Math.max(...foot.yL), heelX = -(Lp / 2 - 40) + (R() - 0.5) * 12, dir = side === 'R' ? -1 : 1;
   const tf = (x, y, z) => [dir * (heelX + x), y - yl - 0.5, z]; // lateral edge touches the wall (y=0), medial toward camera (y<0)
   const footM = { id: 3, ...footWorld(foot, tf), color: [204, 150, 126] };
@@ -108,12 +109,22 @@ export function synthSide(foot, side, { seed = 1, W = 1600, H = 1200, paper = [2
   const paperM = grid([-Lp / 2, -0.4, 0], [Lp / 2, -0.4, 0], [Lp / 2, -0.4, Sp], [-Lp / 2, -0.4, Sp], 4, 2, { color: [236, 234, 228], flat: true });
   const Dp = 600 + R() * 300, camH = 25 + R() * 50;
   const eye = [(R() - 0.5) * 60, -Dp, camH], target = [(R() - 0.5) * 30, 0, 60 + R() * 30];
+  if (jitter) { eye[0] += (RJ() - 0.5) * 40; eye[1] += (RJ() - 0.5) * 60; eye[2] = Math.max(15, eye[2] + (RJ() - 0.5) * 20); target[2] += (RJ() - 0.5) * 20; }
   const roll = (R() - 0.5) * 0.08; const up = norm([Math.sin(roll), 0, Math.cos(roll)]);
-  const f35 = 23 + R() * 5, cam = { eye, target, up, f: f35 / 43.27 * Math.hypot(W, H), f35 };
+  const f35 = 23 + R() * 5, cam = { eye, target, up, f: fRel ? fRel * Math.max(W, H) : f35 / 43.27 * Math.hypot(W, H), f35 };
   const img = finish(raster([floor, wall, paperM, footM, leg], cam, W, H, 2), W, H, seed + 5, [3, 4], 2, { shadowPx: 6, shadow: 0.15 });
   return { img, cam };
 }
 export function projectPoint(cam, p, W = 1600, H = 1200) {
   const f = norm(sub(cam.target, cam.eye)); const r = norm(cross(f, cam.up)); const u = cross(r, f);
   const q = sub(p, cam.eye), z = dot(q, f); return [W / 2 + dot(q, r) * cam.f / z - 0.5, H / 2 - dot(q, u) * cam.f / z - 0.5];
+}
+
+// Synthetic guided video: a camera sweep over the foot (top clip) and a short hand-held side clip.
+// Returns frames (ImageData-like) and the per-frame cameras. Same scene per clip, only the camera moves.
+export function synthVideo(foot, side, { seed = 1, nTop = 14, nSide = 6, long = 1600, short = 900 } = {}) {
+  const top = [], sideF = [], R = rng(seed * 77 + 3), fRel = 0.76 + R() * 0.08;
+  for (let k = 0; k < nTop; k++) { const a = -0.9 + 1.8 * k / (nTop - 1); top.push(synthTop(foot, side, { seed, W: short, H: long, sweep: a, fRel }).img); } // portrait
+  for (let k = 0; k < nSide; k++) sideF.push(synthSide(foot, side, { seed, W: long, H: short, jitter: k + 1, fRel }).img); // landscape
+  return { top, side: sideF, fRel };
 }
