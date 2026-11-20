@@ -353,15 +353,28 @@ function printPage() {
   const de = lang() === 'de';
   const tbl = (rows) => h('table', { class: 'settings' }, h('tbody', {}, ...rows.map(([k, v]) => h('tr', {}, h('th', {}, k), h('td', {}, v)))));
   screen(h('h1', {}, t('printGuide')), h('p', { class: 'muted' }, t('printSub')),
-    h('div', { class: 'card prose' }, h('h3', {}, 'Siraya Tech Roamr Air (foaming TPU) — ' + (de ? 'Schuh' : 'shoe')), tbl([
-      [de ? 'Düse' : 'Nozzle', '0.4 mm (hardened or standard), main nozzle'], [de ? 'Düsentemperatur' : 'Nozzle temp', de ? '~230–240 °C (stärkeres Schäumen = leichter, weicher). Mit Flussrate abstimmen.' : '~230–240 °C (more foaming = lighter, softer). Tune together with flow.'],
-      [de ? 'Flussrate' : 'Flow ratio', '0.55–0.65 (foam expands ~1.6–1.8×) — ' + (de ? 'mit einem 20-mm-Würfel kalibrieren' : 'calibrate with a 20 mm cube')], [de ? 'Geschwindigkeit' : 'Speed', '25–40 mm/s outer walls, ≤60 mm/s infill; max vol. speed ~3–4 mm³/s'],
-      [de ? 'Bett' : 'Bed', '35–45 °C, textured PEI, glue stick optional'], [de ? 'Lüfter' : 'Fan', '20–40 %'], [de ? 'Rückzug' : 'Retraction', '0.4–0.8 mm, slow (≤25 mm/s); enable “avoid crossing walls”'],
-      [de ? 'Wände / Füllung' : 'Walls / infill', de ? 'Die Gitterstrukturen sind modelliert: 2–3 Wände, 0–15 % Füllung reichen. Optional Zonen-3MF für Gyroid-Dichten.' : 'Lattices are modelled in the geometry: 2–3 walls, 0–15 % infill. Optionally the zones 3MF for per-zone gyroid density.'],
-      [de ? 'Schichthöhe' : 'Layer height', '0.2 mm'], ['AMS HT', de ? 'TPU direkt vom AMS HT (trocken!) oder vom externen Halter; vorher 6–8 h bei 55 °C trocknen.' : 'feed TPU from the AMS HT (dry!) or external spool; dry 6–8 h at 55 °C first.'],
-      [de ? 'Stützen' : 'Supports', de ? 'Fussförmiges Dach: Baumstützen aus PLA über die zweite Düse (Schnittstelle PLA↔TPU haftet kaum → leicht entfernbar). „Stützenfreier First“ braucht keine.' : 'Foot-shaped roof: tree supports in PLA from the second nozzle (PLA↔TPU interface barely bonds → peels off easily). The support-free ridge roof needs none.'],
-      [de ? 'Ausrichtung' : 'Orientation', de ? 'Sohle unten, so wie exportiert (diagonal platziert).' : 'Sole down, as exported (placed diagonally).']])),
-    h('div', { class: 'card prose' }, h('h3', {}, 'PLA — ' + t('fitTest')), tbl([['Nozzle', '0.4 mm, 210–220 °C'], ['Bed', '55–60 °C textured PEI'], ['Layer', '0.2 mm, 2 walls, 15 % infill'], ['Supports', de ? 'keine' : 'none'], [de ? 'Zeit' : 'Time', '~45–75 min']]), h('p', { class: 'note' }, t('fitTestNote'))));
+    h('div', { class: 'card prose' }, h('h3', {}, 'Siraya Tech Roamr TPU Air (foaming TPU) — ' + (de ? 'Schuh' : 'shoe')), tbl(de ? [
+      ['Düse', '0.4 mm (Messing reicht), Hauptdüse'],
+      ['Temperatur / Fluss', 'Start: 240 °C mit 83 % Fluss (≈78A, Dichte ≈0.83). Fester: 230 °C / 90 %. Weicher: 250 °C / 70 % (≈73A) oder 260 °C / 60 % (≈66A). Fluss MUSS mit steigender Temperatur sinken. Für Schuhe: 240–250 °C.'],
+      ['Geschwindigkeit', '30–60 mm/s (langsamer = schöner)'], ['Bett', '35–50 °C, texturierte PEI-Platte mit Trennmittel (Klebestift/Magigoo), sonst haftet TPU zu stark'],
+      ['Lüfter', '100 % (fixiert den Schaum)'], ['Rückzug', 'aus (0 mm) — der Schaum dehnt sich aus, Rückzug bringt nichts'],
+      ['Trocknen', '70–80 °C für 4–6 h; aus Trockenbox drucken (< 15 % Luftfeuchte). Weiches TPU am besten über den externen Spulenhalter direkt aus dem Trockner zuführen; das AMS HT eignet sich zum Trocknen.'],
+      ['Wände / Füllung', 'Die Gitterstrukturen sind modelliert: 2–3 Wände, 0–15 % Füllung reichen. Optional die Zonen-3MF für Gyroid-Dichten pro Zone.'],
+      ['Schichthöhe', '0.2 mm'],
+      ['Stützen', 'Fussförmiges Dach: Baumstützen aus PLA über die zweite Düse (PLA↔TPU haftet kaum → leicht entfernbar). „Stützenfreier First“ braucht keine.'],
+      ['Ausrichtung', 'Sohle unten, so wie exportiert (diagonal platziert).'],
+      ['Erst testen', '20-mm-Würfel bei deiner Temperatur drucken und Mass/Härte prüfen; Schaum kann Masse um ±0.3 mm verändern.']] : [
+      ['Nozzle', '0.4 mm (brass is fine), main nozzle'],
+      ['Temperature / flow', 'Start: 240 °C with 83 % flow (≈78A, density ≈0.83). Firmer: 230 °C / 90 %. Softer: 250 °C / 70 % (≈73A) or 260 °C / 60 % (≈66A). Flow MUST drop as temperature rises. For shoes: 240–250 °C.'],
+      ['Speed', '30–60 mm/s (slower = nicer)'], ['Bed', '35–50 °C, textured PEI with a release agent (glue stick/Magigoo), otherwise TPU bonds too well'],
+      ['Fan', '100 % (sets the foam)'], ['Retraction', 'off (0 mm) — the foam expands, retraction does not help'],
+      ['Drying', '70–80 °C for 4–6 h; print from a dry box (< 15 % RH). Soft TPU is best fed from the external spool path straight from a dryer; the AMS HT is useful for drying.'],
+      ['Walls / infill', 'Lattices are modelled in the geometry: 2–3 walls, 0–15 % infill. Optionally the zones 3MF for per-zone gyroid density.'],
+      ['Layer height', '0.2 mm'],
+      ['Supports', 'Foot-shaped roof: tree supports in PLA from the second nozzle (PLA↔TPU barely bonds → peels off easily). The support-free ridge roof needs none.'],
+      ['Orientation', 'Sole down, as exported (placed diagonally).'],
+      ['Test first', 'Print a 20 mm cube at your temperature and check size/hardness; foaming can shift dimensions by ±0.3 mm.']])),
+    h('div', { class: 'card prose' }, h('h3', {}, 'PLA — ' + t('fitTest')), tbl(de ? [['Düse', '0.4 mm, 210–220 °C'], ['Bett', '55–60 °C, texturierte PEI'], ['Schicht', '0.2 mm, 2 Wände, 15 % Füllung'], ['Stützen', 'keine'], ['Zeit', '~45–75 min']] : [['Nozzle', '0.4 mm, 210–220 °C'], ['Bed', '55–60 °C textured PEI'], ['Layer', '0.2 mm, 2 walls, 15 % infill'], ['Supports', 'none'], ['Time', '~45–75 min']]), h('p', { class: 'note' }, t('fitTestNote'))));
 }
 function accuracyPage() {
   const de = lang() === 'de';
