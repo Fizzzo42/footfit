@@ -7,7 +7,24 @@ This CLI turns a `footfit-brief.json` into a premium custom design. The brief is
     node scripts/dude_design/cli.mjs footfit-brief.json --style '{"upperPattern":"waves","soleThickness":10}'
     node scripts/dude_design/cli.mjs --demo                             # EU41 synthetic foot: slide + sneaker
 
-Options: `--out <dir>` (default samples/dude), `--name <base>`, `--no-renders`.
+Options: `--out <dir>` (default samples/dude), `--name <base>`, `--recipe <key>`, `--no-renders`.
+
+### Office / premium recipes (`--recipe`)
+
+    node scripts/dude_design/cli.mjs brief.json --recipe slide-ligne    # A: wide single band, fine ribs + edge seam
+    node scripts/dude_design/cli.mjs brief.json --recipe slide-tressa   # B: woven-look crossover (top band runs over the other)
+    node scripts/dude_design/cli.mjs brief.json --recipe mule-pietra    # C: closed-front mule, moc-style double apron seam
+
+All three share a slim, clean sole (`silhouette: sleek`, 10 mm + 6 mm drop, `soleSmooth` outline, welt line + outsole split line,
+gyroid pods inside but no windows) and are built to print **sole-down without supports**: flat outsole (no toe spring, no heel bevel)
+and the printable `ridge` roof (no strap ceiling flatter than 32° from horizontal). Textures are 0.6 mm deep and only cut the outer skin.
+The wish rule `office/büro/work/premium/elegant` maps any recipe to the same clean look.
+
+Helpers: `node scripts/dude_design/slice.mjs <dir>` (OrcaSlicer CLI check → `<dir>/slicing.json`) and
+`node scripts/dude_design/contact-sheet.mjs <dir> <out.png> <title> name:Label:sub …` (compare variants).
+
+Note: the new generator options (`straps: wide|crossover|mule`, `strapTexture: rib|woven|apron`, `soleSmooth`, `premium.welt`) live in
+`src/core/shoe.js`. The live app only rebuilds them from a `.footfit-design.json` after the next deploy; the `.3mf` import works today.
 
 ## What it does
 

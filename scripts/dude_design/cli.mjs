@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Dude design CLI: footfit-brief.json -> premium, zoned, print-ready custom design.
 // Usage: node scripts/dude_design/cli.mjs <brief.json> [--side R|L|both] [--type sneaker] [--style '{"upperPattern":"waves"}']
-//        [--wishes "softer, more grip"] [--out samples/dude] [--name strata] [--no-renders]
+//        [--recipe slide-ligne|slide-tressa|mule-pietra] [--wishes "softer, more grip"] [--out samples/dude] [--name strata] [--no-renders]
 //        node scripts/dude_design/cli.mjs --demo        (EU41 synthetic foot: premium slide + sneaker)
 // Outputs per side: <name>_<side>.3mf (plain), <name>_<side>_zones.3mf (Bambu modifiers), .stl,
 // footfit-design.json (import into the app: "Import design from Dude"), renders, clearance PNGs, report.json/md.
@@ -17,12 +17,13 @@ import { X2D } from '../../src/core/validate.js';
 const argv = process.argv.slice(2); const opt = (k, d = null) => { const i = argv.indexOf('--' + k); return i >= 0 ? (argv[i + 1] && !argv[i + 1].startsWith('--') ? argv[i + 1] : true) : d; };
 if (argv.includes('--help') || !argv.length) { console.log(fs.readFileSync(new URL('./README.md', import.meta.url), 'utf8')); process.exit(0); }
 
-export async function designFromBrief(brief, { side = null, type = null, style = {}, wishes = null, out = 'samples/dude', name = null, renders = true, log = console.log } = {}) {
+export async function designFromBrief(brief, { recipe = null, side = null, type = null, style = {}, wishes = null, out = 'samples/dude', name = null, renders = true, log = console.log } = {}) {
   await initManifold();
-  const req = brief.request || {}; const T = type || req.type || 'sneaker'; if (!SHOE_TYPES[T]) throw new Error('unknown type ' + T);
+  const req = brief.request || {}; if (recipe && !RECIPES[recipe]) throw new Error('unknown recipe ' + recipe + ' (have: ' + Object.keys(RECIPES).join(', ') + ')');
+  const T = (recipe && RECIPES[recipe].design.type) || type || req.type || 'sneaker'; if (!SHOE_TYPES[T]) throw new Error('unknown type ' + T);
   const sides = (side || req.side || 'both') === 'both' ? Object.keys(brief.feet) : [side || req.side];
-  const R = RECIPES[T]; const w = applyWishes({ ...R.design, ...(req.style || {}), ...style, premium: { ...R.design.premium, ...((req.style || {}).premium || {}), ...(style.premium || {}) } }, wishes ?? req.wishes ?? '');
-  const design = { ...w.design, type: T }; const base = name || `dude_${T}`; fs.mkdirSync(out, { recursive: true });
+  const R = RECIPES[recipe || T]; const w = applyWishes({ ...R.design, ...(req.style || {}), ...style, premium: { ...R.design.premium, ...((req.style || {}).premium || {}), ...(style.premium || {}) } }, wishes ?? req.wishes ?? '');
+  const design = { ...w.design, type: T }; const base = name || `dude_${recipe || T}`; fs.mkdirSync(out, { recursive: true });
   const results = [];
   for (const s of sides) {
     const foot = brief.feet[s]; if (!foot) throw new Error(`brief has no ${s} foot`);
@@ -65,8 +66,22 @@ export async function designFromBrief(brief, { side = null, type = null, style =
   return report;
 }
 
+function features(d) {
+  const p = { gyroid: true, windows: true, strata: true, counterRibs: true, rand: true, ...(d.premium || {}) }, closed = SHOE_TYPES[d.type].upper === 'closed', f = [];
+  if (p.gyroid) f.push('Gyroid TPU midsole pods (heel strike + forefoot), sheet thickness follows the cushioning map');
+  if (p.windows) f.push('Pointed 45° side windows showing the gyroid (no bridges, no supports)');
+  if (p.strata) f.push('Sculpted midsole "strata" grooves');
+  if (p.welt) f.push('Slim sole with a fine welt line under the rim and an outsole split line');
+  if (closed && (p.counterRibs || p.rand)) f.push('Sculpted heel counter ribs + counter cup, toe rand');
+  if (d.straps) f.push(`Strap layout: ${d.straps}${d.strapTexture && d.strapTexture !== 'none' ? `, ${d.strapTexture} texture + edge seam (0.6 mm deep, outer skin only)` : ''}`);
+  if (d.roof === 'ridge') f.push('Printable strap/upper roof (no ceiling flatter than 32° from horizontal): prints sole-down without supports');
+  if (!d.toeSpring && d.heel === 'flat') f.push('Flat outsole (no toe spring, no heel bevel): whole sole on the bed, no supports underneath');
+  f.push('Zoned 3MF: Bambu modifier volumes with per-zone gyroid infill density');
+  return f;
+}
+
 function reportMd(r) {
-  const L = [`# ${r.recipe}`, '', `Type: ${r.type} · FootFit ${r.app} · ${r.created}`, '', r.wishes ? `Wishes: "${r.wishes}"` : 'Wishes: –', ...r.notes.map((n) => `- ${n}`), '', '## Premium features', '- Gyroid TPU midsole pods (heel strike + forefoot), sheet thickness follows the cushioning map', '- Pointed 45° side windows showing the gyroid (no bridges, no supports)', '- Sculpted heel counter ribs + counter cup, toe rand (closed types)', '- Zoned 3MF: Bambu modifier volumes with per-zone gyroid infill density', ''];
+  const L = [`# ${r.recipe}`, '', `Type: ${r.type} · FootFit ${r.app} · ${r.created}`, '', r.wishes ? `Wishes: "${r.wishes}"` : 'Wishes: –', ...r.notes.map((n) => `- ${n}`), '', '## Premium features', ...features(r.design).map((f) => '- ' + f), ''];
   for (const x of r.results) {
     L.push(`## ${x.side} — ${x.name}`, '', `- Watertight: ${x.watertight}, self-intersections: ${x.selfIntersections}, solids: ${x.solids}, fits X2D: ${x.fitsBed} (${x.bed.deg}°, margin ${x.bed.margin.toFixed(0)} mm, height ${x.bed.height.toFixed(0)} mm)`, `- Volume ${x.volumeCm3} cm³ ≈ ${x.approxGramsRoamr} g Roamr TPU Air (foamed) · ${x.triangles} triangles · build ${x.buildS} s`, `- Toe tip ${x.toeTip} mm · heel ${x.heelBack} mm`, '', '| zone | min | mean | max |', '|---|---|---|---|');
     for (const [z, s] of Object.entries(x.clearance)) L.push(`| ${z} | ${s.min.toFixed(1)} | ${s.mean.toFixed(1)} | ${s.max.toFixed(1)} |`);
@@ -88,6 +103,6 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   } else {
     const brief = parseBrief(fs.readFileSync(argv[0], 'utf8'));
     const style = opt('style') ? JSON.parse(opt('style')) : {};
-    await designFromBrief(brief, { side: opt('side'), type: opt('type'), style, wishes: opt('wishes'), out: opt('out', 'samples/dude'), name: opt('name'), renders: !argv.includes('--no-renders') });
+    await designFromBrief(brief, { recipe: opt('recipe'), side: opt('side'), type: opt('type'), style, wishes: opt('wishes'), out: opt('out', 'samples/dude'), name: opt('name'), renders: !argv.includes('--no-renders') });
   }
 }

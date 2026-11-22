@@ -1,6 +1,7 @@
 // Dude's premium design recipes. Hand-tuned per shoe type: the generator features that the in-app presets
 // leave off (gyroid midsole pods with side windows, sculpted heel counter, toe rand) plus finer styling.
 // A recipe never touches the fit (last) numbers; fit comes only from the foot model + fit-test adjustments.
+const OFFICE = { type: 'slide', premium: { gyroid: true, windows: false, strata: false, welt: true, gyroidZones: [[-0.05, 0.34], [0.58, 0.9]] }, upperPattern: 'solid', silhouette: 'sleek', soleThickness: 10, heelDrop: 6, toeSpring: 0, heel: 'flat', tread: 'flex', cushioning: 'medium', fit: 'regular', roof: 'ridge', wall: 2.6, soleSmooth: 8 };
 export const RECIPES = {
   sneaker: { label: 'Dude Sneaker "Strata"', design: { type: 'sneaker', premium: { gyroid: true, windows: true, counterRibs: true, rand: true }, upperPattern: 'voronoi', patternScale: 0.8, silhouette: 'natural', soleThickness: 11, heelDrop: 8, toeSpring: 10, tread: 'herringbone', toeCap: 'bumper', collar: 'padded', cushioning: 'medium', wall: 1.8 } },
   slide: { label: 'Dude Slide "Lagoon"', design: { type: 'slide', premium: { gyroid: true, windows: true, gyroidZones: [[-0.05, 0.34], [0.58, 0.9]] }, straps: 'band', upperPattern: 'voronoi', patternScale: 0.75, silhouette: 'natural', soleThickness: 13, heelDrop: 4, tread: 'waves', cushioning: 'soft' } },
@@ -10,6 +11,11 @@ export const RECIPES = {
   lowshoe: { label: 'Dude Low "Atelier"', design: { type: 'lowshoe', premium: { gyroid: true, windows: false, counterRibs: true, rand: true }, upperPattern: 'ribs', silhouette: 'sleek', soleThickness: 10, tread: 'flex', toeCap: 'cap', cushioning: 'firm' } },
   ankleboot: { label: 'Dude Boot "Talus"', design: { type: 'ankleboot', premium: { gyroid: true, windows: true, counterRibs: true, rand: true }, upperPattern: 'voronoi', patternScale: 0.85, silhouette: 'natural', soleThickness: 12, tread: 'lugs', cushioning: 'medium' } },
   highboot: { label: 'Dude High boot "Fjell"', design: { type: 'highboot', premium: { gyroid: true, windows: true, counterRibs: true, rand: true }, upperPattern: 'scales', silhouette: 'natural', soleThickness: 12, tread: 'lugs', cushioning: 'medium' } },
+  // Office / premium slide family (support-free sole-down print: flat outsole, no toe spring or heel bevel, 58° printable strap roof,
+  // no midsole windows; gyroid pods stay inside). Pick with --recipe <key>.
+  'slide-ligne': { label: 'Dude Slide "Ligne"', design: { ...OFFICE, straps: 'wide', strapTexture: 'rib' } },
+  'slide-tressa': { label: 'Dude Slide "Tressa"', design: { ...OFFICE, straps: 'crossover', strapTexture: 'woven' } },
+  'mule-pietra': { label: 'Dude Mule "Pietra"', design: { ...OFFICE, straps: 'mule', strapTexture: 'apron', toeCap: 'none', toeRoom: 10 } },
 };
 
 // Free-text wishes (EN/DE) -> design tweaks. Deliberately simple and transparent: every applied rule is reported.
@@ -25,6 +31,7 @@ const RULES = [
   [/\b(breathable|luftig|airy|summer|sommer)\b/i, { upperPattern: 'voronoi' }, 'open, breathable upper'],
   [/\b(closed|geschlossen|warm|winter|rain|regen)\b/i, { upperPattern: 'solid' }, 'closed upper'],
   [/\b(sleek|schlank|elegant|slim)\b/i, { silhouette: 'sleek' }, 'slimmer silhouette'],
+  [/\b(office|b(ü|ue)ro|business|work|arbeit|premium|elegant|dressy|edel)\b/i, { upperPattern: 'solid', silhouette: 'sleek', premium: { windows: false, strata: false, welt: true } }, 'clean office look: solid upper, slim sole with welt line, no midsole windows'],
   [/\b(no windows|keine fenster)\b/i, { premium: { windows: false } }, 'no midsole windows'],
 ];
 export function applyWishes(design, wishes = '') {

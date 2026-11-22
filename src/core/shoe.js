@@ -115,7 +115,8 @@ export function buildShoe(foot, design = {}, adjust = {}, { withModifiers = fals
   const fpCS0 = new CrossSection([footprint], 'Positive');
   const baseFlare = D.silhouette === 'sleek' ? D.wall + 0.6 : D.wall + 1.4;
   const solePoly = footprint.map((p, k) => { const d = flare(p[0], p[1] < 0 ? -1 : 1); return [p[0] + fpN[k][0] * d, p[1] + fpN[k][1] * d]; });
-  const soleCS = fpCS0.offset(baseFlare, 'Round', 2, 72).add(new CrossSection([solePoly], 'Positive')).offset(2, 'Round').offset(-2, 'Round');
+  let soleCS = fpCS0.offset(baseFlare, 'Round', 2, 72).add(new CrossSection([solePoly], 'Positive')).offset(2, 'Round').offset(-2, 'Round');
+  if (D.soleSmooth) soleCS = soleCS.offset(D.soleSmooth, 'Round', 2, 72).offset(-D.soleSmooth, 'Round', 2, 72); // closing: fills toe notches for a clean outline
   const fpCS = fpCS0;
   const cupH = T.upper === 'straps' ? 4 : 5;
   const soleTopAt = (x, y) => { const i = iOf(x), t = tab[i], wv = t.y1 - t.y0; const yc = clamp(y, t.y0 + 0.22 * wv, t.y1 - 0.22 * wv); return s(x) + interpArr(t.botY, t.botZ, yc) + cupH + 2; };
@@ -188,6 +189,17 @@ export function buildShoe(foot, design = {}, adjust = {}, { withModifiers = fals
     if (voids.length) gyroidVoid = w.Manifold.union(voids);
     if (cutsW.length) { const skin = soleCS.subtract(insetSole.offset(-0.6, 'Round')).extrude(400).translate([0, 0, -100]); windowCut = w.Manifold.union(cutsW).intersect(skin); }
     tick('gyroid');
+  }
+  if (PR && PR.welt) { // dress-shoe sidewall: a fine welt line under the rim + an outsole split line near the ground (straight, no waves)
+    const xa = bb.min[0] + 2, xb = bb.max[0] - 2, bands = [];
+    for (const zAt of [(z0, z1) => z1 - 3.2, (z0) => z0 + 3.0]) {
+      const lo = [], hi = [];
+      for (let x = xa; x <= xb; x += 3) { const xc = clamp(x, xs[0], LL), zc = zAt(zb(xc), soleTop(xc) - 1.5); lo.push([x, zc - 0.5]); hi.push([x, zc + 0.5]); }
+      bands.push([...lo, ...hi.reverse()]);
+    }
+    const sk = soleCS.offset(3, 'Round').subtract(soleCS.offset(-0.7, 'Round')).extrude(400).translate([0, 0, -100]);
+    const st = new CrossSection(bands, 'Positive').extrude(400).rotate([90, 0, 0]).translate([0, 200, 0]).intersect(sk);
+    windowCut = windowCut ? windowCut.add(st) : st;
   }
   if (PR && PR.strata) { // sculpted midsole sidewall: two flowing grooves ("strata") rising towards the heel
     const xa = bb.min[0] + 3, xb = bb.max[0] - 3, bands = [];
@@ -331,6 +343,23 @@ export function buildShoe(foot, design = {}, adjust = {}, { withModifiers = fals
       const ph = new CrossSection(pat, 'Positive').intersect(inner);
       if (!ph.isEmpty()) straps = straps.subtract(ph.extrude(1).warp((v) => { const x = clamp(v[0], xs[0], LL); v[2] = v[2] > 0.5 ? 700 : s(x) + at(x, 'fbMax') + 14; }));
     }
+    if (D.strapTexture && D.strapTexture !== 'none') { // shallow embossed texture + edge seam on the strap's outer skin only
+      const depth = D.textureDepth ?? 0.6, skin = outerM.subtract(offsetStations((x, y, z, zmin) => wallAt(x, y, z, zmin) - depth));
+      const zFloor = (x) => soleTop(clamp(x, xs[0], LL)) + 4;
+      const cuts = [];
+      strapPolys.forEach((poly, i) => {
+        const band = new CrossSection([poly], 'Positive'), over = i ? new CrossSection(strapPolys.slice(0, i), 'Positive') : null; // earlier bands lie on top
+        let field = band.offset(-3.8, 'Round'); if (over) field = field.subtract(over.offset(1.4, 'Round'));
+        const lines = strapLines(D.strapTexture, poly, { LL, at, fp: fpCS0 });
+        if (lines.length) { const l = new CrossSection(lines, 'Positive').intersect(field); if (!l.isEmpty()) cuts.push(l); }
+        if (D.seam !== false) { let ring = band.offset(-2.0, 'Round').subtract(band.offset(-2.9, 'Round')); if (over) ring = ring.subtract(over.offset(0.2, 'Round')); cuts.push(ring); }
+      });
+      if (cuts.length) {
+        const cut = CrossSection.union(cuts).extrude(1).warp((v) => { v[2] = v[2] > 0.5 ? 700 : zFloor(v[0]); }).intersect(skin);
+        straps = straps.subtract(cut);
+        const parts = straps.decompose(); if (parts.length > 1) straps = w.Manifold.compose(parts.filter((c) => c.volume() > 1)); // drop slivers (straps have no voids)
+      }
+    }
     shoe = sole.add(straps);
   }
   tick('upper');
@@ -361,19 +390,48 @@ export function buildShoe(foot, design = {}, adjust = {}, { withModifiers = fals
 }
 
 function strapLayout(kind, LL, yMed, yLat) {
-  const band = (xa, xb, skew = 0, xm = null) => {
-    const pts = [], n = 16, y0 = yMed((xa + xb) / 2) - 6, y1 = yLat((xa + xb) / 2) + 6;
-    for (let i = 0; i <= n; i++) { const y = y0 + (y1 - y0) * i / n; pts.push([xa + skew * (i / n - 0.5) + (xm ? xm(i / n) : 0), y]); }
-    for (let i = n; i >= 0; i--) { const y = y0 + (y1 - y0) * i / n; pts.push([xb + skew * (i / n - 0.5) + (xm ? xm(i / n) : 0), y]); }
-    return pts.map(([x, y]) => [x, y]).reverse();
+  // xmA / xmB: extra shaping of the back (xa) / front (xb) edge only, as a function of u = 0 (medial) .. 1 (lateral)
+  const band = (xa, xb, skew = 0, xm = null, xmA = null, xmB = null, ym = null) => {
+    const pts = [], n = 24, xc = ym ?? (xa + xb) / 2, y0 = yMed(xc) - 6, y1 = yLat(xc) + 6;
+    const eA = (u) => xa + skew * (u - 0.5) + (xm ? xm(u) : 0) + (xmA ? xmA(u) : 0), eB = (u) => xb + skew * (u - 0.5) + (xm ? xm(u) : 0) + (xmB ? xmB(u) : 0);
+    for (let i = 0; i <= n; i++) pts.push([eA(i / n), y0 + (y1 - y0) * i / n]);
+    for (let i = n; i >= 0; i--) pts.push([eB(i / n), y0 + (y1 - y0) * i / n]);
+    const out = pts.reverse(); out.meta = { eA, eB, y0, y1 }; return out;
   };
+  const bump = (a) => (u) => a * Math.sin(Math.PI * u);
   switch (kind) {
+    case 'wide': return [band(0.47 * LL, 0.76 * LL, 0, null, bump(-9), bump(4))];
+    case 'crossover': return [band(0.49 * LL, 0.62 * LL, 56), band(0.55 * LL, 0.68 * LL, -56)];
+    case 'mule': return [band(0.5 * LL, LL + 40, 0, null, bump(-8), null, 0.62 * LL)];
     case 'double': return [band(0.44 * LL, 0.52 * LL, 10), band(0.62 * LL, 0.72 * LL, -8)];
     case 'cross': return [band(0.46 * LL, 0.54 * LL, 70), band(0.6 * LL, 0.68 * LL, -70), band(0.84 * LL, 0.89 * LL, 6)];
     case 'wave': return [band(0.5 * LL, 0.66 * LL, 0, (u) => 9 * Math.sin(u * Math.PI * 2))];
     case 'split': return [band(0.48 * LL, 0.58 * LL, 30), band(0.6 * LL, 0.7 * LL, 30)];
     default: return [band(0.5 * LL, 0.7 * LL, 14)];
   }
+}
+
+// Strap surface textures (plan polygons, projected onto the strap's outer skin).
+// rib/woven: fine grooves running along the band (they follow it over the top and down the sides);
+// apron: a moc-toe style double seam around the toe (mule fronts).
+function strapLines(kind, poly, { LL, fp }) {
+  const m = poly.meta; if (!m) return [];
+  const out = [];
+  if (kind === 'rib' || kind === 'woven') {
+    const pitch = kind === 'woven' ? 2.4 : 3.6, w = kind === 'woven' ? 0.8 : 1.0, n = 24;
+    const span = Math.max(...[0, 0.5, 1].map((u) => m.eB(u) - m.eA(u)));
+    const k = Math.floor(span / pitch);
+    for (let j = 1; j < k; j++) {
+      const t = j / k, a = [], b = [];
+      for (let i = 0; i <= n; i++) { const u = i / n, y = m.y0 + (m.y1 - m.y0) * u, x = m.eA(u) + t * (m.eB(u) - m.eA(u)); a.push([x - w / 2, y]); b.push([x + w / 2, y]); }
+      out.push([...a, ...b.reverse()].reverse());
+    }
+  } else if (kind === 'apron') {
+    const { CrossSection: CS } = wasm();
+    const panel = (inset) => fp.offset(-inset, 'Round').intersect(new CS([[[0.71 * LL, -200], [LL + 60, -200], [LL + 60, 200], [0.71 * LL, 200]]]));
+    for (const inset of [12, 15]) { const A = panel(inset), r = A.subtract(A.offset(-0.9, 'Round')); out.push(...r.toPolygons()); }
+  }
+  return out;
 }
 
 // Final mesh in printer orientation (sole on z=0), mirrored for right feet.
