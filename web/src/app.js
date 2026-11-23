@@ -2,6 +2,7 @@
 import { t, setLang, lang, STR } from './i18n.js';
 import * as store from './store.js';
 import { decodePhoto, decodeVideo, openCamera, releaseAll, liveCount } from './media.js';
+import { guidedScan } from './guided.js';
 window.__footfitLive = liveCount; // read-only counter of in-memory media holders (used by the privacy self-test)
 import { createViewer } from './viewer.js';
 import { SHOE_TYPES, OPTIONS } from '../../src/core/types.js';
@@ -129,7 +130,8 @@ function scan(side) {
   screen(stepper(1), h('h1', {}, `${t('scan')}: ${t(side === 'L' ? 'left' : 'right')}`), privacyBox(),
     h('label', { class: 'row small muted' }, '📄 ', t('paper'), ' ', paperSel),
     h('h2', {}, t('method')),
-    m('video', '🎥', t('mVideo'), t('mVideoSub'), () => videoScreen(side), t('recommended')),
+    m('guided', '◎', t('mGuided'), t('mGuidedSub'), () => liveScreen(side), t('recommended')),
+    m('video', '🎥', t('mVideo'), t('mVideoSub'), () => videoScreen(side)),
     m('photo', '📷', t('mPhoto'), t('mPhotoSub'), () => photoScreen(side)),
     m('import', '🧊', t('mImport'), t('mImportSub'), () => importScreen(side)),
     m('manual', '✏️', t('mManual'), t('mManualSub'), () => manualScreen(side)));
@@ -187,37 +189,20 @@ function videoScreen(side) {
   upd();
 }
 
-async function liveScreen(side) {
-  const video = h('video', { class: 'live', playsinline: true, muted: true, autoplay: true });
-  const qbadge = h('div', { class: 'qbadge wait', id: 'live-quality', 'aria-live': 'polite' }, t('q.wait'));
-  const info = h('p', { class: 'muted' }, t('liveHint')); const stage = { k: 'top', top: [], side: [] };
-  let cam = null, qw = null, qt = null, capturing = false;
-  const btn = h('button', { class: 'primary big-btn', id: 'live-start' }, t('liveStart'));
-  const stopQ = () => { if (qt) clearInterval(qt); qt = null; if (qw) qw.terminate(); qw = null; };
-  const finish = async () => {
-    stopQ(); const top = stage.top, sideF = stage.side; cam && cam.close(); cam = null; releaseAll();
-    const b = busy(t('analysing'));
-    const r = await runJob('scanVideo', { top, side: sideF, opts: { foot: side, paper: scanCtx.paper } }, [...top, ...sideF].map((f) => f.buffer), (p) => b.set(`${t('analysing')} ${p.k + 1}/${p.n}`, (p.k + 1) / p.n));
-    stage.top = []; stage.side = []; b.done(); finishScan(side, r, 'live');
-  };
-  btn.onclick = () => {
-    if (!cam) return;
-    const n = stage.k === 'top' ? 14 : 6; btn.disabled = true; capturing = true;
-    cam.start(n, 330, (i) => { info.textContent = `${stage.k === 'top' ? t('topClipT') : t('sideClipT')}: ${i}/${n} ${t('frames')}`; if (i >= n) {
-      stage[stage.k] = cam.frames.splice(0); btn.disabled = false; capturing = false;
-      if (stage.k === 'top') { stage.k = 'side'; btn.textContent = `${t('liveStart')} · ${t('sideClipT')}`; info.textContent = t('sideClip'); skip.hidden = false; } else finish();
+// Guided live scan (Face-ID-style ring, step-by-step hints): see guided.js. Frames stay in memory and go straight
+// to the measuring worker (transferred), which is terminated afterwards.
+function liveScreen(side) {
+  if (!scanCtx) scanCtx = { side, paper: (store.active() || {}).paper || 'A4', method: 'live' };
+  const paper = scanCtx.paper;
+  const dispose = guidedScan({ side, paper, lang: lang(), onCancel: () => { releaseAll(); scan(side); }, onUpload: () => videoScreen(side),
+    onFinish: async ({ top, side: sideF, coverage }) => {
+      const b = busy(t('analysing'));
+      try {
+        const r = await runJob('scanVideo', { top, side: sideF, opts: { foot: side, paper } }, [...top, ...sideF].map((f) => f.buffer), (p) => b.set(`${t('analysing')} ${p.stage === 'top' ? '1' : '2'}/2 · ${p.k + 1}/${p.n}`, (p.k + 1) / p.n));
+        top.length = 0; sideF.length = 0; releaseAll(); b.done(); finishScan(side, r && r.ok ? { ...r, coverage } : r, 'live');
+      } catch (e) { top.length = 0; sideF.length = 0; releaseAll(); b.done(); finishScan(side, { ok: false, reason: e.message }, 'live'); }
     } });
-  };
-  const skip = h('button', { class: 'btn', hidden: true, id: 'live-skip-side', onclick: finish }, t('done'));
-  screen(stepper(1), h('h1', {}, t('liveCam')), privacyBox(), h('div', { class: 'cam' }, video, h('div', { class: 'guide' }), qbadge), info, h('p', { class: 'small muted' }, t('topClip')), h('div', { class: 'actions' }, btn), h('div', { class: 'row wrap' }, skip, h('button', { class: 'btn ghost', onclick: () => { stopQ(); cam && cam.close(); releaseAll(); videoScreen(side); } }, t('cancel'))));
-  cleanup.push(() => { stopQ(); cam && cam.close(); releaseAll(); });
-  try { cam = await openCamera(video); } catch (e) { info.textContent = `Camera: ${e.message}`; return; }
-  // live quality check: a tiny preview frame every 0.8 s goes to a short-lived worker (transferred, never kept)
-  try {
-    qw = new Worker('/quality.js', { type: 'module' }); let busyQ = false;
-    qw.onmessage = (e) => { busyQ = false; const r = e.data; const k = r.light < 45 ? 'dark' : r.cutOff ? 'cut' : !r.paper ? 'none' : r.sharp < 1.2 ? 'blur' : 'ok'; qbadge.textContent = (k === 'ok' ? '✓ ' : '⚠ ') + t(`q.${k}`); qbadge.className = `qbadge ${k === 'ok' ? 'good' : 'bad'}`; };
-    qt = setInterval(() => { if (busyQ || capturing || !cam || !qw) return; const f = cam.peek(360); if (!f) return; busyQ = true; qw.postMessage({ id: 1, width: f.width, height: f.height, buffer: f.buffer, paper: scanCtx.paper }, [f.buffer]); }, 800);
-  } catch { /* quality hints are optional */ }
+  cleanup.push(dispose);
 }
 
 function photoScreen(side) {
@@ -275,14 +260,25 @@ function finishScan(side, r, method = null) {
     screen(stepper(1), h('h1', {}, '↺ ', t('retakeT')), h('div', { class: 'card error', id: 'scan-error' }, why),
       h('div', { class: 'card' }, h('h3', {}, '💡 ', t('retakeTips')), h('ul', {}, ...tips.map((x) => h('li', {}, x)))),
       h('p', { class: 'muted small' }, '🔒 ', t('mediaReleased')),
-      h('div', { class: 'actions' }, h('a', { class: 'btn primary big-btn', href: `#/scan/${side}`, onclick: (e) => { e.preventDefault(); if (method === 'video' || method === 'live') videoScreen(side); else if (method === 'photo') photoScreen(side); else scan(side); } }, t('retry'))),
+      h('div', { class: 'actions' }, h('a', { class: 'btn primary big-btn', href: `#/scan/${side}`, onclick: (e) => { e.preventDefault(); if (method === 'live') { scanCtx = null; liveScreen(side); } else if (method === 'video') videoScreen(side); else if (method === 'photo') photoScreen(side); else scan(side); } }, t('retry'))),
       h('p', { class: 'row wrap' }, method !== 'photo' ? h('button', { class: 'btn ghost', onclick: () => photoScreen(side) }, '📷 ', t('mPhoto')) : null, h('button', { class: 'btn ghost', onclick: () => manualScreen(side) }, '✏️ ', t('mManual'))));
     return;
   }
   const p = store.active(); const f = r.foot; f.side = side; p.feet[side] = f; store.addRevision(p, side, `${sourceLabel(f.source)}`, { measurements: r.measurements }); store.save();
   lastBuild = null;
-  sessionStorage.setItem('footfit.lastScan', JSON.stringify({ side, method, framesUsed: r.framesUsed ?? null, framesAnalysed: r.framesAnalysed ?? null, sideFramesUsed: r.sideFramesUsed ?? null, warnings: r.warnings || [], sideOk: r.sideOk ?? (r.sideFramesUsed ? true : null), focal: r.focal || null, spread: r.spread || null }));
+  sessionStorage.setItem('footfit.lastScan', JSON.stringify({ side, method, framesUsed: r.framesUsed ?? null, framesAnalysed: r.framesAnalysed ?? null, sideFramesUsed: r.sideFramesUsed ?? null, warnings: r.warnings || [], sideOk: r.sideOk ?? (r.sideFramesUsed ? true : null), focal: r.focal || null, spread: r.spread || null, coverage: r.coverage || null }));
   go(`#/foot/${side}`);
+}
+
+// Small static ring of the guided-scan viewpoints (green = captured) for the result card.
+function coverageRing(sec, side) {
+  const NS = 'http://www.w3.org/2000/svg', sv = document.createElementNS(NS, 'svg'); sv.setAttribute('viewBox', '-50 -50 100 100'); sv.setAttribute('class', 'covring'); sv.setAttribute('aria-hidden', 'true');
+  const arc = (a0, a1, r) => { const p = (a) => [Math.sin(a * Math.PI / 180) * r, -Math.cos(a * Math.PI / 180) * r]; const [x0, y0] = p(a0), [x1, y1] = p(a1); return `M${x0.toFixed(1)} ${y0.toFixed(1)}A${r} ${r} 0 0 1 ${x1.toFixed(1)} ${y1.toFixed(1)}`; };
+  const add = (tag, at) => { const e = document.createElementNS(NS, tag); for (const [k, v] of Object.entries(at)) e.setAttribute(k, v); sv.append(e); };
+  const ring = [['inner', -135, -67.5], ['innerToe', -67.5, -22.5], ['toe', -22.5, 22.5], ['outerToe', 22.5, 67.5], ['outer', 67.5, 135]];
+  for (const [id, a, b] of ring) { const [x, y] = side === 'L' ? [-b, -a] : [a, b]; add('path', { d: arc(x + 3, y - 3, 40), fill: 'none', 'stroke-width': 9, 'stroke-linecap': 'round', stroke: (sec[id] || 0) >= 1 ? '#30d158' : (sec[id] || 0) > 0 ? '#9be3ad' : '#c9d2cf' }); }
+  add('circle', { cx: 0, cy: 0, r: 13, fill: (sec.top || 0) >= 1 ? '#30d158' : '#c9d2cf' });
+  return sv;
 }
 
 // ---------- foot view + manual correction ----------
@@ -305,14 +301,17 @@ function footView(side) {
   if (info) { if (info.focal) notes.push(`focal: ${info.focal.source || info.focal.top || ''}`); if (info.spread) notes.push(`±${(info.spread.length / 2).toFixed(1)} mm`); for (const w of info.warnings || []) notes.push(t(`warn.${w}`)); }
   let qcard = null;
   if (info && f.source !== 'manual') {
-    const n = info.framesUsed, m = info.framesAnalysed, frac = n && m ? n / m : null;
+    const n = info.framesUsed, m = info.framesAnalysed, frac = n && m ? (info.method === 'live' ? Math.min(1, n / Math.min(m, 8)) : n / m) : null; // guided scan: frames are pre-checked, at most 8 are fitted
     const lvl = frac === null ? 'good' : frac >= 0.7 ? 'good' : frac >= 0.45 ? 'ok' : 'low';
+    const cov = info.coverage, spread = info.spread ? info.spread.length : null;
+    const conf = !cov ? (lvl === 'good' ? 'medium' : 'low') : (cov.done === cov.total && lvl === 'good' && (spread === null || spread <= 6)) ? 'high' : (cov.done >= 4 && lvl !== 'low') ? 'medium' : 'low';
     qcard = h('div', { class: `card quality q-${lvl} ok`, id: 'scan-ok' },
       h('div', { class: 'row' }, h('b', {}, lvl === 'good' ? '✓ ' + t('qGood') : lvl === 'ok' ? '✓ ' + t('qOk') : '⚠ ' + t('qLow')), h('span', { class: 'spacer' }), n && m ? h('span', { class: 'badge' }, `${n}/${m}`) : null),
-      n && m ? h('p', { class: 'small' }, t('qFrames')(n, m), info.sideFramesUsed ? ` · ${t('sideClipT')}: ${info.sideFramesUsed}` : '') : null,
+      n && m ? h('p', { class: 'small' }, (info.method === 'live' ? t('qFramesLive') : t('qFrames'))(n, m), info.sideFramesUsed ? ` · ${t('sideClipT')}: ${info.sideFramesUsed}` : '') : null,
       notes.length ? h('p', { class: 'small muted' }, notes.join(' · ')) : null,
       h('p', { class: 'small muted' }, '🔒 ', t('mediaReleased')),
-      lvl === 'low' ? h('a', { class: 'btn', href: `#/scan/${side}` }, '↺ ', t('rescan')) : null);
+      cov ? h('div', { class: 'covrow', id: 'scan-coverage' }, coverageRing(cov.sectors, side), h('div', {}, h('b', {}, t('confidence'), ': ', t(`conf.${conf}`)), h('br'), h('span', { class: 'small' }, t('covViews')(cov.done, cov.total)), info.sideFramesUsed ? h('span', { class: 'small' }, ' · ', t('sideClipT'), ' ✓') : null)) : null,
+      h('button', { class: lvl === 'low' || conf === 'low' ? 'btn primary' : 'btn', id: 'rescan-foot', onclick: () => { scanCtx = null; liveScreen(side); } }, '↺ ', t('rescanFoot')));
   }
   screen(stepper(2), h('h1', {}, `${t('resultTitle')} · ${t(side === 'L' ? 'left' : 'right')}`),
     qcard, vdiv,

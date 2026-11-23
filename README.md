@@ -8,7 +8,8 @@ FootFit is a client-side web app: it measures your feet and generates custom-fit
 ## The flow (5 steps)
 
 1. **Scan.** Choose one method:
-   - a guided video (top view plus an optional side view) on an A4 or Letter sheet, with a live camera quality check;
+   - **guided live scan (recommended)**, Face-ID-style: a short illustrated intro (sheet against the wall → stand on it → circle around), then a full-screen camera view with the sheet outlined live, a ring of viewpoints (top, inner side, inner toes, toes, outer toes, outer side) that fills green as sharp, well-framed frames are captured, one hint at a time ("move around to the toes", "hold steady", "too dark", "keep all 4 corners in view", "slide your heel back to the wall"…), a progress %, a tick per finished viewpoint, then an optional side profile. Quality gates per frame: light, sheet found/cut off, sheet outline consistent (not hidden by the leg), blur, fast motion, camera height/angle, foot on the sheet with heel at the wall and toes inside. iPhone: prefers the plain main lens ("Back Camera") over the auto-switching virtual multi-lens camera; asks for motion permission on the start tap (used for "hold steady"/"point down" hints only);
+   - an uploaded guided video (top view plus an optional side view) on an A4 or Letter sheet;
    - two photos;
    - a 3D-scan import (OBJ, PLY or STL);
    - manual entry.
@@ -56,7 +57,9 @@ FootFit is a client-side web app: it measures your feet and generates custom-fit
     node --test test/*.test.mjs        # unit tests
     node scripts/build.mjs             # -> dist/
     node test/e2e/flow.mjs             # full journey incl. Dude brief/import + privacy audit (headless Chrome)
-    node test/e2e/smoke.mjs; node test/e2e/scan.mjs
+    node test/e2e/smoke.mjs; node test/e2e/scan.mjs   # video/photo on fixtures, guided live scan on the orbit clip
+    node scripts/gen-orbit.mjs                       # synthetic 'circle around the foot' fake-camera clip -> test/fixtures/orbit/
+    node scripts/guided-shots.mjs [y4m] [en|de]      # guided live scan screenshots -> screens/
     node scripts/gen-thumbs.mjs        # preset thumbnails + samples/previews/presets_contact_sheet.png
     node scripts/gen-samples.mjs <type>  # EU41 samples (one process per type)
     node scripts/ux-shots.mjs <label>  # 390x844 + desktop screenshots -> samples/ux/<label>/

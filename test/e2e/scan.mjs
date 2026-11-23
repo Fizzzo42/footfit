@@ -6,14 +6,15 @@ import fs from 'node:fs'; import path from 'node:path';
 import { start, log as serverLog } from '../../scripts/serve.mjs';
 import { launch, auditRequests, storageAudit } from './lib.mjs';
 const base = process.argv[2] && process.argv[2] !== 'local' ? process.argv[2].replace(/\/$/, '') : null;
-const cases = (process.argv[3] || fs.readdirSync('test/fixtures').filter((c) => fs.existsSync(`test/fixtures/${c}/top.jpg`)).join(',')).split(',');
+const cases = (process.argv[3] || fs.readdirSync('test/fixtures').filter((c) => fs.existsSync(`test/fixtures/${c}/top.jpg`) || fs.existsSync(`test/fixtures/${c}/orbit_R.y4m`)).join(',')).split(',');
 const methods = (process.argv[4] || 'video,photo,live').split(',');
 const srv = base ? null : await start(); const origin = base || 'http://127.0.0.1:8787';
 const KEYS = ['length', 'ballWidth', 'heelWidth', 'instepHeight', 'toeBoxHeight', 'archHeight'];
 const results = []; let allBad = [];
 for (const cs of cases) for (const method of methods) {
+  const isOrbit = fs.existsSync(`test/fixtures/${cs}/orbit_R.y4m`); if (isOrbit !== (method === 'live')) continue; // guided live scan: orbit clip (circles the foot like a user)
   const dir = path.resolve('test/fixtures', cs), gt = JSON.parse(fs.readFileSync(dir + '/gt.json', 'utf8'));
-  const { browser, page, requests, errors } = await launch({ fakeVideo: method === 'live' ? dir + '/top.y4m' : null });
+  const { browser, page, requests, errors } = await launch({ fakeVideo: method === 'live' ? dir + '/orbit_R.y4m' : null });
   const row = { case: cs, method, ok: false };
   try {
     await page.goto(origin + '/#/'); await page.fill('input[name=name]', 'E2E'); await page.click('form button.primary'); await page.waitForSelector('.foot');
@@ -21,7 +22,9 @@ for (const cs of cases) for (const method of methods) {
     const scanStart = Date.now(); const t0 = Date.now();
     if (method === 'video') { await page.click('#m-video'); await page.setInputFiles('#video-top', dir + '/top.mp4'); await page.setInputFiles('#video-side', dir + '/side.mp4'); await page.click('#analyse'); }
     if (method === 'photo') { await page.click('#m-photo'); await page.setInputFiles('#photo-top', dir + '/top.jpg'); await page.setInputFiles('#photo-side', dir + '/side.jpg'); await page.click('#analyse'); }
-    if (method === 'live') { await page.click('#m-video'); await page.click('#live'); await page.waitForTimeout(1500); await page.click('#live-start'); await page.waitForSelector('#live-skip-side:not([hidden])', { timeout: 30000 }); await page.click('#live-skip-side'); }
+    if (method === 'live') { await page.click('#m-guided'); await page.click('.gs-link'); await page.click('#gs-start');
+      await page.waitForFunction(() => window.__footfitGuided && window.__footfitGuided.stage === 'topDone' || document.querySelector('#gs-finish-now'), null, { timeout: 120000 });
+      if (await page.$('#gs-finish-now')) await page.click('#gs-finish-now'); await page.waitForSelector('#gs-skip-side', { timeout: 10000 }); await page.click('#gs-skip-side'); }
     await page.waitForSelector('#scan-ok, #scan-error', { timeout: 300000 }); row.seconds = (Date.now() - t0) / 1000;
     if (await page.$('#scan-error')) { row.reason = await page.textContent('#scan-error'); }
     else {

@@ -1,0 +1,67 @@
+{
+ "date": "2026-11-23T06:39:13.830Z",
+ "origin": "http://127.0.0.1:8787",
+ "results": [
+  {
+   "case": "orbit",
+   "method": "live",
+   "ok": true,
+   "seconds": 22.121,
+   "note": "✓ Good scan8/138 best of 13 checked frames fittedfocal: self-calibrated · ±3.3 mm🔒 Images released from memory.Confidence: medium6/6 viewpoints captured↺ Rescan this foot",
+   "err": {
+    "length": 0.8,
+    "ballWidth": -1.1,
+    "heelWidth": -1,
+    "instepHeight": 0,
+    "toeBoxHeight": 0.2,
+    "archHeight": -0.5
+   },
+   "estimated": [
+    "f_heelWidth",
+    "f_instepHeight",
+    "f_toeBoxHeight",
+    "f_archHeight"
+   ],
+   "storage": {
+    "lsKeys": [
+     "footfit.v1"
+    ],
+    "lsBytes": 11880,
+    "idb": [],
+    "cacheKeys": [],
+    "opfs": [],
+    "mediaLike": false,
+    "sessionKeys": [],
+    "live": 0
+   },
+   "badRequests": 0,
+   "requestsDuringScan": [
+    "GET /quality.js",
+    "GET /icon.svg",
+    "GET /compute.js",
+    "GET /compute.js",
+    "GET /icon.svg"
+   ],
+   "privacyOk": true,
+   "afterDelete": {
+    "lsKeys": [],
+    "lsBytes": 2,
+    "idb": [],
+    "cacheKeys": [],
+    "opfs": [],
+    "mediaLike": false,
+    "sessionKeys": [],
+    "live": 0
+   },
+   "errors": []
+  },
+  {
+   "serverLog": {
+    "n": 13,
+    "nonGet": 0,
+    "withBody": 0
+   }
+  }
+ ],
+ "badRequests": []
+}

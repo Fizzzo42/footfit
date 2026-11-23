@@ -71,7 +71,7 @@ function finish(R, W, H, seed, shadowIds, paperId, opts = {}) {
 const wood = (s) => (x, y) => { const v = 0.5 + 0.5 * Math.sin(x * 0.05 + 3 * Math.sin(y * 0.004 + s)); return [120 + 40 * v, 86 + 26 * v, 60 + 14 * v]; };
 const tiles = (s) => (x, y) => { const g = (Math.abs(((x + s) % 300 + 300) % 300) < 3 || Math.abs(((y + s) % 300 + 300) % 300) < 3) ? 0.7 : 1; return [150 * g, 152 * g, 158 * g]; };
 
-export function synthTop(foot, side, { seed = 1, W = 1600, H = 1200, paper = [297, 210], sweep = null, fRel = null } = {}) {
+export function synthTop(foot, side, { seed = 1, W = 1600, H = 1200, paper = [297, 210], sweep = null, fRel = null, pose = null } = {}) {
   const R = rng(seed), [Lp, Sp] = paper, yaw = (R() - 0.5) * 0.08, heelX = -Lp / 2 + 0.6, yOff = (R() - 0.5) * 14;
   const sgn = side === 'R' ? -1 : 1; // world: x heel->toe, y left; right foot = mirrored canonical frame
   const c = Math.cos(yaw), s = Math.sin(yaw);
@@ -91,6 +91,7 @@ export function synthTop(foot, side, { seed = 1, W = 1600, H = 1200, paper = [29
   const paperM = grid([-Lp / 2, -Sp / 2, 0.15], [Lp / 2, -Sp / 2, 0.15], [Lp / 2, Sp / 2, 0.15], [-Lp / 2, Sp / 2, 0.15], 4, 2, { color: pc });
   let eye = [-20 + R() * 120, (R() - 0.5) * 80, hc], target = [eye[0] + (R() - 0.5) * 60 - 10, eye[1] + (R() - 0.5) * 60, 0];
   if (sweep !== null) { const ang = sweep * 0.55, rr = hc; eye = [10 + 30 * Math.cos(sweep * 1.3), rr * Math.sin(ang) * 0.8, rr * Math.cos(ang)]; target = [0, 0, 0]; }
+  if (pose) { eye = pose.eye; target = pose.target || [0, 0, 0]; } // explicit camera (guided-scan demo/tests)
   const roll = (R() - 0.5) * 0.5; const up = norm([Math.cos(roll), Math.sin(roll), 0]);
   const f35 = 23 + R() * 5, cam = { eye, target, up, f: fRel ? fRel * Math.max(W, H) : f35 / 43.27 * Math.hypot(W, H), f35 };
   const img = finish(raster([floor, wall, paperM, footM, leg], cam, W, H, 2), W, H, seed, [3, 4], 2, { shadowPx: 10, shadow: 0.22 });
