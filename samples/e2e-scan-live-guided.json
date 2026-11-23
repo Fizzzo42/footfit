@@ -1,0 +1,60 @@
+{
+ "date": "2026-11-23T06:48:18.072Z",
+ "origin": "https://footfit.fizzzo42.workers.dev",
+ "results": [
+  {
+   "case": "orbit",
+   "method": "live",
+   "ok": true,
+   "seconds": 23.294,
+   "note": "✓ Good scan8/138 best of 13 checked frames fittedfocal: self-calibrated · ±3.0 mm🔒 Images released from memory.Confidence: high6/6 viewpoints captured↺ Rescan this foot",
+   "err": {
+    "length": 0.2,
+    "ballWidth": -0.4,
+    "heelWidth": -0.6,
+    "instepHeight": 0,
+    "toeBoxHeight": 0.2,
+    "archHeight": -0.5
+   },
+   "estimated": [
+    "f_heelWidth",
+    "f_instepHeight",
+    "f_toeBoxHeight",
+    "f_archHeight"
+   ],
+   "storage": {
+    "lsKeys": [
+     "footfit.v1"
+    ],
+    "lsBytes": 11869,
+    "idb": [],
+    "cacheKeys": [],
+    "opfs": [],
+    "mediaLike": false,
+    "sessionKeys": [],
+    "live": 0
+   },
+   "badRequests": 0,
+   "requestsDuringScan": [
+    "GET /quality.js",
+    "GET /icon.svg",
+    "GET /compute.js",
+    "GET /compute.js",
+    "GET /icon.svg"
+   ],
+   "privacyOk": true,
+   "afterDelete": {
+    "lsKeys": [],
+    "lsBytes": 2,
+    "idb": [],
+    "cacheKeys": [],
+    "opfs": [],
+    "mediaLike": false,
+    "sessionKeys": [],
+    "live": 0
+   },
+   "errors": []
+  }
+ ],
+ "badRequests": []
+}
