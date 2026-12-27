@@ -23,3 +23,7 @@ addons/gdai-mcp-plugin*
 **/gdai-mcp-plugin*
 *.pem
 __pycache__/
+
+# personal foot measurements and designs stay local
+briefs/*.json
+samples/dude/ozhan-*/
