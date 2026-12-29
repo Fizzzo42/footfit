@@ -11,7 +11,8 @@ import { X2D } from '../../src/core/validate.js';
 import ManifoldModule from 'manifold-3d/manifold.js';
 
 let ready = null;
-const manifold = () => (ready ||= initManifold(async () => (arg = {}) => ManifoldModule({ ...arg, locateFile: () => new URL('/manifold.wasm', self.location.origin).href })));
+const WASM_PATH = typeof __MANIFOLD_WASM__ === 'string' ? __MANIFOLD_WASM__ : '/manifold.wasm';
+const manifold = () => (ready ||= initManifold(async () => (arg = {}) => ManifoldModule({ ...arg, locateFile: () => new URL(WASM_PATH, self.location.origin).href })));
 const img = (o) => (o ? { width: o.width, height: o.height, data: new Uint8ClampedArray(o.buffer) } : null);
 const post = (msg, transfer = []) => self.postMessage(msg, transfer);
 

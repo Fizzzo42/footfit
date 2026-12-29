@@ -30,7 +30,7 @@ export function auditRequests(requests, origin, since = 0) {
     if (u.origin !== origin) bad.push(['foreign-origin', r]);
     if (r.method !== 'GET' && r.method !== 'HEAD') bad.push(['non-GET', r]);
     if (r.postBytes > 0) bad.push(['has-body', r]);
-    if (r.t >= since && !/\/(app\.js|compute\.js|quality\.js|manifold\.wasm|styles\.css|icon\.svg|index\.html|thumbs\/[\w-]+\.png)?$/.test(u.pathname)) bad.push(['unexpected-path', r]);
+    if (r.t >= since && !/\/(app\.js|compute\.js|quality\.js|manifold(-[0-9a-f]{12})?\.wasm|styles\.css|icon\.svg|index\.html|thumbs\/[\w-]+\.png)?$/.test(u.pathname)) bad.push(['unexpected-path', r]);
   }
   return bad;
 }
