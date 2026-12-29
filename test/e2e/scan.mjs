@@ -4,11 +4,11 @@
 // usage: node test/e2e/scan.mjs [baseURL] [cases] [methods]
 import fs from 'node:fs'; import path from 'node:path';
 import { start, log as serverLog } from '../../scripts/serve.mjs';
-import { launch, auditRequests, storageAudit } from './lib.mjs';
+import { CI_MODE, outFile, originOf, launch, auditRequests, storageAudit } from './lib.mjs';
 const base = process.argv[2] && process.argv[2] !== 'local' ? process.argv[2].replace(/\/$/, '') : null;
 const cases = (process.argv[3] || fs.readdirSync('test/fixtures').filter((c) => fs.existsSync(`test/fixtures/${c}/top.jpg`) || fs.existsSync(`test/fixtures/${c}/orbit_R.y4m`)).join(',')).split(',');
 const methods = (process.argv[4] || 'video,photo,live').split(',');
-const srv = base ? null : await start(); const origin = base || 'http://127.0.0.1:8787';
+const srv = base ? null : await start(); const origin = base || originOf(srv);
 const KEYS = ['length', 'ballWidth', 'heelWidth', 'instepHeight', 'toeBoxHeight', 'archHeight'];
 const results = []; let allBad = [];
 for (const cs of cases) for (const method of methods) {
@@ -46,4 +46,4 @@ for (const cs of cases) for (const method of methods) {
   results.push(row); console.log(JSON.stringify({ case: row.case, method, ok: row.ok, s: row.seconds, err: row.err, reason: row.reason, est: row.estimated, privacyOk: row.privacyOk, bad: row.badRequests, during: row.requestsDuringScan, lsAfterDelete: row.afterDelete && row.afterDelete.lsKeys, errors: row.errors }));
 }
 if (srv) { const nonGet = serverLog.filter((r) => r.method !== 'GET' && r.method !== 'HEAD'), bodies = serverLog.filter((r) => r.bodyBytes > 0); console.log('server log:', serverLog.length, 'requests; non-GET', nonGet.length, '; with body', bodies.length); srv.close(); results.push({ serverLog: { n: serverLog.length, nonGet: nonGet.length, withBody: bodies.length } }); }
-fs.mkdirSync('samples', { recursive: true }); fs.writeFileSync(`samples/e2e-scan${base ? '-live' : ''}.json`, JSON.stringify({ date: new Date().toISOString(), origin, results, badRequests: allBad }, null, 1));
+fs.writeFileSync(outFile(`e2e-scan${base ? '-live' : ''}.json`), JSON.stringify({ date: new Date().toISOString(), origin, results, badRequests: allBad }, null, 1));

@@ -3,11 +3,11 @@
 // revision history -> revert -> export/import profile -> delete all. Also asserts the privacy audit throughout.
 import fs from 'node:fs'; import { unzipSync, strFromU8 } from 'fflate';
 import { start } from '../../scripts/serve.mjs';
-import { launch, auditRequests, storageAudit } from './lib.mjs';
+import { CI_MODE, outFile, originOf, launch, auditRequests, storageAudit } from './lib.mjs';
 const base = process.argv[2] && process.argv[2] !== 'local' ? process.argv[2].replace(/\/$/, '') : null;
-const srv = base ? null : await start(); const origin = base || 'http://127.0.0.1:8787';
+const srv = base ? null : await start(); const origin = base || originOf(srv);
 const { browser, ctx, page, requests, errors } = await launch(); const R = {}; const tag = Date.now() % 1e5;
-const shot = (n) => page.screenshot({ path: `scratch/shots/flow-${n}-${tag}.png`, fullPage: true });
+const shot = (n) => CI_MODE && !n.startsWith('fail') ? null : page.screenshot({ path: `scratch/shots/flow-${n}-${tag}.png`, fullPage: true });
 const step = async (name, fn) => { const t = Date.now(); try { R[name] = { ok: true, ...(await fn() || {}) }; } catch (e) { R[name] = { ok: false, err: e.message.split('\n')[0] }; await shot('fail-' + name); } R[name].s = (Date.now() - t) / 1000; console.log(name, JSON.stringify(R[name])); };
 const gt = JSON.parse(fs.readFileSync('test/fixtures/scan3d/gt.json', 'utf8'));
 await step('profile', async () => { await page.goto(origin + '/'); await page.fill('input[name=name]', 'Flow'); await page.click('form button.primary'); await page.waitForSelector('.foot'); });
@@ -23,7 +23,8 @@ await step('mirrorLeft', async () => { await page.goto(origin + '/#/profile'); a
 await step('design', async () => {
   await page.goto(origin + '/#/pick'); await page.waitForSelector('.preset img'); await page.waitForTimeout(1500); const n = await page.$$eval('.preset img', (a) => a.filter((i) => i.complete && i.naturalWidth > 0).length);
   const all = await page.$$eval('.preset', (a) => a.length); await page.click('.filter button:has-text("Sneaker")'); const sn = await page.$$eval('.preset', (a) => a.length);
-  await page.click('.preset[data-id="daily-sneaker"]'); await page.waitForSelector('#build'); await page.click('#remix'); await page.waitForTimeout(300); await shot('design'); return { thumbsLoaded: n, presets: all, sneakers: sn };
+  await page.click('.preset[data-id="daily-sneaker"]'); await page.waitForSelector('#build'); if (CI_MODE) await page.evaluate(() => { Math.random = () => 0.4242; }); // deterministic design in CI
+  await page.click('#remix'); await page.waitForTimeout(300); await shot('design'); return { thumbsLoaded: n, presets: all, sneakers: sn };
 });
 let files = {};
 await step('build', async () => {
@@ -72,4 +73,4 @@ await step('privacy', async () => { const st = await storageAudit(page); const b
 await step('deleteAll', async () => { await page.goto(origin + '/#/privacy'); await page.click('#delete-all'); await page.waitForTimeout(800); const st = await storageAudit(page); return { lsKeys: st.lsKeys, idb: st.idb, caches: st.cacheKeys }; });
 R.errors = errors; console.log('errors', errors);
 await browser.close(); if (srv) srv.close();
-fs.writeFileSync(`samples/e2e-flow${base ? '-live' : ''}.json`, JSON.stringify({ date: new Date().toISOString(), origin, steps: R }, null, 1));
+fs.writeFileSync(outFile(`e2e-flow${base ? '-live' : ''}.json`), JSON.stringify({ date: new Date().toISOString(), origin, steps: R }, null, 1));

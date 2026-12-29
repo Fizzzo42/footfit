@@ -1,8 +1,8 @@
 import { start } from '../../scripts/serve.mjs';
-import { launch, auditRequests, storageAudit } from './lib.mjs';
-const srv = await start(); const origin = 'http://127.0.0.1:8787';
+import { CI_MODE, outFile, originOf, launch, auditRequests, storageAudit } from './lib.mjs';
+const srv = await start(); const origin = originOf(srv);
 const { browser, page, requests, errors } = await launch();
-const shot = (n) => page.screenshot({ path: `scratch/shots/smoke-${n}-${Date.now() % 100000}.png`, fullPage: true });
+const shot = (n) => CI_MODE && !n.startsWith('fail') ? null : page.screenshot({ path: `scratch/shots/smoke-${n}-${Date.now() % 100000}.png`, fullPage: true });
 try {
   await page.goto(origin + '/'); await page.waitForSelector('form input[name=name]'); await shot('home');
   await page.fill('input[name=name]', 'Fizzzo'); await page.click('form button.primary'); await page.waitForSelector('text=Fizzzo'); await shot('profile');
@@ -16,4 +16,4 @@ try {
   console.log('clearance:', (await page.textContent('#clearance-table')).slice(0, 400));
   console.log('storage', await storageAudit(page));
   console.log('audit', auditRequests(requests, origin));
-} catch (e) { console.log('FAIL', e.message.split('\n')[0]); await shot('fail'); console.log((await page.textContent('main')).slice(0, 600)); } finally { console.log('errors', errors); await browser.close(); srv.close(); }
+} catch (e) { process.exitCode = 1; console.log('FAIL', e.message.split('\n')[0]); await shot('fail'); console.log((await page.textContent('main')).slice(0, 600)); } finally { console.log('errors', errors); if (errors.length) process.exitCode = 1; await browser.close(); srv.close(); }

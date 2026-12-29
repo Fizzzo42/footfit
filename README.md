@@ -88,3 +88,15 @@ Print settings for Roamr TPU Air, starting points:
 - Bed 35–50 °C with a release agent on textured PEI.
 - Fan 100 %, 30–60 mm/s, retraction off.
 - Dry the filament at 70–80 °C for 4–6 h.
+
+## Testing & CI
+
+```bash
+npm ci
+npm test          # syntax check, build, unit tests, browser tests
+npm run test:unit # unit tests only
+```
+
+The browser tests (`test/e2e/run.mjs`) need `ffmpeg` and Google Chrome (or set `CHROME_PATH`). They generate synthetic fixtures in `test/fixtures/`, walk every page on desktop and mobile, run the full design flow and the photo, video and live scans, and fail on any console error or privacy-audit violation.
+
+GitHub Actions (`.github/workflows/ci.yml`) runs these checks on every push to `main` and every pull request. No secrets are needed. Dependabot (`.github/dependabot.yml`) checks for updates monthly, groups minor and patch updates into one PR and keeps major updates separate.

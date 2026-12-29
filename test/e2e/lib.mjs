@@ -1,9 +1,15 @@
 // Shared e2e helpers: launch Chromium, record every network request (for the privacy audit), collect errors.
+import fs from 'node:fs';
 import { chromium } from 'playwright-core';
+// Google Chrome is preferred because the video scan fixtures are H.264 (preinstalled on GitHub's ubuntu runners).
+const executablePath = [process.env.CHROME_PATH, '/usr/bin/google-chrome', '/usr/bin/chromium'].find((p) => p && fs.existsSync(p));
+export const CI_MODE = !!process.env.FOOTFIT_E2E_OUT;
+export const outFile = (name) => (CI_MODE ? process.env.FOOTFIT_E2E_OUT : 'samples') + '/' + name;
+export const originOf = (srv) => 'http://127.0.0.1:' + srv.address().port;
 export async function launch({ fakeVideo = null, mobile = true } = {}) {
   const args = ['--no-sandbox', '--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'];
   if (fakeVideo) args.push('--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream', `--use-file-for-fake-video-capture=${fakeVideo}`);
-  const browser = await chromium.launch({ executablePath: '/usr/bin/google-chrome', headless: true, args });
+  const browser = await chromium.launch({ executablePath, headless: true, args });
   const ctx = await browser.newContext(mobile ? { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1' } : { viewport: { width: 1280, height: 900 } });
   if (fakeVideo) await ctx.grantPermissions(['camera']);
   const page = await ctx.newPage(); const requests = [], errors = [];
